@@ -51,6 +51,7 @@ from dienst_uitleg import intentie_blok, uitleg_blok, faq_extra, verdieping_blok
 from features import build_features  # features-sessie: onderhoudskalender, verfcalculator
 import seo_extra  # features-sessie: preload, ItemList, gerelateerde pagina's, image-sitemap
 import conversie  # conversie-sessie: voorvullen, voortgang, kosten-tussenstap
+import visie  # visie-sessie (ronde 6): waarom Topschilder bestaat
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "site")
@@ -64,6 +65,7 @@ def write(path, html, prio=0.6, freq="monthly", index=True):
     if index:
         html = lastmod.zet_datums(path, html, TODAY)  # seo-ronde 5: echte datum in "bijgewerkt" en dateModified
     html = conversie.verrijk(path, html)  # conversie-sessie
+    html = visie.verrijk(path, html)  # visie-sessie
     full = os.path.join(OUT, path.strip("/"), "index.html") if path != "/" else os.path.join(OUT, "index.html")
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:
@@ -178,14 +180,12 @@ def build_home():
 <div class="wrap center" style="max-width:680px">
   <span class="badge badge-dark">Voor schildersbedrijven</span>
   <h2>Zoek je zelf werk in plaats van een schilder?</h2>
-  <p class="lead" style="color:#b8cadd">We koppelen aanvragen aan schilders in de regio. Je betaalt per lead, niet per maand, en je kunt je werkgebied en het aantal aanvragen zelf begrenzen.</p>
-  <p style="margin-top:24px"><a class="btn btn-primary btn-lg" href="/voor-schilders/">Bekijk de voorwaarden voor schilders</a></p>
+  <p class="lead" style="color:#b8cadd">Goed in je vak, maar kost klanten zoeken je veel tijd? We brengen je in contact met mensen uit je regio die een schilder zoeken. Jij bepaalt zelf je werkgebied en hoeveel aanvragen je wilt.</p>
+  <p style="margin-top:24px"><a class="btn btn-primary btn-lg" href="/voor-schilders/">Zo werkt het voor schilders</a></p>
 </div>
 </section>"""
 
     faqs = [
-        ("Wat kost het om via Topschilder offertes aan te vragen?",
-         "Niets. Aanvragen is volledig gratis en vrijblijvend voor particulieren en bedrijven. Wij worden betaald door de schildersbedrijven die de aanvraag ontvangen."),
         ("Hoeveel schilders nemen er contact met mij op?",
          "Maximaal drie. Dat is genoeg om echt te kunnen vergelijken, en weinig genoeg om niet dagenlang gebeld te worden. Je gegevens gaan nooit naar meer partijen dan dat."),
         ("Ben ik verplicht een offerte te accepteren?",
@@ -195,7 +195,9 @@ def build_home():
         ("Hoe worden schilders geselecteerd?",
          "We bellen elke schilder voordat hij aanvragen krijgt. We vragen naar het werkgebied en het soort werk, en we vragen om bewijs van KvK-inschrijving en aansprakelijkheidsverzekering. Bij herhaalde klachten stoppen we de samenwerking."),
         ("Wat gebeurt er met mijn gegevens?",
-         "Je gegevens gaan alleen naar maximaal 3 schilders uit jouw regio. Zij betalen ons een vergoeding om je aanvraag te ontvangen. Andere partijen krijgen je gegevens niet en we gebruiken ze niet voor ongevraagde reclame. Zie onze privacyverklaring."),
+         "Je gegevens gaan alleen naar maximaal 3 schilders uit jouw regio. Andere partijen krijgen je gegevens niet en we gebruiken ze niet voor ongevraagde reclame. Zie onze privacyverklaring."),
+        ("Wat kost het om via Topschilder offertes aan te vragen?",
+         "Niets. Aanvragen is gratis en vrijblijvend, voor particulieren en bedrijven. Schildersbedrijven betalen ons een vergoeding per aanvraag die ze ontvangen."),
     ]
     faq_html, faq_ld = faq_blok(faqs)
 
@@ -208,7 +210,7 @@ def build_home():
         "email": SITE["email"],
         "areaServed": [{"@type": "AdministrativeArea", "name": p["provincie"]}
                        for p in [{"provincie": x} for x in ["Flevoland", "Gelderland", "Overijssel", "Utrecht", "Noord-Holland"]]],
-        "description": "Topschilder koppelt particulieren en bedrijven aan schildersbedrijven in hun regio en laat hen gratis offertes vergelijken.",
+        "description": "Topschilder brengt schilders in contact met particulieren en bedrijven in hun regio. Door offertes te vergelijken zie je wat schilderwerk hoort te kosten.",
     }
     web_ld = {
         "@context": "https://schema.org",
@@ -220,12 +222,12 @@ def build_home():
         "publisher": {"@id": SITE["url"] + "/#organization"},
     }
 
-    body = (hero + hoe_werkt_het() + waarom_blok() + diensten_sec
+    body = (hero + hoe_werkt_het() + visie.visie_sectie() + waarom_blok() + diensten_sec
             + tools_sectie(beschikbare_tools(globals())) + prijs_sec + vergelijk_sec + regio_sec + faq_html + schilders_sec + cta_blok())
 
     write("/", page(
         "Schilder nodig? Vergelijk gratis 3 offertes | Topschilder.nl",
-        "Vergelijk vrijblijvend offertes van schilders bij jou in de buurt. Binnen- en buitenschilderwerk, houtrot en spuitwerk. Gratis, maximaal 3 schilders.",
+        "Vergelijk offertes van schilders bij jou in de buurt en zie wat je klus hoort te kosten. Binnen- en buitenschilderwerk, houtrot en spuitwerk. Gratis, maximaal 3 schilders.",
         "/", body, [org_ld, web_ld, faq_ld]), prio=1.0, freq="weekly")
 
 
@@ -835,7 +837,7 @@ def build_offerte_aanvragen():
       <h1>Vraag gratis 3 offertes aan</h1>
       <p class="lead">Vier korte vragen en je bent klaar. Wij zoeken schilders in jouw regio die dit werk doen en op dit moment ruimte hebben.</p>
       <ul class="checklist">
-        <li><strong>Kost je niets.</strong> Aanvragen en vergelijken is volledig gratis. Wij worden betaald door de schilders.</li>
+        <li><strong>Kost je niets.</strong> Aanvragen en vergelijken is gratis en vrijblijvend.</li>
         <li><strong>Maximaal drie bedrijven.</strong> Je nummer gaat nooit naar meer partijen.</li>
         <li><strong>Geen verplichting.</strong> Alle drie afwijzen mag, zonder uitleg.</li>
         <li><strong>Alleen naar jouw schilders.</strong> Je gegevens gaan naar maximaal 3 schilders uit jouw regio en naar niemand anders.</li>
@@ -1754,13 +1756,12 @@ def build_static_pages():
     body = f"""{cr}
 <section class="section-sm"><div class="wrap narrow prose">
   <h1>Over Topschilder</h1>
-  <p class="lead">Topschilder is opgericht omdat het vinden van een goede schilder onnodig ingewikkeld is. Je belt drie bedrijven, twee bellen niet terug, en de derde noemt een bedrag waar je niets mee kunt vergelijken.</p>
+  <p class="lead">Topschilder is opgericht omdat het vinden van een goede schilder onnodig ingewikkeld is. Je belt drie bedrijven, twee bellen niet terug, en de derde noemt een bedrag waar je niets mee kunt vergelijken. Tegelijk zijn er uitstekende schilders die moeite hebben om klanten te vinden.</p>
+
+  {visie.visie_over_ons()}
 
   <h2>Wat we doen</h2>
   <p>Wij verzamelen jouw aanvraag en zetten die door naar maximaal drie schildersbedrijven die in jouw regio werken en het gevraagde type werk daadwerkelijk doen. Zij nemen rechtstreeks contact met je op. Wij zitten daar verder niet tussen: je onderhandelt zelf, je kiest zelf, en de opdracht sluit je rechtstreeks met de schilder.</p>
-
-  <h2>Hoe we geld verdienen</h2>
-  <p>Daar doen we niet geheimzinnig over. Schildersbedrijven betalen ons per aanvraag die ze ontvangen. Voor jou als aanvrager is de dienst gratis en er zit geen opslag op de offertes — de schilder rekent zijn normale prijs. Wij hebben er belang bij dat je een goede schilder vindt, want een bedrijf dat structureel slecht werk levert of niet terugbelt, kost ons uiteindelijk klanten.</p>
 
   <h2>Welke schilders we toelaten</h2>
   <ul class="checklist">
@@ -1774,13 +1775,15 @@ def build_static_pages():
   <h2>Waar we werken</h2>
   <p>We zijn begonnen in Flevoland en de randmeren-regio en breiden gestaag uit richting de Veluwe, de IJsseldelta, Utrecht en het Gooi. <a href="/werkgebied/">Bekijk alle plaatsen</a> waar we op dit moment actief zijn.</p>
 
+  {visie.verdienmodel_over_ons()}
+
   <h2>Contact</h2>
   <p>Vragen, klachten of een suggestie? Mail naar <a href="mailto:{SITE['email']}">{SITE['email']}</a> of ga naar de <a href="/contact/">contactpagina</a>. We reageren doorgaans binnen één werkdag.</p>
 </div></section>
 {cta_blok()}"""
     write("/over-ons/", page(
         title("Over Topschilder: zo werken we", brand=""),
-        "Topschilder koppelt aanvragers aan schilders in hun regio. Lees hoe we werken, welke schilders we toelaten en waarom de dienst voor jou gratis is.",
+        "Waarom Topschilder bestaat: schilders tijd geven voor hun vak en jou inzicht in prijzen. Lees hoe we werken en welke schilders we toelaten.",
         "/over-ons/", body, [cr_ld]), prio=0.5)
 
     # --- Contact ---
@@ -2187,6 +2190,7 @@ def main():
     build_static_pages()
     build_assets()
     conversie.schrijf_js(OUT)  # conversie-sessie
+    visie.schrijf_css(OUT)  # visie-sessie
     build_sitemap()
     seo_extra.na_build(OUT, URLS)  # features-sessie: image-sitemap, JS kleiner
 

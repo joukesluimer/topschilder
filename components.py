@@ -161,6 +161,7 @@ def footer():
         <li><a href="/kennisbank/">Kennisbank</a></li>
         <li><a href="/werkgebied/">Alle plaatsen</a></li>
         <li><a href="/over-ons/">Over Topschilder</a></li>
+        <li><a href="/over-ons/#verdienmodel">Hoe we geld verdienen</a></li>
         <li><a href="/contact/">Contact</a></li>
       </ul>
       <h2 class="fh" style="margin-top:22px">Schilders</h2>
@@ -424,7 +425,7 @@ def waarom_blok():
   </div>
   <div class="grid g4">{cards}</div>
   {feiten_blok([
-      ("€0", "betaal je voor een aanvraag; de schilders betalen ons"),
+      ("€0", "betaal je voor een aanvraag, en je zit nergens aan vast"),
       ("3", "schilders maximaal krijgen je aanvraag"),
       ("4", "korte vragen, en je aanvraag staat"),
       (str(len(PLAATSEN)), "plaatsen in ons werkgebied, van Urk tot Hilversum"),

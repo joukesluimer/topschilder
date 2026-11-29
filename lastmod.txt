@@ -1,5 +1,5 @@
 # pad	hash	datum (wordt door build.py bijgewerkt; zie lastmod.py)
-/	2d00824fc15c	2026-11-27
+/	8e5aad4ae6c3	2026-11-29
 /contact/	461b953e4fb8	2026-11-27
 /cookies/	1a5fbc7120bd	2026-11-27
 /fotoverantwoording/	a04023773298	2026-11-27
@@ -84,11 +84,11 @@
 /kosten/schilderen-per-m2/	92a294460942	2026-11-27
 /kosten/schutting-beitsen/	8ee1a34cfa3d	2026-11-27
 /kosten/trap-schilderen/	f61175f4afe6	2026-11-27
-/offerte-aanvragen/	92d43314e64c	2026-11-27
+/offerte-aanvragen/	5232982a99af	2026-11-29
 /offerte-vergelijken/	b6b65049c0fe	2026-11-27
 /onderhoudscheck/	f3423135a80b	2026-11-27
 /onderhoudskalender/	a4e8c6ed4db8	2026-11-27
-/over-ons/	67ebfafb4621	2026-11-27
+/over-ons/	c30f56cf5072	2026-11-29
 /prijzen/	0fa074f3c93e	2026-11-27
 /privacy/	f90a5e21909b	2026-11-27
 /schilder/almere/	6e83a6f12da8	2026-11-27
@@ -284,7 +284,7 @@
 /schilderwerk/houtrot-reparatie/	dd119bf37f2d	2026-11-27
 /schilderwerk/spuitwerk/	f40d166b87ca	2026-11-27
 /schilderwerk/zakelijk-schilderwerk/	5686fd682302	2026-11-27
-/tools/	f15899667a17	2026-11-27
+/tools/	d07a149f0945	2026-11-29
 /tools/gevelkleur/	a5fe9631daef	2026-11-27
 /verfcalculator/	f3a2464e2e1e	2026-11-27
 /voor-schilders/	4524c9f92d2b	2026-11-27

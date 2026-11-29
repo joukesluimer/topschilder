@@ -2280,6 +2280,7 @@ STYLE_CSS += r'''
 .tool-beeld{height:auto;aspect-ratio:16/11;overflow:hidden}
 .tool-beeld img{width:100%;height:100%;object-fit:cover;display:block}
 .tool-beeld img{transition:transform .5s ease}
+.tool-render{position:absolute;right:10px;bottom:10px;font-size:.68rem;font-weight:650;line-height:1;color:#fff;background:rgba(20,14,8,.62);padding:4px 8px;border-radius:99px;pointer-events:none}
 .tool-kaart:hover .tool-beeld img{transform:scale(1.05)}
 @media (prefers-reduced-motion:reduce){.tool-beeld img{transition:none}.tool-kaart:hover .tool-beeld img{transform:none}}
 /* De huidige SVG-illustraties (viewBox 160x110 = 16:11) vullen het vlak, met lucht rondom

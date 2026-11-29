@@ -77,7 +77,8 @@ def _beeld(slug):
     pad = f"/assets/fotos/renders/tool-{slug}"
     return (f'<img src="{pad}-800.webp" srcset="{pad}-400.webp 400w, {pad}-800.webp 800w, {pad}-1600.webp 1600w" '
             f'sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 380px" width="1600" height="1100" '
-            f'loading="lazy" decoding="async" alt="">')
+            f'loading="lazy" decoding="async" alt="">'
+            f'<span class="tool-render">Illustratie (3D-render)</span>')
 
 
 def _kaart(t, kop="h3"):
