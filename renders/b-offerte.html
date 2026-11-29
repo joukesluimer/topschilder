@@ -4,290 +4,353 @@
 <meta charset="utf-8">
 <title>Render · offertechecker</title>
 <style>html,body{margin:0;background:#1b1b1b}canvas{display:block}</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-// Offertechecker: een papieren offerte op een eikenhouten tafel, schuin van boven.
-// Alleen onleesbare grijze tekstregels en een tabel; een markeerstift heeft één
-// regel oranje gemarkeerd en een vergrootglas licht die regel uit. Ernaast een pen
-// en een kleurwaaier.
+// Offertechecker: een driedubbel gevouwen offerte van een schilder op een geoliede
+// eikenhouten tafel bij een raam. Een balpen ligt erop, er staat een met de hand
+// gezette cirkel om één post, en links ligt een waaier verfstalen.
+// Zie b-real.js voor de renderpijplijn en b-server.py voor het draaien.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { W, H, Layer, fbm, noise, hash2, clamp, mix, smooth, hex, mix3,
-  makeRenderer, makeComposer, addSun, outdoorEnv, saveAll } from './b-common.js';
+import { Layer, fbm, noise, hash2, clamp, mix, smooth, hex, mix3 } from './b-common.js';
+import { W, H, patchShaders, makeRenderer, envFromFn, Accumulator, runScene, kelvin } from './b-real.js';
 
-const renderer = makeRenderer({ exposure: 1.0 });
+patchShaders(0.22);
+const renderer = makeRenderer();
 const scene = new THREE.Scene();
-const { env } = outdoorEnv(renderer, { sunAz: -0.9, sunEl: 0.7, ground: '#6e5a45', tint: [1.0, 0.9, 0.76], brightness: 0.85 });
-scene.environment = env;
-scene.background = new THREE.Color('#3a2e24');
 
-// ------------------------------------------------ eikenhouten tafelblad
+// ------------------------------------------------ omgeving: kamer met raam links-achter
+const SUN_DIR = new THREE.Vector3(-0.75, 0.62, -0.55).normalize();
+const winCol = kelvin(6800), wallCol = kelvin(4300);
+const envFn = (x, y, z) => {
+  // raam: rechthoekig gebied rond de zonrichting (azimut/elevatie)
+  const az = Math.atan2(x, z), el = Math.asin(clamp(y, -1, 1));
+  const az0 = Math.atan2(SUN_DIR.x, SUN_DIR.z);
+  let da = Math.abs(az - az0); if (da > Math.PI) da = 2 * Math.PI - da;
+  const inWin = smooth(0.75, 0.6, da) * smooth(0.02, 0.12, el) * smooth(1.05, 0.9, el);
+  const bars = (Math.abs(((az - az0) / 0.5 + 10) % 1 - 0.5) < 0.03 || Math.abs(el - 0.55) < 0.02) ? 0.25 : 1;
+  const skyL = 1.6 * (0.7 + 0.3 * smooth(0, 1, el)) * bars;
+  // kamer: warme wanden, iets lichter plafond, houten vloer/tafel beneden
+  let r = 0.10, g = 0.10, b = 0.10;
+  const room = y > 0.6 ? 0.13 : y > -0.05 ? 0.085 : 0.05;
+  const rc = y > -0.05 ? wallCol : [1.15, 0.85, 0.6];
+  r = room * rc[0]; g = room * rc[1]; b = room * rc[2];
+  // licht dat door het raam op de vloer/wand tegenover valt
+  const opp = Math.max(0, -(x * SUN_DIR.x + z * SUN_DIR.z)) * smooth(0.3, -0.2, y) * 0.12;
+  r += opp * 1.1; g += opp * 0.95; b += opp * 0.8;
+  return [mix(r, skyL * winCol[0], inWin), mix(g, skyL * winCol[1], inWin), mix(b, skyL * winCol[2], inWin)];
+};
+scene.environment = envFromFn(renderer, envFn);
+scene.background = new THREE.Color(0, 0, 0);
+
+// ------------------------------------------------ geoliede eiken tafel
 {
-  const TW = 1.3, TD = 0.95;
-  const L = new Layer(2048, 1496);
+  const TW = 2.2, TD = 1.5, PX = 3072;
+  const L = new Layer(PX, Math.round(PX * TD / TW));
+  const PWD = 0.19;
   L.fill((u, v, i) => {
     const X = u * TW, Y = v * TD;
-    const PWD = 0.16;
     const plank = Math.floor(Y / PWD), ly = Y - plank * PWD;
     const ps = plank * 31.7;
-    // jaarringen van een plat gezaagde plank: afstand tot de stamas die onder het
-    // oppervlak ligt en langs de plank van diepte verandert -> vlammen/bogen
-    const center = 0.05 * (fbm(X * 0.6 + ps, plank * 1.7, plank + 3, 3) - 0.5);
-    const depth = Math.max(0.002, 0.06 * (fbm(X * 2.2 + ps * 2, plank * 0.3, plank + 4, 3) - 0.3));
-    const rr = Math.hypot(ly - PWD / 2 - center, depth) + 0.0015 * fbm(X * 8, ly * 40, plank + 6, 3);
-    const ring = Math.pow(0.5 + 0.5 * Math.sin(rr * 2 * Math.PI / 0.0042), 3) * (0.45 + 0.9 * noise(rr * 260, plank, plank + 8));
-    const broad = fbm(X * 1.5 + ps, ly * 25, plank + 5, 3);
-    const fine = fbm(X * 4, Y * 900, plank + 7, 3);
-    const flake = smooth(0.74, 0.9, fbm(X * 30 + ps, ly * 90, plank + 9, 3)); // eiken spiegels
-    let c = mix3(hex('#c9a072'), hex('#a77a4e'), broad * 0.7);
-    c = mix3(c, hex('#8a6038'), ring * 0.3 + smooth(0.55, 0.8, fine) * 0.12);
-    c = mix3(c, hex('#d9b68a'), flake * 0.25);
-    c = c.map(x => x * (0.92 + 0.1 * hash2(plank, 1, 5)));
-    let hgt = -ring * 0.25 - fine * 0.25;
+    const center = 0.06 * (fbm(X * 0.5 + ps, plank * 1.7, plank + 3, 3) - 0.5);
+    const depth = Math.max(0.002, 0.07 * (fbm(X * 1.8 + ps * 2, plank * 0.3, plank + 4, 3) - 0.28));
+    const rr = Math.hypot(ly - PWD / 2 - center, depth) + 0.0018 * fbm(X * 7, ly * 40, plank + 6, 3);
+    const ringP = 0.0038 + 0.0012 * hash2(plank, 2, 9);
+    const ringT = (rr / ringP + 0.6 * fbm(X * 0.9, ly * 30, plank + 12, 3)) % 1;
+    const late = smooth(0.55, 0.8, ringT) * (1 - smooth(0.9, 1.0, ringT)); // laathout: donker, poreus
+    const pores = smooth(0.8, 0.95, noise(X * 420, Y * 2600, plank + 8)) * (0.3 + late) * 0.7;
+    const broad = fbm(X * 1.2 + ps, ly * 18, plank + 5, 3);
+    const fine = fbm(X * 3, Y * 260, plank + 7, 3);
+    const ray = smooth(0.78, 0.92, fbm(X * 22 + ps, ly * 120, plank + 9, 3)) * smooth(0.02, 0.0, depth - 0.004); // spiegels
+    const tone = 0.9 + 0.18 * hash2(plank, 1, 5);
+    let c = mix3(hex('#c9a77e'), hex('#ae8a62'), broad * 0.8);
+    c = mix3(c, hex('#8a6440'), late * 0.2 * (0.5 + fbm(X * 3, ly * 50, plank + 13, 2)) + pores * 0.2 + smooth(0.6, 0.85, fine) * 0.08);
+    c = mix3(c, hex('#d2ad7f'), ray * 0.3);
+    c = c.map(x => x * tone);
+    // gebruikssporen: lichte krasjes en wat glimmende plekken
+    const scr = Math.abs(Math.sin(X * 37 + Y * 211 + fbm(X * 4, Y * 4, 77, 2) * 30));
+    const scratch = smooth(0.9995, 1.0, scr) * smooth(0.62, 0.75, fbm(X * 2, Y * 2, 78, 2)) * 0.6;
+    c = mix3(c, hex('#cfae86'), scratch * 0.5);
+    const wear = fbm(X * 1.5, Y * 1.5, 81, 3);
+    let hgt = -late * 0.04 - pores * 0.12 - fine * 0.04 - scratch * 0.2 + 0.25 * fbm(X * 6, Y * 6, 83, 3);
+    let rough = 0.46 + 0.1 * pores + 0.06 * late - 0.12 * smooth(0.5, 0.75, wear) + scratch * 0.2;
+    // naad tussen de planken: smal V-groefje
     const gap = Math.min(ly, PWD - ly);
-    if (gap < 0.0018) { c = c.map(x => x * 0.35); hgt = -2; }
-    L.set(i, c, hgt, 0.5 + 0.15 * fine + (gap < 0.0018 ? 0.4 : 0));
+    if (gap < 0.0022) { const k = 1 - gap / 0.0022; c = c.map(x => x * (1 - 0.65 * k)); hgt -= 2.5 * k; rough = 0.8; }
+    L.set(i, c, hgt, rough);
   });
-  const t = L.toTextures(2.5);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(TW, TD), new THREE.MeshPhysicalMaterial({ ...t, clearcoat: 0.25, clearcoatRoughness: 0.35 }));
-  m.rotation.x = -Math.PI / 2; m.rotation.z = 0.06; m.receiveShadow = true; scene.add(m);
+  const t = L.toTextures(2.2);
+  const mat = new THREE.MeshPhysicalMaterial({ ...t, roughness: 1, clearcoat: 0.18, clearcoatRoughness: 0.45, normalScale: new THREE.Vector2(0.3, 0.3) });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(TW, TD), mat);
+  m.rotation.x = -Math.PI / 2; m.rotation.z = 0.08; m.position.set(-0.1, 0, -0.3);
+  m.receiveShadow = true; m.castShadow = false; scene.add(m);
 }
 
-// ------------------------------------------------ offerte (canvas)
+// ------------------------------------------------ offerte op papier
 const PW = 0.21, PH = 0.297;
-function drawQuote(seed, { highlightRow = -1, page2 = false } = {}) {
-  const cw = 1654, ch = 2339; // ~200 dpi
-  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+const CW = 2100, CH = 2970; // 254 dpi
+function quoteCanvas() {
+  const c = document.createElement('canvas'); c.width = CW; c.height = CH;
   const g = c.getContext('2d');
-  // papier met vezels
-  const img = g.createImageData(cw, ch);
-  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
-    const n = noise(x * 0.35, y * 0.35, seed) * 0.5 + noise(x * 0.06, y * 0.06, seed + 1) * 0.5;
-    const v = 246 + (n - 0.5) * 7;
-    const k = (y * cw + x) * 4; img.data[k] = v; img.data[k + 1] = v - 1.5; img.data[k + 2] = v - 5; img.data[k + 3] = 255;
+  // papier: licht gebroken wit met vezelstructuur
+  const img = g.createImageData(CW, CH);
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+    const n = noise(x * 0.4, y * 0.4, 3) * 0.35 + noise(x * 0.05, y * 0.07, 4) * 0.45 + noise(x * 0.012, y * 0.012, 5) * 0.2;
+    const v = 243 + (n - 0.5) * 6;
+    const k = (y * CW + x) * 4; img.data[k] = v; img.data[k + 1] = v - 0.5; img.data[k + 2] = v - 3.5; img.data[k + 3] = 255;
   }
   g.putImageData(img, 0, 0);
-  let s = seed * 9301 + 49297;
-  const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-  const ink = (a = 1) => `rgba(78,80,84,${a})`;
-  const bar = (x, y, w, h, a = 0.85) => { g.fillStyle = ink(a); g.beginPath(); g.roundRect(x, y, w, h, h / 2.5); g.fill(); };
-  // een regel "tekst": woordblokjes met spaties, links of rechts uitgelijnd
-  const words = (x, y, maxW, h = 15, a = 0.8, right = false) => {
-    const ws = []; let tot = 0;
-    while (tot < maxW) { const w = 22 + rnd() * 95; if (tot + w > maxW) break; ws.push(w); tot += w + h * 0.9; }
-    let cx = right ? x - (tot - h * 0.9) : x;
-    for (const w of ws) { bar(cx, y, w, h, a * (0.85 + rnd() * 0.15)); cx += w + h * 0.9; }
+  const S = CW / 210; // pixels per mm
+  const ink = '#26282b';
+  const T = (txt, xmm, ymm, size, { w = 400, align = 'left', col = ink, font = 'Helvetica Neue, Helvetica, Arial, sans-serif' } = {}) => {
+    g.font = `${w} ${size * S}px ${font}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'alphabetic';
+    g.fillText(txt, xmm * S, ymm * S);
   };
-  const M = 150;
-  if (!page2) {
-    // kop: naamblok (geen logo), adresregels rechts
-    bar(M, 150, 330, 46, 0.9);
-    words(M, 215, 240, 16, 0.55);
-    for (let k = 0; k < 4; k++) words(cw - M, 150 + k * 34, 200 + rnd() * 110, 15, 0.6, true);
-    // klantblok
-    for (let k = 0; k < 3; k++) words(M, 400 + k * 34, 180 + rnd() * 160, 15, 0.75);
-    // titel en kenmerk
-    bar(M, 590, 360, 34, 0.9);
-    for (let k = 0; k < 3; k++) { bar(M, 660 + k * 34, 120, 14, 0.5); words(M + 190, 660 + k * 34, 120 + rnd() * 120, 14, 0.75); }
-    // inleiding
-    for (let k = 0; k < 3; k++) words(M, 810 + k * 32, k === 2 ? 700 : cw - 2 * M, 14, 0.7);
-    // tabel
-    const cols = [M, 860, 1000, 1180, cw - M];
-    const ty = 960, rh = 66;
-    g.fillStyle = 'rgba(70,74,80,0.14)'; g.fillRect(M - 14, ty, cw - 2 * M + 28, 58);
-    bar(M, ty + 21, 170, 16, 0.85); bar(cols[1], ty + 21, 70, 16, 0.85); bar(cols[2], ty + 21, 90, 16, 0.85);
-    bar(cols[4] - 110, ty + 21, 110, 16, 0.85); bar(cols[3], ty + 21, 80, 16, 0.85);
-    const rows = 11;
-    for (let r = 0; r < rows; r++) {
-      const y = ty + 58 + r * rh;
-      if (r === highlightRow) {
-        // markeerstift: een paar overlappende, iets scheve halen
-        g.save(); g.globalCompositeOperation = 'multiply';
-        for (let k = 0; k < 3; k++) {
-          g.fillStyle = 'rgba(244,130,11,0.30)';
-          g.beginPath();
-          const j = (rnd() - 0.5) * 6;
-          g.moveTo(M - 18, y + 12 + j); g.lineTo(cw - M + 14, y + 9 + j);
-          g.lineTo(cw - M + 18, y + rh - 10 + j); g.lineTo(M - 14, y + rh - 8 + j); g.closePath(); g.fill();
-        }
-        g.restore();
-      }
-      words(M, y + 18, 260 + rnd() * 380, 15, 0.8);
-      if (rnd() > 0.55) words(M, y + 42, 160 + rnd() * 260, 11, 0.45);
-      bar(cols[2] - 40 - rnd() * 30, y + 18, 30 + rnd() * 30, 15, 0.8);
-      bar(cols[2] + 20, y + 18, 46, 15, 0.6);
-      words(cols[3] + 150, y + 18, 70 + rnd() * 50, 15, 0.8, true);
-      words(cols[4], y + 18, 80 + rnd() * 45, 15, 0.85, true);
-      g.fillStyle = 'rgba(70,74,80,0.18)'; g.fillRect(M - 14, y + rh - 2, cw - 2 * M + 28, 2);
+  // laserprint: inkt iets uitgelopen
+  g.shadowColor = 'rgba(30,30,30,0.35)'; g.shadowBlur = 0.8;
+  // briefhoofd (geen bestaand bedrijf, geen logo)
+  T('Schildersbedrijf', 20, 26, 7.2, { w: 700 });
+  T('Voorbeeldstraat 12 · 1234 AB Hilversum', 20, 32.5, 3.1, { col: '#55585c' });
+  T('KvK 00000000 · BTW NL000000000B01', 20, 37, 3.1, { col: '#55585c' });
+  T('Fam. de Vries', 20, 58, 3.6); T('Voorbeeldlaan 4', 20, 63.5, 3.6); T('1214 KL Hilversum', 20, 69, 3.6);
+  T('Datum: 14 oktober', 190, 58, 3.4, { align: 'right' }); T('Offertenummer: 2026-118', 190, 63.5, 3.4, { align: 'right' });
+  T('Geldig tot: 14 november', 190, 69, 3.4, { align: 'right' });
+  T('Offerte buitenschilderwerk', 20, 88, 6.4, { w: 700 });
+  const intro = ['Naar aanleiding van onze opname bieden wij u het volgende aan voor het schilderen van',
+    'de kozijnen, ramen en deuren aan de voor- en achtergevel. Alle prijzen zijn inclusief materiaal.'];
+  intro.forEach((l, k) => T(l, 20, 98 + k * 5.2, 3.3, { col: '#3a3c40' }));
+  // tabel
+  const ty = 116;
+  g.shadowBlur = 0;
+  g.fillStyle = '#e6e3dc'; g.fillRect(18 * S, (ty - 5.5) * S, 174 * S, 8 * S);
+  g.shadowBlur = 0.8;
+  T('Omschrijving', 21, ty, 3.4, { w: 700 }); T('Aantal', 128, ty, 3.4, { w: 700, align: 'right' });
+  T('Prijs', 155, ty, 3.4, { w: 700, align: 'right' }); T('Totaal', 189, ty, 3.4, { w: 700, align: 'right' });
+  const rows = [
+    ['Steiger plaatsen en verwijderen', '1', '€ 640,00', '€ 640,00'],
+    ['Kozijnen voorgevel reinigen, schuren, gronden', '14 m¹', '€ 18,50', '€ 259,00'],
+    ['Houtrot herstellen met 2K-houtreparatie', '3 st', '€ 95,00', '€ 285,00'],
+    ['Kozijnen voorgevel 2x aflakken', '14 m¹', '€ 22,00', '€ 308,00'],
+    ['Ramen en draaidelen achtergevel', '6 st', '€ 145,00', '€ 870,00'],
+    ['Voordeur aflakken incl. kitwerk', '1', '€ 385,00', '€ 385,00'],
+    ['Boeidelen en windveren', '18 m¹', '€ 26,50', '€ 477,00'],
+    ['Dakgoot overschilderen', '12 m¹', '€ 14,00', '€ 168,00'],
+    ['Kitwerk glas en aansluitingen', '1', '€ 210,00', '€ 210,00'],
+  ];
+  rows.forEach((r, k) => {
+    const y = ty + 10 + k * 8.4;
+    T(r[0], 21, y, 3.3); T(r[1], 128, y, 3.3, { align: 'right' }); T(r[2], 155, y, 3.3, { align: 'right' }); T(r[3], 189, y, 3.3, { align: 'right' });
+    g.shadowBlur = 0; g.fillStyle = '#d6d2ca'; g.fillRect(18 * S, (y + 3) * S, 174 * S, 0.25 * S); g.shadowBlur = 0.8;
+  });
+  const by = ty + 10 + rows.length * 8.4 + 6;
+  [['Subtotaal', '€ 3.602,00'], ['BTW 21%', '€ 756,42']].forEach((r, k) => {
+    T(r[0], 150, by + k * 6, 3.4, { align: 'right' }); T(r[1], 189, by + k * 6, 3.4, { align: 'right' });
+  });
+  g.shadowBlur = 0; g.fillStyle = ink; g.fillRect(120 * S, (by + 9) * S, 71 * S, 0.35 * S); g.shadowBlur = 0.8;
+  T('Totaal incl. BTW', 150, by + 15, 3.8, { w: 700, align: 'right' }); T('€ 4.358,42', 189, by + 15, 3.8, { w: 700, align: 'right' });
+  const terms = ['Uitvoering in overleg, bij droog weer en een buitentemperatuur boven 7 °C. Betaling binnen 14 dagen na',
+    'oplevering. Op het schilderwerk geven wij 2 jaar garantie volgens de voorwaarden in de bijlage.',
+    'Wij vertrouwen erop u hiermee een passende aanbieding te doen.'];
+  terms.forEach((l, k) => T(l, 20, by + 32 + k * 5, 3.0, { col: '#4a4c50' }));
+  T('Met vriendelijke groet,', 20, by + 52, 3.3);
+  g.shadowBlur = 0; g.fillStyle = '#9a9890'; g.fillRect(20 * S, (CH / S - 34) * S, 60 * S, 0.25 * S); g.fillRect(120 * S, (CH / S - 34) * S, 70 * S, 0.25 * S);
+  g.shadowBlur = 0.8;
+  T('Handtekening opdrachtgever', 120, CH / S - 29, 2.8, { col: '#6a6c70' });
+  T('Pagina 1 van 2', 190, CH / S - 12, 2.6, { align: 'right', col: '#6a6c70' });
+  g.shadowBlur = 0;
+  // handschrift: blauwe balpencirkel om de houtrotpost en een vraagteken
+  const ballpoint = (pts, wmm = 0.45) => {
+    g.save(); g.globalCompositeOperation = 'multiply';
+    for (let pass = 0; pass < 2; pass++) {
+      g.strokeStyle = pass ? 'rgba(28,46,128,0.55)' : 'rgba(40,60,150,0.5)';
+      g.lineWidth = wmm * S * (pass ? 0.6 : 1); g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x * S, y * S) : g.moveTo(x * S, y * S)); g.stroke();
     }
-    // totalen
-    const by = ty + 58 + rows * rh + 40;
-    for (let k = 0; k < 3; k++) { bar(1090, by + k * 40, 150, 15, 0.6); words(cw - M, by + k * 40, 100 + rnd() * 30, 15, 0.8, true); }
-    g.fillStyle = 'rgba(70,74,80,0.6)'; g.fillRect(1080, by + 128, cw - M - 1080, 3);
-    bar(1090, by + 150, 170, 22, 0.95); bar(cw - M - 150, by + 150, 150, 22, 0.95);
-    // voorwaarden en ondertekening
-    for (let k = 0; k < 4; k++) words(M, by + 260 + k * 30, k === 3 ? 600 : cw - 2 * M, 12, 0.55);
-    g.fillStyle = 'rgba(70,74,80,0.5)'; g.fillRect(M, ch - 300, 420, 2); g.fillRect(cw - M - 420, ch - 300, 420, 2);
-    bar(M, ch - 280, 160, 12, 0.5); bar(cw - M - 420, ch - 280, 160, 12, 0.5);
-    for (let k = 0; k < 2; k++) words(cw / 2 + 300, ch - 150 + k * 26, 600, 10, 0.4, true);
-  } else {
-    for (let k = 0; k < 30; k++) words(M, 160 + k * 44, k % 7 === 6 ? 500 : cw - 2 * M, 14, 0.65);
+    g.restore();
+  };
+  const cy = ty + 10 + 2 * 8.4 - 1.2, cx = 172;
+  const loop = [];
+  for (let k = 0; k <= 80; k++) {
+    const a = -0.5 + k / 80 * (Math.PI * 2 + 0.7);
+    const rx = 21 + 1.2 * Math.sin(a * 2.3), ry = 5.2 + 0.5 * Math.sin(a * 1.7 + 1);
+    loop.push([cx + rx * Math.cos(a) + k * 0.02, cy + ry * Math.sin(a) - 0.2 * Math.cos(a * 3)]);
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
-  return t;
+  ballpoint(loop);
+  const q = [];
+  for (let k = 0; k <= 30; k++) { const a = Math.PI * 1.1 - k / 30 * Math.PI * 1.45; q.push([197.5 + 2.2 * Math.cos(a), cy - 2.2 - 2.4 * Math.sin(a)]); }
+  q.push([197.6, cy + 0.6], [197.4, cy + 1.6]);
+  ballpoint(q, 0.4);
+  ballpoint([[197.4, cy + 3.6], [197.5, cy + 3.9]], 0.6);
+  // vouwlijnen (in drieën gevouwen, uit de envelop)
+  for (const f of [1 / 3, 2 / 3]) {
+    const y = CH * f;
+    const gr = g.createLinearGradient(0, y - 6, 0, y + 6);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.45, f < 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.07)');
+    gr.addColorStop(0.55, f < 0.5 ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, y - 6, CW, 12);
+  }
+  return c;
 }
-function paperGeo(curl) {
-  const g = new THREE.PlaneGeometry(PW, PH, 60, 84);
+function paperNormal(w = 1024, h = 1448) {
+  const L = new Layer(w, h);
+  L.fill((u, v, i) => {
+    const n = fbm(u * 260, v * 360, 11, 3) * 0.6 + noise(u * 900, v * 1270, 12) * 0.4;
+    L.set(i, [0, 0, 0], n * 0.6, 0.9);
+  });
+  const nm = L.toTextures(1.2).normalMap; return nm;
+}
+// geometrie met twee vouwen (dal en berg) en een licht opgewipte onderrand
+function foldedPaper(flat = false) {
+  const g = new THREE.PlaneGeometry(PW, PH, 120, 240);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i);
-    // rechteronderhoek iets opgekruld, licht golvend papier
-    const dc = Math.hypot(x - PW / 2, y + PH / 2);
-    const lift = curl * Math.pow(Math.max(0, 0.09 - dc) / 0.09, 2) + 0.0006 * Math.sin(y * 30 + x * 10) * (0.5 + x / PW);
-    p.setZ(i, lift);
+    const t = (y + PH / 2) / PH; // 0 onder, 1 boven
+    // zigzag-vouw: onderste derde licht omhoog, middelste plat, bovenste iets omhoog
+    let z = 0;
+    const d1 = t - 1 / 3, d2 = t - 2 / 3;
+    z += 0.0032 * Math.max(0, -d1) * 3 * (1 - Math.max(0, -d1) * 1.2);          // onderste paneel helt op
+    z += 0.0024 * Math.max(0, d2) * 3;                                         // bovenste paneel helt op
+    z += 0.0007 * Math.exp(-Math.pow(d1 / 0.01, 2)) - 0.0004 * Math.exp(-Math.pow(d2 / 0.012, 2));
+    z += 0.0008 * (noise(x * 25, y * 25, 3) - 0.5);                            // papiergolf
+    z += 0.004 * Math.pow(Math.max(0, (x - PW / 2 + 0.05) / 0.05), 2) * Math.max(0, -d1) * 2.5; // hoekje
+    p.setZ(i, flat ? 0.0002 + 0.0002 * noise(x * 20, y * 20, 9) : z + 0.0012);
   }
   g.computeVertexNormals();
   g.rotateX(-Math.PI / 2);
   return g;
 }
-const paperMat = (map) => new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide });
-const HROW = 5;
-const quoteTex = drawQuote(3, { highlightRow: HROW });
+const quoteTex = new THREE.CanvasTexture(quoteCanvas());
+quoteTex.colorSpace = THREE.SRGBColorSpace; quoteTex.anisotropy = 16;
+const pNorm = paperNormal();
+const paperMat = new THREE.MeshPhysicalMaterial({ map: quoteTex, normalMap: pNorm, normalScale: new THREE.Vector2(0.35, 0.35), roughness: 0.82, sheen: 0.3, sheenRoughness: 0.8, sheenColor: new THREE.Color(1, 1, 1), side: THREE.DoubleSide });
+const paper = new THREE.Mesh(foldedPaper(), paperMat);
+paper.rotation.y = 0.03; paper.position.set(0.0, 0.0, 0.0);
+paper.castShadow = paper.receiveShadow = true; scene.add(paper);
+// tweede blad eronder (pagina 2), alleen de rand steekt uit
 {
-  const under = new THREE.Mesh(paperGeo(0.0), paperMat(drawQuote(7, { page2: true })));
-  under.position.set(0.035, 0.0006, -0.02); under.rotation.y = -0.16; under.receiveShadow = under.castShadow = true; scene.add(under);
-  const q = new THREE.Mesh(paperGeo(0.012), paperMat(quoteTex));
-  q.position.set(0, 0.0012, 0); q.rotation.y = 0.05; q.receiveShadow = q.castShadow = true; scene.add(q);
-  window.quote = q;
+  const c = document.createElement('canvas'); c.width = 1260; c.height = 1782;
+  const g = c.getContext('2d'); g.fillStyle = '#f1f0eb'; g.fillRect(0, 0, 1260, 1782);
+  g.fillStyle = '#2a2c30'; g.font = '700 30px Helvetica'; g.fillText('Bijlage: werkomschrijving en voorwaarden', 120, 150);
+  const zin = ['Voorbereiding: ondergrond reinigen en ontvetten, losse verf verwijderen, schuren', 'en kale delen gronden. Houtrot wordt uitgefreesd en hersteld met 2K-vuller.',
+    'Afwerking: twee lagen dekkende lak op alkydbasis in de gekozen kleur. Glas wordt', 'afgekit waar nodig. Steigerwerk volgens de geldende veiligheidsregels.',
+    'Meerwerk alleen na schriftelijk akkoord van de opdrachtgever. Bij vorst, regen of', 'een relatieve luchtvochtigheid boven 85% wordt het werk tijdelijk stilgelegd.'];
+  g.font = '400 21px Helvetica'; g.fillStyle = '#3a3c40';
+  for (let k = 0; k < 36; k++) g.fillText(zin[k % zin.length], 120, 220 + k * 38 + Math.floor(k / 6) * 26);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const m = new THREE.Mesh(foldedPaper(true), new THREE.MeshPhysicalMaterial({ map: t, normalMap: pNorm, normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.85, side: THREE.DoubleSide }));
+  m.position.set(0.03, 0, -0.024); m.rotation.y = -0.07;
+  m.castShadow = m.receiveShadow = true; scene.add(m);
 }
 
-// ------------------------------------------------ vergrootglas boven de gemarkeerde regel
+// ------------------------------------------------ balpen (draaiprofiel)
 {
-  // positie van de gemarkeerde regel in papier-uv (canvas 1654 x 2339)
-  const rowY = 960 + 58 + HROW * 66 + 33;
-  const cu = 1250 / 1654, cv = 1 - rowY / 2339;
-  const R = 0.034, LH = 0.03, Z = 1.75;
-  // lokale positie op het (gedraaide) papier
-  const local = new THREE.Vector3((cu - 0.5) * PW, 0, -(cv - 0.5) * PH).applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.05);
-  const grp = new THREE.Group();
-  const zoomTex = quoteTex.clone();
-  const ru = R / PW, rv = R / PH;
-  zoomTex.repeat.set((2 * ru) / Z, (2 * rv) / Z);
-  zoomTex.offset.set(cu - ru / Z, cv - rv / Z);
-  zoomTex.needsUpdate = true;
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(R, 96), new THREE.MeshStandardMaterial({ map: zoomTex, roughness: 0.9 }));
-  disc.rotation.x = -Math.PI / 2; disc.rotation.z = 0.05; disc.position.y = 0.002; grp.add(disc);
-  // lens: bolle glasschijf
-  const lensGeo = new THREE.SphereGeometry(R * 3.2, 96, 24, 0, Math.PI * 2, 0, Math.asin(R / (R * 3.2)));
-  const glass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.0, transparent: true, opacity: 0.12, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0 });
-  const lens = new THREE.Mesh(lensGeo, glass);
-  lens.position.y = LH - R * 3.2 * Math.cos(Math.asin(1 / 3.2)) ; grp.add(lens);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(R + 0.002, 0.0035, 24, 128),
-    new THREE.MeshStandardMaterial({ color: '#2b2b2d', metalness: 0.6, roughness: 0.35 }));
-  rim.rotation.x = Math.PI / 2; rim.position.y = LH; rim.castShadow = true; grp.add(rim);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.02, 16), rim.material);
-  neck.rotation.z = Math.PI / 2; neck.position.set(R + 0.012, LH, 0); neck.castShadow = true; grp.add(neck);
-  const handle = new THREE.Mesh(new THREE.CapsuleGeometry(0.0085, 0.085, 8, 24),
-    new THREE.MeshPhysicalMaterial({ color: '#3b2a1e', roughness: 0.35, clearcoat: 0.6 }));
-  handle.rotation.z = Math.PI / 2 - 0.25; handle.position.set(R + 0.07, LH - 0.012, 0); handle.castShadow = true; grp.add(handle);
-  // het "beeld" in de lens hoort bij het glas, niet op tafelhoogte
-  disc.position.y = LH - 0.0005;
-  // iets naar de camera toe: door het midden van de lens zie je dan precies de gemarkeerde regel
-  grp.position.set(local.x + 0.0015, 0, local.z + 0.026);
-  grp.rotation.y = -0.45;
-  disc.rotation.z = 0.05 + 0.45; // beeld blijft uitgelijnd met het papier
-  scene.add(grp);
-}
-
-// ------------------------------------------------ markeerstift en pen
-{
-  const body = new THREE.MeshPhysicalMaterial({ color: '#e9e7e2', roughness: 0.4, clearcoat: 0.3 });
-  const accent = new THREE.MeshPhysicalMaterial({ color: '#f4820b', roughness: 0.35, clearcoat: 0.4 });
-  const mk = new THREE.Group();
-  const b = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.016, 0.022, 4, 0.006), body); b.castShadow = b.receiveShadow = true; mk.add(b);
-  const cap = new THREE.Mesh(new RoundedBoxGeometry(0.045, 0.018, 0.024, 4, 0.007), accent); cap.position.x = 0.072; cap.castShadow = true; mk.add(cap);
-  const clip = new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.004, 0.006, 2, 0.002), accent); clip.position.set(0.07, 0.01, 0); mk.add(clip);
-  mk.scale.setScalar(0.85); mk.position.set(0.15, 0.0078, 0.095); mk.rotation.y = 0.9; scene.add(mk);
-
+  const pts = [];
+  const prof = [[0, -0.072], [0.0004, -0.0718], [0.0009, -0.0705], [0.0026, -0.064], [0.0042, -0.056], [0.0047, -0.052], [0.0049, -0.04], [0.0050, 0.05], [0.0050, 0.058], [0.0046, 0.0605], [0.0042, 0.061]];
+  prof.forEach(([r, y]) => pts.push(new THREE.Vector2(r, y)));
+  const body = new THREE.LatheGeometry(pts, 64);
+  const grip = new THREE.LatheGeometry([new THREE.Vector2(0.0051, -0.05), new THREE.Vector2(0.00535, -0.048), new THREE.Vector2(0.00535, -0.022), new THREE.Vector2(0.0051, -0.02)], 64);
+  const knob = new THREE.LatheGeometry([new THREE.Vector2(0.0001, 0.073), new THREE.Vector2(0.0022, 0.0727), new THREE.Vector2(0.0030, 0.071), new THREE.Vector2(0.0031, 0.06), new THREE.Vector2(0.0031, 0.058)], 48);
+  const tipG = new THREE.LatheGeometry([new THREE.Vector2(0.0, -0.0765), new THREE.Vector2(0.0003, -0.0763), new THREE.Vector2(0.0009, -0.0738), new THREE.Vector2(0.0011, -0.0712)], 32);
+  const plastic = new THREE.MeshPhysicalMaterial({ color: '#16233f', roughness: 0.28, clearcoat: 0.6, clearcoatRoughness: 0.18 });
+  const rubber = new THREE.MeshPhysicalMaterial({ color: '#1b1c1e', roughness: 0.7 });
+  const chrome = new THREE.MeshStandardMaterial({ color: '#cfd2d6', metalness: 1, roughness: 0.16 });
   const pen = new THREE.Group();
-  const penMat = new THREE.MeshPhysicalMaterial({ color: '#1f2a3a', roughness: 0.25, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 });
-  const chrome = new THREE.MeshStandardMaterial({ color: '#d8dade', metalness: 1, roughness: 0.15 });
-  const pb = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0052, 0.12, 32), penMat); pb.castShadow = true; pen.add(pb);
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.0052, 0.018, 32), chrome); tip.position.y = -0.069; tip.rotation.x = Math.PI; tip.castShadow = true; pen.add(tip);
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.0054, 0.0054, 0.012, 32), chrome); top.position.y = 0.062; pen.add(top);
-  const pclip = new THREE.Mesh(new RoundedBoxGeometry(0.003, 0.045, 0.0025, 2, 0.001), chrome); pclip.position.set(0, 0.04, 0.0065); pclip.castShadow = true; pen.add(pclip);
-  pen.rotation.set(Math.PI / 2, 0, 0); // langs z
-  const penHolder = new THREE.Group(); penHolder.add(pen);
-  penHolder.rotation.y = 0.55 + Math.PI / 2; penHolder.position.set(-0.155, 0.0055, 0.06);
-  scene.add(penHolder);
+  for (const [geo, mat] of [[body, plastic], [grip, rubber], [knob, chrome], [tipG, chrome]]) {
+    const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; pen.add(m);
+  }
+  const clip = new THREE.Mesh(new RoundedBoxGeometry(0.0034, 0.05, 0.0018, 2, 0.0007), chrome);
+  clip.position.set(0, 0.034, 0.0062); clip.castShadow = true; pen.add(clip);
+  const clipFoot = new THREE.Mesh(new THREE.SphereGeometry(0.0016, 16, 12), chrome);
+  clipFoot.position.set(0, 0.0105, 0.0058); pen.add(clipFoot);
+  // liggend: as langs de tafel, clip net naar boven-opzij gedraaid
+  pen.rotation.set(0, 0, Math.PI / 2);
+  const holder = new THREE.Group(); holder.add(pen);
+  const penWrap = new THREE.Group(); penWrap.add(holder);
+  holder.rotation.x = 0.55; // clip niet recht omhoog
+  penWrap.rotation.y = 0.62; penWrap.position.set(0.07, 0.0052 + 0.0016, 0.105);
+  scene.add(penWrap);
 }
 
-// ------------------------------------------------ kleurwaaier
+// ------------------------------------------------ waaier met verfstalen
 {
   const fan = new THREE.Group();
   const hues = [
-    ['#e9e2cf', '#d9ceb2', '#c6b791', '#ad9a6e', '#8f7b52', '#6c5b3c'],   // zand/oker
-    ['#dfe6dc', '#c3d0bf', '#a1b39b', '#7e9478', '#5d7458', '#3f5240'],   // salie/groen
-    ['#e3e8ee', '#c4d0dc', '#9fb1c4', '#7890a8', '#55708c', '#3b5068'],   // grijsblauw
-    ['#f1dfd5', '#e5c2b0', '#d39d85', '#bb775c', '#9b5640', '#743c2d'],   // terracotta
-    ['#e7e5e1', '#cfccc6', '#b2aea6', '#938f86', '#726f68', '#53514c'],   // warm grijs
-    ['#f2e6c4', '#ecd59a', '#e2bf6b', '#d2a541', '#b5872b', '#8c6820'],   // geel
-    ['#e1e9e4', '#bdd1c6', '#93b3a2', '#6a917d', '#46705b', '#2f4b3c'],   // dennengroen
-    ['#efe0e0', '#dfc2c2', '#c99f9f', '#ad7b7b', '#8d5c5c', '#6a4343'],   // oudroze
+    ['#ece6d6', '#ddd4bd', '#c8bb9b', '#ad9c78', '#8d7b58', '#685a3f'],
+    ['#e1e6dd', '#c6d0c0', '#a3b29c', '#7f927a', '#5f735a', '#425442'],
+    ['#e4e8ec', '#c7d1da', '#a2b2c2', '#7a90a5', '#58708a', '#3d5068'],
+    ['#efe1d8', '#e2c5b4', '#d0a18a', '#b87b61', '#985b45', '#6f4031'],
+    ['#e8e6e2', '#d1cec8', '#b5b1a9', '#96928a', '#76726b', '#56544f'],
+    ['#f1e7ca', '#ead8a2', '#dfc275', '#cfa84b', '#b38a33', '#8a6a25'],
+    ['#e2e8e3', '#c0d2c8', '#96b4a4', '#6d927f', '#4a715d', '#334d3f'],
   ];
-  const SW = 0.042, SL = 0.19;
+  const SW = 0.044, SL = 0.205;
   hues.forEach((cols, k) => {
-    const c = document.createElement('canvas'); c.width = 128; c.height = 580;
+    const c = document.createElement('canvas'); c.width = 176; c.height = 820;
     const g = c.getContext('2d');
-    g.fillStyle = '#f4f2ed'; g.fillRect(0, 0, 128, 580);
-    const ph = 76;
-    cols.forEach((col, j) => { g.fillStyle = col; g.fillRect(8, 8 + j * (ph + 4), 112, ph); });
-    // onleesbare codeblokjes onderaan
-    g.fillStyle = 'rgba(80,80,80,0.5)'; g.fillRect(12, 8 + 6 * (ph + 4) + 18, 56, 10); g.fillRect(12, 8 + 6 * (ph + 4) + 36, 36, 8);
-    g.beginPath(); g.arc(100, 545, 9, 0, Math.PI * 2); g.fillStyle = '#d8d4cc'; g.fill();
+    g.fillStyle = '#f3f1ec'; g.fillRect(0, 0, 176, 820);
+    const ph = 108;
+    cols.forEach((col, j) => {
+      g.fillStyle = col; g.fillRect(10, 10 + j * (ph + 6), 156, ph);
+      g.fillStyle = 'rgba(60,60,60,0.55)'; g.font = '600 13px Helvetica'; g.fillText(`${['S', 'M', 'G'][j % 3]} ${1000 + k * 500 + j * 110}-${['Y', 'G', 'B', 'R', 'N', 'Y', 'G'][k]}${10 + j * 5}`, 14, 10 + j * (ph + 6) + ph + 4.5);
+    });
+    g.fillStyle = 'rgba(70,70,70,0.6)'; g.font = '700 15px Helvetica'; g.fillText('KLEURWAAIER', 14, 760);
+    g.beginPath(); g.arc(140, 790, 11, 0, Math.PI * 2); g.fillStyle = '#c9c5bd'; g.fill();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
-    const geo = new RoundedBoxGeometry(SW, 0.0012, SL, 2, 0.0005);
-    // strookje karton met de kleurvlakken als eigen bovenvlak
-    const strip = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#efede8', roughness: 0.7 }));
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(SW - 0.0015, SL - 0.0015), new THREE.MeshStandardMaterial({ map: t, roughness: 0.55 }));
-    face.rotation.x = -Math.PI / 2; face.rotation.z = Math.PI; face.position.y = 0.00061;
-    strip.add(face);
-    strip.castShadow = strip.receiveShadow = true; face.receiveShadow = true;
-    const holder = new THREE.Group();
-    strip.position.set(0, 0, -SL / 2 + 0.012);   // draaipunt aan het uiteinde
-    holder.add(strip);
-    holder.rotation.y = -0.15 - k * 0.13;
-    holder.position.y = 0.0007 + k * 0.00125;
-    fan.add(holder);
+    const strip = new THREE.Mesh(new RoundedBoxGeometry(SW, 0.0011, SL, 2, 0.0004), new THREE.MeshPhysicalMaterial({ color: '#efede8', roughness: 0.75 }));
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(SW - 0.0008, SL - 0.0008), new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.4 }));
+    face.rotation.x = -Math.PI / 2; face.rotation.z = Math.PI; face.position.y = 0.00058;
+    strip.add(face); strip.castShadow = strip.receiveShadow = face.receiveShadow = true;
+    const h = new THREE.Group();
+    strip.position.set(0, 0, -SL / 2 + 0.013); h.add(strip);
+    h.rotation.y = -0.1 - k * 0.16 + (hash2(k, 3, 3) - 0.5) * 0.04;
+    h.rotation.z = (hash2(k, 4, 3) - 0.5) * 0.01;
+    h.position.y = 0.0006 + k * 0.00115;
+    fan.add(h);
   });
-  const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.014, 24),
-    new THREE.MeshStandardMaterial({ color: '#c7c9cc', metalness: 1, roughness: 0.3 }));
-  bolt.position.y = 0.006; bolt.castShadow = true; fan.add(bolt);
-  fan.position.set(-0.2, 0, -0.075);
-  fan.rotation.y = 0.35;
+  const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.0048, 0.0048, 0.011, 32), new THREE.MeshStandardMaterial({ color: '#b9bcc0', metalness: 1, roughness: 0.32 }));
+  bolt.position.y = 0.005; bolt.castShadow = true; fan.add(bolt);
+  fan.position.set(-0.215, 0, 0.02); fan.rotation.y = 0.55;
   scene.add(fan);
 }
 
-// ------------------------------------------------ licht en camera
-scene.add(new THREE.HemisphereLight('#fff3e2', '#6b513a', 0.22));
-addSun(scene, { pos: [-1.2, 1.7, -0.9], target: [0, 0, 0], intensity: 4.2, size: 0.4, near: 0.5, far: 5, color: '#ffdcb0' });
-// zacht invullicht van rechts (raam aan de overkant)
-const fill = new THREE.DirectionalLight('#f1ebe2', 0.3); fill.position.set(1, 1.2, 1); scene.add(fill);
 
-const camera = new THREE.PerspectiveCamera(30, W / H, 0.01, 20);
-camera.position.set(0.08, 0.46, 0.52);
-const look = new THREE.Vector3(-0.015, 0, -0.005);
-camera.lookAt(look);
-const focus = camera.position.distanceTo(new THREE.Vector3(0.05, 0.02, -0.02));
-const { composer, bokehPass } = makeComposer(renderer, scene, camera, { focus, aperture: 0.02, maxblur: 0.01 });
+// ------------------------------------------------ koffiemok achter rechts (onscherp)
+{
+  const outer = [[0.0, 0.0], [0.034, 0.0], [0.039, 0.003], [0.041, 0.012], [0.042, 0.088], [0.0415, 0.092], [0.039, 0.093], [0.0375, 0.090], [0.0375, 0.012], [0.0, 0.010]]
+    .map(([r, y]) => new THREE.Vector2(r, y));
+  const ceramic = new THREE.MeshPhysicalMaterial({ color: '#efece6', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
+  const mug = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.LatheGeometry(outer, 96), ceramic); body.castShadow = body.receiveShadow = true; mug.add(body);
+  const coffee = new THREE.Mesh(new THREE.CircleGeometry(0.0376, 64), new THREE.MeshPhysicalMaterial({ color: '#2a170c', roughness: 0.05, clearcoat: 1 }));
+  coffee.rotation.x = -Math.PI / 2; coffee.position.y = 0.072; mug.add(coffee);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0055, 20, 48, Math.PI * 1.2), ceramic);
+  handle.rotation.z = -Math.PI * 0.6; handle.position.set(0.045, 0.05, 0); handle.castShadow = true; mug.add(handle);
+  mug.position.set(0.17, 0, -0.38); mug.rotation.y = 0.6;
+  scene.add(mug);
+}
 
-window.params = { camera, look, bokehPass, scene, renderer, composer, THREE };
-window.render = () => composer.render();
-window.save = () => saveAll(renderer.domElement, 'tool-offerte');
-composer.render();
-window.__done = true;
+// ------------------------------------------------ camera en render
+const camera = new THREE.PerspectiveCamera(31, W / H, 0.02, 10);
+camera.position.set(0.1, 0.43, 0.47);
+camera.lookAt(new THREE.Vector3(-0.025, 0, 0.0));
+const focusPt = new THREE.Vector3(0.0, 0.0, 0.03);
+const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+const focus = focusPt.clone().sub(camera.position).dot(fwd);
+
+const sunCol = kelvin(5600);
+const acc = new Accumulator({
+  renderer, scene, camera, envFn, skyPerFrame: 3,
+  sun: { dir: SUN_DIR.toArray(), angle: 0.09, color: sunCol, intensity: 6.5, mapSize: 4096 },
+  bounds: { center: [0.02, 0, -0.08], radius: 0.48 },
+  lens: { fStop: 3.2, focus },
+  skyBias: -0.0003, skyNormalBias: 0.0015,
+});
+window.acc = acc;
+runScene({ acc, name: 'tool-offerte', frames: 640,
+  develop: { autoKey: 0.36, wb: [0.97, 1.0, 1.07], vignette: 0.32, grain: 0.018, contrast: 0.1, saturation: 0.98 } });
 </script>
 </body>
 </html>

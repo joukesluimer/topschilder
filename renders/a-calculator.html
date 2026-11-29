@@ -3,50 +3,76 @@
 <head>
 <meta charset="utf-8">
 <title>Render · huiscalculator</title>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 </head>
 <body>
 <script type="module">
-import * as C from './a-common.js';
-import { buildSite } from './a-site.js';
-const { THREE } = C;
+import * as X from './a-real.js';
+const { THREE, C } = X;
 C.pageStyle();
 
-// Huiscalculator: jaren-30 twee-onder-een-kap met maatlijnen bij kozijn, boeidelen en voordeur.
-const { renderer, scene, camera } = C.setup({ sunDir: [-0.7, 0.62, 0.36], sun: 4.3, hemi: 0.55, shadowSize: 22 });
+// Huiscalculator: de begane grond van een jaren-30 twee-onder-een-kap, gefotografeerd vanaf
+// het tuinpad. De schilder is net begonnen: stucloper, blikken, verfbak met roller onder het
+// raam. Maatlijnen (UI-laag) bij het raam en de voordeur.
+const CREAM = '#ece2cb';
+const studio = new X.Studio({
+  sunDir: [0.72, 0.55, 0.42], sun: 3.3, sunRadius: 0.55,
+  focusBox: { center: [-3.2, 1.6, 0.5], radius: 5.5 }, skyLights: 2, normalBias: 0.006,
+  ground: [0.2, 0.19, 0.17], exposure: 1.15, facing: new THREE.Vector3(0, 0, 1), clouds: 0.5,
+});
+const S = studio.scene;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-const brick = C.brickMaterial({ hue: 9, sat: 42, light: 33, varL: 8, mortar: '#b9b3a7', seed: 4 });
-const cream = '#ece2cb';
+C.hooks.paint = (hex, o = {}) => X.paint(hex, { dir: 'u', roughness: o.clearcoat === 0 ? 0.5 : 0.3 });
+C.hooks.glass = X.glass;
+C.hooks.wall = ({ x0, w, h, holes, wallT, idx }) => X.brickWall({ x0, w, h, holes, wallT, seed: idx + 1, plinth: 0.5 });
+
+const brick = C.brickMaterial({ hue: 10, sat: 40, light: 30, varL: 8, mortar: '#a49d90', seed: 4 });
 const block = C.buildBlock({
   units: [
-    { width: 6.2, door: 'L', frame: cream, doorColor: cream, brick },
-    { width: 6.2, door: 'R', frame: cream, doorColor: cream, brick },
+    { width: 6.2, door: 'L', frame: CREAM, doorColor: CREAM, brick },
+    { width: 6.2, door: 'R', frame: CREAM, doorColor: CREAM, brick },
   ],
   roofMat: C.roofMaterial({ hue: 15, sat: 58, light: 41, seed: 7 }),
-  fasciaHex: cream,
+  fasciaHex: CREAM,
 });
-scene.add(block);
-buildSite(scene, block.userData, {
-  hedgeH: 0.55,
-  shrubs: [[-7.1, 1.0, 0.85], [7.1, 1.0, 0.8], [-6.05, 0.9, 0.38], [6.05, 0.9, 0.38], [0, 0.9, 0.5]],
-});
+// de oude nep-AO-stroken zijn niet meer nodig (echte occlusie)
+block.traverse((o) => { if (o.material && o.material.isMeshBasicMaterial && o.material.transparent) o.visible = false; });
+S.add(block);
+const a = block.userData, u0 = a.units[0];
 
-// maatlijnen
-const a = block.userData;
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const u0 = a.units[0];
+// bestrating: voortuin van tegels tot aan de camera, grind-strook langs de gevel
+S.add(X.tilePaving({ x0: -9, x1: 2, z0: 0.3, z1: 6.5, seed: 11 }));
+S.add(X.tilePaving({ x0: -9, x1: 2, z0: 0.0, z1: 0.3, tile: 0.3, seed: 12, base: [0.5, 0.48, 0.45] }));
+
+// aankleding onder het raam
 const m = u0.main;
-scene.add(C.dimension(V(m.x - m.w / 2, m.y - 0.32, 0.12), V(m.x + m.w / 2, m.y - 0.32, 0.12), '250 cm', V(0, 1, 0), V(0, -0.27, 0.05)));
-const d = u0.door;
-scene.add(C.dimension(V(d.x + d.w / 2 + 0.22, d.y, 0.12), V(d.x + d.w / 2 + 0.22, d.y + d.h, 0.12), '255 cm', V(1, 0, 0), V(0.62, 0, 0.05)));
-const fy = a.eaveH - 0.28;
-scene.add(C.dimension(V(a.xL - 0.04, fy, a.zf + 0.2), V(a.xR + 0.04, fy, a.zf + 0.2), '13,4 m', V(0, 1, 0), V(-2.4, 0, 0)));
+const cloth = X.dropCloth(2.9, 1.0, { seed: 5, folds: 0.8, spots: [CREAM, '#f4f1ea', '#d9cfb6'] });
+cloth.position.set(m.x + 0.1, 0, 0.55); cloth.castShadow = false;
+S.add(cloth);
+const can1 = X.paintCan({ hex: CREAM, open: true, seed: 3, band: '#c9b98f', dripN: 5 });
+can1.position.set(m.x - 0.55, 0.03, 0.42); can1.rotation.y = 0.6; S.add(can1);
+const can2 = X.paintCan({ hex: '#f4f1ea', open: false, seed: 8, band: '#8d9aa3', dripN: 1 });
+can2.position.set(m.x - 0.78, 0.03, 0.27); can2.rotation.y = 2.4; S.add(can2);
+const can3 = X.paintCan({ hex: CREAM, open: false, seed: 9, band: '#c9b98f', dripN: 2 });
+can3.position.set(m.x - 0.6, 0.03 + 0.19, 0.2); can3.rotation.y = 1.1; S.add(can3);
+const tray = X.rollerTray(CREAM);
+tray.position.set(m.x + 0.45, 0.025, 0.5); tray.rotation.y = -0.35; S.add(tray);
+const br = X.brush({ width: 0.05, hex: CREAM, dip: 0.5, seed: 6 });
+br.rotation.set(-Math.PI / 2, 0, 0.9); br.position.set(m.x - 0.25, 0.04, 0.68); S.add(br);
+const lid = X.canLid(CREAM); lid.position.set(m.x - 0.32, 0.033, 0.52); lid.rotation.set(0.02, 0.3, 0.02); S.add(lid);
+const roll = X.tapeRoll(); roll.position.set(m.x + 0.95, 0.06, 0.3); roll.rotation.set(Math.PI / 2, 0, 1.2); S.add(roll);
+const tm = X.tapeMeasure(0.55); tm.position.set(m.x + 0.1, 0.03, 0.8); tm.rotation.y = 0.15; S.add(tm);
 
-C.archCamera(camera, [-17.5, 2.3, 22], [0.9, 0, -3.2], 0.225);
-camera.fov = 27.5; camera.updateProjectionMatrix();
-renderer.render(scene, camera);
-C.installExport(renderer, 'tool-calculator');
-window.ready = true;
+// maatlijnen als UI-laag
+const d = u0.door;
+X.dimensionOverlay(studio, V(m.x - m.w / 2, m.y - 0.3, 0.14), V(m.x + m.w / 2, m.y - 0.3, 0.14), '250 cm', V(0, 1, 0), V(0, -0.2, 0.05), 0.34);
+X.dimensionOverlay(studio, V(d.x + d.w / 2 + 0.22, d.y, 0.14), V(d.x + d.w / 2 + 0.22, d.y + d.h, 0.14), '255 cm', V(1, 0, 0), V(0.5, 0, 0.05), 0.34);
+
+// camera: 24 mm op ooghoogte vanaf het tuinpad, verticalen recht (lens-shift)
+const lens = new X.Lens({ pos: [-3.0, 1.5, 5.1], target: [-3.45, 1.5, 0], focal: 24, fstop: 7.1, shiftY: 0.06, level: true });
+lens.focus = 4.6;
+X.run(studio, lens, 'tool-calculator', 160);
 </script>
 </body>
 </html>

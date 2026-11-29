@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Render · onderhoudscheck</title>
 <style>html,body{margin:0;background:#1b1b1b}canvas{display:block}</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
@@ -12,23 +12,26 @@
 // kaal grijs hout, haarscheurtjes en beginnende houtrot. Gevel onscherp erachter.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { W, H, Layer, fbm, noise, voronoi, clamp, mix, smooth, hex, mix3, brickLayer, remapUV,
-  makeRenderer, makeComposer, addSun, outdoorEnv, saveAll } from './b-common.js';
+import { Layer, fbm, noise, voronoi, clamp, mix, smooth, hex, mix3, brickLayer, remapUV } from './b-common.js';
+import { W, H, patchShaders, makeRenderer, envFromFn, outdoorEnvFn, Accumulator, runScene, kelvin } from './b-real.js';
 
-const renderer = makeRenderer({ exposure: 1.05 });
+patchShaders(0.2);
+const renderer = makeRenderer();
 const scene = new THREE.Scene();
-const { env } = outdoorEnv(renderer, { sunAz: -0.7, sunEl: 0.8, ground: '#7c6b58', street: true });
-scene.environment = env;
-scene.background = new THREE.Color('#c9d6df');
+// late middagzon van links, deels bewolkte Nederlandse lucht
+const SUN_DIR = new THREE.Vector3(-1.3, 0.85, 0.75).normalize();
+const envFn = outdoorEnvFn({ sunDir: SUN_DIR.toArray(), sunE: 6, cloud: 0.45, cloudBright: 1.1, groundAlbedo: [0.2, 0.18, 0.16], fbmFn: fbm });
+scene.environment = envFromFn(renderer, envFn);
+scene.background = new THREE.Color(0, 0, 0);
 
 // ------------------------------------------------ verweerd geschilderd hout
 // Domein in meters: u = langs de nerf, v = dwars. bias(u,v) > 0 = meer afbladderen,
 // rot(u,v) = 0..1 sterkte houtrot.
-function paintedWood({ u0, u1, v0, v1, w, h, seed, bias, rot }) {
+function paintedWood({ u0, u1, v0, v1, w, h, seed, bias, rot, fresh }) {
   const L = new Layer(w, h);
   const paint = hex('#f1eee6'), oldPaint = hex('#e2d8c0'), primer = hex('#c9b8a2');
   const woodGrey = hex('#9a958b'), woodDark = hex('#5f5a52'), woodTan = hex('#b39a74');
-  const rotDark = hex('#211812'), rotBrown = hex('#4e3a2a');
+  const rotDark = hex('#211812'), rotBrown = hex('#4a3d31');
   L.fill((s, t, i) => {
     const u = mix(u0, u1, s), v = mix(v0, v1, 1 - t);
     // nerf: lange strepen langs u, licht kronkelend
@@ -60,7 +63,7 @@ function paintedWood({ u0, u1, v0, v1, w, h, seed, bias, rot }) {
       const lip = 1 - smooth(0.0, 0.02, d);
       col = mix3(col, hex('#d8d3c6'), lip * 0.25);
       // scheurtjes zijn donker (vuil erin)
-      col = mix3(col, hex('#6b665d'), crack * 0.7);
+      col = mix3(col, hex('#7a756b'), crack * 0.4);
       hgt = 1.0 + orange + lip * 0.6 - crack * 0.7 + (d2 > 0 ? 0.25 : 0);
       rough = (d2 > 0 ? 0.42 : 0.55) + dirt * 0.15 + crack * 0.3;
     } else {
@@ -74,8 +77,8 @@ function paintedWood({ u0, u1, v0, v1, w, h, seed, bias, rot }) {
       // grondverf-resten in de nerf
       col = mix3(col, primer, smooth(0.8, 0.95, fine) * fresh * 0.6);
       // schaduw onder de opgekrulde rand
-      col = mix3(col, hex('#3f3b35'), smooth(-0.02, 0.0, d) * 0.5);
-      hgt = -groove * 0.6 - smooth(-0.02, 0.0, d) * 0.3;
+      col = mix3(col, hex('#5d5850'), smooth(-0.008, 0.0, d) * 0.22);
+      hgt = -groove * 0.45 - smooth(-0.01, 0.0, d) * 0.15;
       rough = 0.85 + 0.1 * groove;
     }
     if (r > 0.0) {
@@ -87,7 +90,7 @@ function paintedWood({ u0, u1, v0, v1, w, h, seed, bias, rot }) {
       const mott = fbm(u * 120, v * 160, seed + 16, 4);
       let rc = mix3(hex('#6a5743'), rotBrown, smooth(0.15, 0.45, r));
       rc = mix3(rc, rotDark, clamp(smooth(0.35, 0.9, r) * 0.7 + (mott - 0.5) * 0.6));
-      rc = mix3(rc, hex('#120d09'), cub * 0.85);
+      rc = mix3(rc, hex('#1f1812'), cub * 0.28);
       rc = rc.map(x => x * (0.8 + 0.4 * fib));
       rc = mix3(rc, hex('#3d4a2f'), smooth(0.55, 0.8, fbm(u * 40, v * 40, seed + 13, 3)) * 0.35 * r); // algen
       // verkleurde, sponzige zone rond de rotte plek
@@ -99,6 +102,17 @@ function paintedWood({ u0, u1, v0, v1, w, h, seed, bias, rot }) {
       col = mix3(col, rc, k);
       hgt = mix(hgt, -0.8 - 1.4 * r - cub * 1.6 - fib * 0.6, k);
       rough = mix(rough, 0.97, k);
+    }
+    // strak, net geschilderd deel: nieuwe dekkende lak, scherpe afplakrand met een randje verf
+    if (fresh) {
+      const f = fresh(u, v);
+      if (f > 0) {
+        const peel = (fbm(u * 380, v * 380, seed + 40, 2) - 0.5) * 0.03;
+        const edge = 1 - smooth(0.0, 0.0012, f);
+        col = mix3(hex('#f7f5ef'), hex('#e9e6de'), smooth(0.4, 0.9, fbm(u * 8, v * 30, seed + 41, 3)) * 0.12);
+        hgt = 1.6 + peel + edge * 0.5;
+        rough = 0.16 + 0.05 * fbm(u * 60, v * 60, seed + 42, 2);
+      }
     }
     L.set(i, col, hgt, rough);
   });
@@ -134,13 +148,14 @@ const sillTex = paintedWood({
     const corner = Math.exp(-Math.pow((u + 0.03) / 0.16, 2)) * 0.22;
     return front + corner - 0.04 + (fbm(u * 3, v * 3, 4, 2) - 0.5) * 0.15;
   },
+  fresh: (u, v) => u - (0.085 + 0.0006 * Math.sin(v * 300)),
   rot: (u, v) => {
     const dx = (u + 0.03) / 0.06, dv = (v - 0.066) / 0.03;
     const r = 1 - Math.hypot(dx, dv) + (fbm(u * 45, v * 80, 31, 5) - 0.5) * 1.3;
     return clamp(r * 1.4);
   },
-}).toTextures(3.0);
-const sillMat = new THREE.MeshStandardMaterial({ ...sillTex, normalScale: new THREE.Vector2(1.2, 1.2) });
+}).toTextures(1.3);
+const sillMat = new THREE.MeshStandardMaterial({ ...sillTex, normalScale: new THREE.Vector2(0.75, 0.75) });
 const sill = new THREE.Mesh(sillGeo, sillMat);
 sill.castShadow = sill.receiveShadow = true;
 scene.add(sill);
@@ -167,8 +182,8 @@ const stileTex = paintedWood({
     const r = 1 - Math.hypot(dv, du) + (fbm(u * 80, v * 50, 33, 5) - 0.5) * 1.3;
     return clamp(r * 1.3);
   },
-}).toTextures(3.0);
-const stileMat = new THREE.MeshStandardMaterial({ ...stileTex, normalScale: new THREE.Vector2(1.2, 1.2) });
+}).toTextures(1.3);
+const stileMat = new THREE.MeshStandardMaterial({ ...stileTex, normalScale: new THREE.Vector2(0.75, 0.75) });
 const stile = new THREE.Mesh(stileGeo, stileMat);
 stile.castShadow = stile.receiveShadow = true;
 scene.add(stile);
@@ -190,7 +205,7 @@ function bead(len, alongX) {
 const beadTex = paintedWood({
   u0: 0, u1: 0.8, v0: 0, v1: 0.06, w: 1536, h: 128, seed: 77,
   bias: (u, v) => Math.exp(-u / 0.12) * 0.15 - 0.1 + (fbm(u * 5, v * 5, 3, 2) - 0.5) * 0.2,
-}).toTextures(2.5);
+}).toTextures(1.2);
 const beadMat = new THREE.MeshStandardMaterial({ ...beadTex });
 {
   // onderste lat langs x
@@ -212,8 +227,8 @@ const beadMat = new THREE.MeshStandardMaterial({ ...beadTex });
 }
 
 // gevel: bakstenen links van de stijl en onder de dorpel
-const brick = brickLayer({ widthM: 1.2, heightM: 0.9, px: 2048, seed: 9 }).toTextures(3, { repeat: [1, 1], wrap: true });
-const brickMat = new THREE.MeshStandardMaterial({ ...brick, normalScale: new THREE.Vector2(1.5, 1.5) });
+const brick = brickLayer({ widthM: 1.2, heightM: 0.9, px: 2048, seed: 9, palette: ['#7a3e2e', '#84483a', '#6e3a2d', '#8a5440', '#764334', '#633329', '#90604a', '#7e4c3d', '#5a3a30', '#86594a'] }).toTextures(1.5, { repeat: [1, 1], wrap: true });
+const brickMat = new THREE.MeshStandardMaterial({ ...brick, normalScale: new THREE.Vector2(0.9, 0.9) });
 function wallPart(x0, x1, y0, y1, z) {
   const g = new THREE.PlaneGeometry(x1 - x0, y1 - y0);
   const uv = g.attributes.uv;
@@ -223,7 +238,7 @@ function wallPart(x0, x1, y0, y1, z) {
   }
   const m = new THREE.Mesh(g, brickMat);
   m.position.set((x0 + x1) / 2, (y0 + y1) / 2, z);
-  m.receiveShadow = true;
+  m.receiveShadow = m.castShadow = true;
   scene.add(m);
 }
 wallPart(-2.5, STILE.x0, -3, 1.6, 0.03);
@@ -244,8 +259,8 @@ wallPart(STILE.x0, 1.5, -3, -0.07, 0.03);
   }
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshBasicMaterial({ map: t, color: '#8d8a84' }));
-  m.position.set(0.4, 0.4, -0.05); scene.add(m);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshStandardMaterial({ map: t, color: '#a8a49c', roughness: 0.95 }));
+  m.position.set(0.4, 0.4, -0.05); m.castShadow = m.receiveShadow = true; scene.add(m);
 }
 
 // losse verfschilfers op de dorpel
@@ -277,7 +292,7 @@ const flakeMat = new THREE.MeshStandardMaterial({ color: '#e4e0d5', roughness: 0
 // verfschraper met oranje handvat op de dorpel
 {
   const grp = new THREE.Group();
-  const steel = new THREE.MeshStandardMaterial({ color: '#b9bcbf', metalness: 1, roughness: 0.42, envMapIntensity: 0.8 });
+  const steel = new THREE.MeshStandardMaterial({ color: '#c4c7ca', metalness: 1, roughness: 0.3, envMapIntensity: 0.8 });
   const bladeShape = new THREE.Shape();
   bladeShape.moveTo(-0.026, 0); bladeShape.lineTo(0.026, 0); bladeShape.lineTo(0.012, 0.055); bladeShape.lineTo(-0.012, 0.055); bladeShape.closePath();
   const blade = new THREE.Mesh(new THREE.ExtrudeGeometry(bladeShape, { depth: 0.0008, bevelEnabled: false }), steel);
@@ -294,22 +309,22 @@ const flakeMat = new THREE.MeshStandardMaterial({ color: '#e4e0d5', roughness: 0
   scene.add(grp);
 }
 
-// ------------------------------------------------ licht en camera
-scene.add(new THREE.HemisphereLight('#cfe2f5', '#8a735a', 0.25));
-addSun(scene, { pos: [-1.3, 0.9, 0.75], target: [0, 0, 0.05], intensity: 4.4, size: 0.6, near: 0.2, far: 4, mapSize: 4096, color: '#ffdcae' });
-
+// ------------------------------------------------ camera en render
 const camera = new THREE.PerspectiveCamera(36, W / H, 0.01, 20);
 camera.position.set(0.31, 0.17, 0.30);
-const look = new THREE.Vector3(-0.07, 0.025, 0.045);
-camera.lookAt(look);
-const focus = camera.position.distanceTo(new THREE.Vector3(-0.02, 0.0, 0.07));
-const { composer, bokehPass } = makeComposer(renderer, scene, camera, { focus, aperture: 0.075, maxblur: 0.022 });
-
-window.params = { camera, look, bokehPass, scene, renderer, composer, THREE };
-window.render = () => composer.render();
-window.save = () => saveAll(renderer.domElement, 'tool-onderhoud');
-composer.render();
-window.__done = true;
+camera.lookAt(new THREE.Vector3(-0.07, 0.025, 0.045));
+const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+const focus = new THREE.Vector3(-0.02, 0.0, 0.07).sub(camera.position).dot(fwd);
+const acc = new Accumulator({
+  renderer, scene, camera, envFn, skyPerFrame: 3,
+  sun: { dir: SUN_DIR.toArray(), angle: 0.0047 * 1.6, color: kelvin(4600), intensity: 6, mapSize: 4096 },
+  bounds: { center: [0.1, 0.1, 0.0], radius: 0.6 },
+  lens: { fStop: 2.8, focus },
+  skyBias: -0.0003, skyNormalBias: 0.002,
+});
+window.acc = acc;
+runScene({ acc, name: 'tool-onderhoud', frames: 768,
+  develop: { autoKey: 0.22, wb: [1.0, 1.0, 1.02], vignette: 0.3, grain: 0.017, contrast: 0.08 } });
 </script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Render · schilderweer</title>
 <style>html,body{margin:0;background:#1b1b1b}canvas{display:block}</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
@@ -12,23 +12,27 @@
 // aluminium ladder ertegen en een verfblik met kwast op de stoep.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { W, H, Layer, fbm, noise, hash2, clamp, mix, smooth, hex, mix3, brickLayer, skyCanvas,
-  makeRenderer, makeComposer, addSun, outdoorEnv, saveAll } from './b-common.js';
+import { Layer, fbm, noise, hash2, clamp, mix, smooth, hex, mix3, brickLayer } from './b-common.js';
+import { W, H, patchShaders, makeRenderer, envFromFn, outdoorEnvFn, skyDome, Accumulator, runScene, kelvin, weather } from './b-real.js';
 
-const renderer = makeRenderer({ exposure: 1.0 });
+patchShaders(0.2);
+const renderer = makeRenderer();
 const scene = new THREE.Scene();
-const { env } = outdoorEnv(renderer, { sunAz: -0.75, sunEl: 0.55, ground: '#8f8576' });
-scene.environment = env;
+// middagzon links-voor, wisselend bewolkt
+const SUN_DIR = new THREE.Vector3(-10, 10, 9).normalize();
+const SKY = { zenith: [0.13, 0.25, 0.58], horizon: [0.62, 0.71, 0.82] };
+const envFn = outdoorEnvFn({ sunDir: SUN_DIR.toArray(), sunE: 6, ...SKY, cloud: 0.45, cloudBright: 1.05, groundAlbedo: [0.24, 0.23, 0.21], fbmFn: fbm });
+scene.environment = envFromFn(renderer, envFn);
 
 // ------------------------------------------------ materialen
 const BR = 3; // baksteentextuur beslaat 3 x 3 m
-const brick = brickLayer({ widthM: BR, heightM: BR, px: 2048, seed: 14 }).toTextures(2.2, { wrap: true });
+const brick = brickLayer({ widthM: BR, heightM: BR, px: 2048, seed: 14, palette: ['#7a3e2e', '#84483a', '#6e3a2d', '#8a5440', '#764334', '#633329', '#90604a', '#7e4c3d', '#5a3a30', '#86594a'] }).toTextures(1.2, { wrap: true });
 for (const t of Object.values(brick)) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / BR, 1 / BR); }
-const brickMat = new THREE.MeshStandardMaterial({ ...brick, normalScale: new THREE.Vector2(1.4, 1.4) });
+const brickMat = weather(new THREE.MeshStandardMaterial({ ...brick, normalScale: new THREE.Vector2(0.8, 0.8) }), { streak: 0.2, splash: 0.3, mottle: 0.1 });
 const brick2 = brickLayer({ widthM: BR, heightM: BR, px: 2048, seed: 41,
-  palette: ['#874232', '#93503a', '#7a3d30', '#9b5b43', '#80473a', '#6c372d', '#a2654a', '#8c5240'] }).toTextures(2.2, { wrap: true });
+  palette: ['#7d4234', '#874d3b', '#713d31', '#8f5844', '#78463a', '#66372e', '#95634c', '#825142'] }).toTextures(1.2, { wrap: true });
 for (const t of Object.values(brick2)) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / BR, 1 / BR); }
-const brickMat2 = new THREE.MeshStandardMaterial({ ...brick2, normalScale: new THREE.Vector2(1.4, 1.4) });
+const brickMat2 = weather(new THREE.MeshStandardMaterial({ ...brick2, normalScale: new THREE.Vector2(0.8, 0.8) }), { streak: 0.2, splash: 0.3, mottle: 0.1 });
 
 const framePaint = new THREE.MeshPhysicalMaterial({ color: '#f3f1ea', roughness: 0.32, clearcoat: 0.4, clearcoatRoughness: 0.25 });
 const sillStone = new THREE.MeshStandardMaterial({ color: '#3b4146', roughness: 0.35, metalness: 0 });
@@ -46,7 +50,7 @@ const vitrage = (() => {
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
-const interiorMat = new THREE.MeshBasicMaterial({ map: vitrage, color: '#5d5a55' });
+const interiorMat = new THREE.MeshBasicMaterial({ map: vitrage, color: '#4a4844' });
 
 function uvFromWorld(geo, fn) {
   const p = geo.attributes.position, uv = geo.attributes.uv;
@@ -108,8 +112,9 @@ function reveal(x0, y0, w, h, mat) {
 function frameRect(x0, y0, w, h, t, d, z) {
   box(w, t, d, framePaint, x0 + w / 2, y0 + h - t / 2, z);
   box(w, t, d, framePaint, x0 + w / 2, y0 + t / 2, z);
-  box(t, h, d, framePaint, x0 + t / 2, y0 + h / 2, z);
-  box(t, h, d, framePaint, x0 + w - t / 2, y0 + h / 2, z);
+  // stijlen tussen boven- en onderdorpel, iets minder diep: geen samenvallende vlakken (zwarte hoeken in Cycles)
+  box(t, h - 2 * t, d - 0.004, framePaint, x0 + t / 2, y0 + h / 2, z);
+  box(t, h - 2 * t, d - 0.004, framePaint, x0 + w - t / 2, y0 + h / 2, z);
 }
 function pane(x0, y0, w, h, z) {
   const g = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glassMat);
@@ -133,7 +138,7 @@ for (const [x0, y0, w, h, type] of openings) {
     box(dw * 0.62, dh * 0.38, 0.012, doorMat, x0 + w / 2, dh * 0.66, zf + 0.018);
     box(0.03, 0.12, 0.03, zinc, x0 + w - t - 0.1, 1.05, zf + 0.03);
     // bovenlicht
-    box(w, 0.07, d, framePaint, x0 + w / 2, dh + 0.035, zf);
+    box(w - 2 * t, 0.07, d - 0.006, framePaint, x0 + w / 2, dh + 0.035, zf);
     pane(x0 + t, dh + 0.07, w - 2 * t, h - dh - 0.07 - t, zf - 0.02);
     // stoep-stoepje
     box(w + 0.1, 0.12, 0.3, sillStone, x0 + w / 2, 0.06, 0.15);
@@ -142,7 +147,7 @@ for (const [x0, y0, w, h, type] of openings) {
     const tr = type === 'big' ? h * 0.72 : h * 0.7;
     box(w - 2 * t, 0.065, d, framePaint, x0 + w / 2, y0 + tr, zf);
     const nV = type === 'big' ? 3 : 2;
-    for (let k = 1; k < nV; k++) box(0.065, h - 2 * t, d, framePaint, x0 + (w * k) / nV, y0 + h / 2, zf);
+    for (let k = 1; k < nV; k++) box(0.065, h - 2 * t, d - 0.006, framePaint, x0 + (w * k) / nV, y0 + h / 2, zf);
     pane(x0 + t, y0 + t, w - 2 * t, h - 2 * t, zf - 0.015);
     // roedes in het bovenlicht
     const nTop = type === 'big' ? 6 : 4;
@@ -220,7 +225,7 @@ box(XW + 0.3, 0.04, 0.34, framePaint, XC - 0.15, EAVE + 0.0, 0.16);
   });
   const t = L.toTextures(3);
   for (const k of Object.values(t)) { k.wrapS = k.wrapT = THREE.RepeatWrapping; k.repeat.set(200 / S, 3.2 / S); }
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(200, 3.2), new THREE.MeshStandardMaterial({ ...t }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(200, 3.2), weather(new THREE.MeshStandardMaterial({ ...t }), { floor: true, streak: 0.18, mottle: 0.12 }));
   m.rotation.x = -Math.PI / 2; m.position.set(0, 0, 1.6); m.receiveShadow = true; scene.add(m);
   // band en klinkerstraat
   box(200, 0.12, 0.15, new THREE.MeshStandardMaterial({ color: '#9e9b94', roughness: 0.8 }), 0, 0.0, 3.25, false);
@@ -243,48 +248,48 @@ box(XW + 0.3, 0.04, 0.34, framePaint, XC - 0.15, EAVE + 0.0, 0.16);
   s.rotation.x = -Math.PI / 2; s.position.set(0, -0.06, 3.3 + 6); s.receiveShadow = true; scene.add(s);
 }
 
-// ------------------------------------------------ haag in de zijtuin
+// ------------------------------------------------ haag in de zijtuin: losse blaadjes rond een donkere kern
 {
-  const L = new Layer(1024, 512);
-  L.fill((u, v, i) => {
-    const X = u * 6, Y = v * 3;
-    const [f1, f2, id] = (() => { let a = 9, b = 9, c = 0; const ix = Math.floor(X * 30), iy = Math.floor(Y * 30);
-      for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const cx = ix + k, cy = iy + j;
-        const d = Math.hypot(cx + hash2(cx, cy, 1) - X * 30, cy + hash2(cx, cy, 2) - Y * 30);
-        if (d < a) { b = a; a = d; c = hash2(cx, cy, 3); } else if (d < b) b = d; } return [a, b, c]; })();
-    const leaf = 1 - smooth(0.2, 0.75, f1);
-    const big = fbm(X * 2, Y * 2, 4, 4);
-    let c = mix3(hex('#2c4220'), hex('#5f7d35'), clamp(id * 0.5 + leaf * 0.4) * (0.4 + big));
-    c = mix3(c, hex('#1a2a14'), smooth(0.5, 0.25, big) * 0.4 + (1 - leaf) * 0.35);
-    L.set(i, c, leaf * 0.6 + big * 1.5, 0.95);
+  const HX1 = X0 - 0.15, HX0 = X0 - 22, HZ0 = -1.4, HZ1 = -0.4, HY = 1.7;
+  const core = new THREE.Mesh(new RoundedBoxGeometry(HX1 - HX0 - 0.6, HY - 0.5, HZ1 - HZ0 - 0.5, 6, 0.2),
+    new THREE.MeshStandardMaterial({ color: '#16200f', roughness: 0.95 }));
+  core.position.set((HX0 + HX1) / 2, (HY - 0.5) / 2 + 0.05, (HZ0 + HZ1) / 2); core.castShadow = core.receiveShadow = true; scene.add(core);
+  core.name = 'haagkern'; window.HAAG = { HX0, HX1, HZ0, HZ1, HY };
+  // blad: spits ovaaltje (liguster/beuk), iets gebogen
+  const lg = new THREE.CircleGeometry(1, 7); lg.scale(0.028, 0.014, 1);
+  { const p = lg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, -12 * x * x); } lg.computeVertexNormals(); }
+  const leafMat = new THREE.MeshStandardMaterial({ roughness: 0.55, side: THREE.DoubleSide });
+  let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const pts = [];
+  // dichtheid per m²; dichtbij (x > -10) meer blad
+  const addFace = (n, fn) => { for (let k = 0; k < n; k++) pts.push(fn(rnd(), rnd())); };
+  const bump = (x, y, z) => (fbm(x * 1.3 + 9, y * 1.7 + z * 1.3, 6, 4) - 0.5) * 0.28;
+  addFace(110000, (a, b) => { const x = HX0 + Math.pow(a, 0.55) * (HX1 - HX0), y = 0.05 + b * (HY - 0.12); return [x, y, HZ1 + bump(x, y, 0), [0, 0, 1]]; });
+  addFace(50000, (a, b) => { const x = HX0 + Math.pow(a, 0.55) * (HX1 - HX0), z = HZ0 + b * (HZ1 - HZ0); return [x, HY + bump(x, 0, z), z, [0, 1, 0]]; });
+  addFace(5000, (a, b) => { const z = HZ0 + a * (HZ1 - HZ0), y = 0.05 + b * (HY - 0.1); return [HX1 + bump(0, y, z), y, z, [1, 0, 0]]; });
+  const im = new THREE.InstancedMesh(lg, leafMat, pts.length);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), Sc = new THREE.Vector3(), C = new THREE.Color();
+  const greens = ['#3e5a24', '#4b6a2a', '#2f4a1d', '#56732f', '#365222', '#5f7a36', '#45622a'].map(c => new THREE.Color(c));
+  pts.forEach(([x, y, z, n], k) => {
+    const depth = -Math.pow(rnd(), 2) * 0.1; // sommige blaadjes liggen dieper in de haag
+    P.set(x + n[0] * depth, y + n[1] * depth, z + n[2] * depth);
+    // oriëntatie: grofweg naar buiten (en naar het licht), met veel spreiding
+    E.set((rnd() - 0.5) * 2.2 + (n[1] ? -Math.PI / 2 : 0), (rnd() - 0.5) * 2.2 + (n[0] ? Math.PI / 2 : 0), rnd() * Math.PI * 2);
+    Q.setFromEuler(E);
+    const sz = 0.7 + rnd() * 0.7; Sc.set(sz, sz, sz);
+    M.compose(P, Q, Sc); im.setMatrixAt(k, M);
+    C.copy(greens[Math.floor(rnd() * greens.length)]).multiplyScalar((0.75 + 0.5 * rnd()) * (1 + depth * 3));
+    if (rnd() < 0.04) C.lerp(new THREE.Color('#8a7a3a'), 0.5); // een enkel geel/bruin blad
+    im.setColorAt(k, C);
   });
-  const t = L.toTextures(3);
-  for (const k of Object.values(t)) { k.wrapS = k.wrapT = THREE.RepeatWrapping; k.repeat.set(6, 0.6); }
-  const hedgeMat = new THREE.MeshStandardMaterial({ ...t, normalScale: new THREE.Vector2(2, 2), envMapIntensity: 0.4 });
-  const hg = new RoundedBoxGeometry(40, 1.7, 1.0, 24, 0.35);
-  const hp = hg.attributes.position;
-  hg.computeVertexNormals();
-  const hn = hg.attributes.normal;
-  for (let i = 0; i < hp.count; i++) {
-    const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i);
-    const n = (fbm(x * 1.2 + 9, y * 1.6 + z * 1.3, 6, 5) - 0.5) * 0.5;
-    hp.setXYZ(i, x + hn.getX(i) * n, y + hn.getY(i) * n, z + hn.getZ(i) * n);
-  }
-  hg.computeVertexNormals();
-  const hedge = new THREE.Mesh(hg, hedgeMat);
-  hedge.position.set(X0 - 20.15, 0.85, -0.9); hedge.castShadow = hedge.receiveShadow = true; scene.add(hedge);
+  im.castShadow = im.receiveShadow = true; im.frustumCulled = false;
+  im.userData.noExport = true; // Blender bouwt de haag zelf op (b-blender.py), import van 165k instanties is te traag
+  scene.add(im);
 }
 
 // ------------------------------------------------ lucht
-{
-  const sky = skyCanvas({ w: 2400, h: 1200, seed: 12, cloudCover: 0.34, sunU: 0.3, sunV: 0.12, scaleX: 11, scaleY: 5.5 });
-  const t = new THREE.CanvasTexture(sky); t.colorSpace = THREE.SRGBColorSpace;
-  // groot vlak ver achter de scène, recht naar de camera gericht
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(300, 150), new THREE.MeshBasicMaterial({ map: t, fog: false }));
-  m.position.set(-75, 55, -80); m.lookAt(2.4, 20, 4.2);
-  scene.add(m);
-  scene.background = new THREE.Color('#8fbbe3');
-}
+scene.add(skyDome({ sunDir: SUN_DIR.toArray(), ...SKY, coverage: 0.56, cloudBright: 1.0, offset: [1.0, 2.0], scale: 0.6 }));
+scene.background = new THREE.Color(0, 0, 0);
 
 // ------------------------------------------------ ladder
 const alu = (() => {
@@ -367,25 +372,25 @@ const ladder = new THREE.Group();
   scene.add(brush);
 }
 
-// ------------------------------------------------ licht en camera
-scene.add(new THREE.HemisphereLight('#bcd6f0', '#8a7a64', 0.3));
-addSun(scene, { pos: [-10, 10, 9], target: [0, 2, 0], intensity: 5.0, size: 9, near: 1, far: 45, color: '#ffdcae' });
-
+// ------------------------------------------------ camera en render
 // waterpas kijken met verschoven beeldvlak (shift-lens), zodat verticale lijnen recht blijven
 const SHIFT = 1.5;
 const camera = new THREE.PerspectiveCamera(80, W / (H * SHIFT), 0.05, 400);
 camera.position.set(2.6, 0.7, 4.5);
-const look = new THREE.Vector3(-1.4, 0.7, 0);
-camera.lookAt(look);
-camera.setViewOffset(W, H * SHIFT, 0, 0, W, H);
-const focus = camera.position.distanceTo(new THREE.Vector3(0.9, 0.15, 1.75));
-const { composer, bokehPass } = makeComposer(renderer, scene, camera, { focus, aperture: 0.0006, maxblur: 0.004 });
-
-window.params = { camera, look, bokehPass, scene, renderer, composer, THREE };
-window.render = () => composer.render();
-window.save = () => saveAll(renderer.domElement, 'tool-weer');
-composer.render();
-window.__done = true;
+camera.lookAt(new THREE.Vector3(-1.4, 0.7, 0));
+const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+const focus = new THREE.Vector3(0.9, 1.2, 1.2).sub(camera.position).dot(fwd);
+const acc = new Accumulator({
+  renderer, scene, camera, envFn, skyPerFrame: 3, skyMapSize: 4096,
+  sun: { dir: SUN_DIR.toArray(), angle: 0.0047, color: kelvin(5200), intensity: 6, mapSize: 4096, bias: -0.0003, normalBias: 0.02 },
+  bounds: { center: [-1.0, 2.5, 0.5], radius: 8 },
+  lens: { fStop: 8, focus, sensorH: 0.0156 },
+  view: { fullW: W, fullH: H * SHIFT, x: 0, y: 0 },
+  skyBias: -0.0004, skyNormalBias: 0.03,
+});
+window.acc = acc;
+runScene({ acc, name: 'tool-weer', frames: 640,
+  develop: { autoKey: 0.2, wb: [1.0, 1.0, 1.0], vignette: 0.25, grain: 0.015, contrast: 0.08, bloom: 0.03, saturation: 0.92 } });
 </script>
 </body>
 </html>

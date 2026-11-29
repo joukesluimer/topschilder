@@ -3,20 +3,29 @@
 <head>
 <meta charset="utf-8">
 <title>Render · inspiratie</title>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 </head>
 <body>
 <script type="module">
-import * as C from './a-common.js';
-import { buildSite } from './a-site.js';
-const { THREE } = C;
+import * as X from './a-real.js';
+const { THREE, C } = X;
 C.pageStyle();
 
-// Inspiratie: rij van vier jaren-30 woningen, elk in een eigen kleurcombinatie
-// (crème, Gooiers groen, ossenbloedrood, antraciet).
-const { renderer, scene, camera } = C.setup({ sunDir: [-0.7, 0.62, 0.36], sun: 4.3, hemi: 0.55, shadowSize: 28, fov: 29 });
+// Inspiratie: rij van vier jaren-30 woningen, elk in een eigen kleurcombinatie (crème, Gooiers
+// groen, ossenbloedrood, antraciet). Gefotografeerd vanaf de stoep, schuin langs de gevels,
+// met lage gemetselde tuinmuurtjes en tegeltuintjes ervoor.
+const studio = new X.Studio({
+  sunDir: [0.62, 0.58, 0.53], sun: 3.3, sunRadius: 0.55,
+  focusBox: { center: [-3, 3, 1], radius: 15 }, sunMap: 4096, skyMap: 2048, skyLights: 2, normalBias: 0.012,
+  ground: [0.2, 0.19, 0.17], exposure: 1.12, facing: new THREE.Vector3(0, 0, 1), clouds: 0.55,
+});
+const S = studio.scene;
 
-const brick = C.brickMaterial({ hue: 9, sat: 42, light: 33, varL: 8, mortar: '#b9b3a7', seed: 4 });
+C.hooks.paint = (hex, o = {}) => X.paint(hex, { dir: 'u', roughness: o.clearcoat === 0 ? 0.5 : 0.3 });
+C.hooks.glass = X.glass;
+C.hooks.wall = ({ x0, w, h, holes, wallT, idx }) => X.brickWall({ x0, w, h, holes, wallT, seed: idx + 1, plinth: 0.5 });
+
+const brick = C.brickMaterial({ hue: 10, sat: 40, light: 30, varL: 8, mortar: '#a49d90', seed: 4 });
 const units = [
   { width: 5.6, door: 'L', frame: '#ece2cb', brick },
   { width: 5.6, door: 'R', frame: '#2d4b3c', sash: '#ece2cb', doorColor: '#2d4b3c', brick },
@@ -29,17 +38,53 @@ const block = C.buildBlock({
   fasciaHex: '#ece6d8',
   chimneys: [-5.6, 5.6],
 });
-scene.add(block);
-buildSite(scene, block.userData, {
-  hedgeH: 0.6,
-  shrubs: [[-12.1, 1.0, 0.85], [12.1, 1.0, 0.8], [-8.6, 1.1, 0.45], [-2.7, 1.1, 0.5], [2.7, 1.1, 0.5], [8.6, 1.1, 0.45]],
-  trees: [[-17, -6, 10], [-13, -15, 11], [16, -8, 10.5], [4, -17, 12], [-4, -19, 11], [20, -3, 9]],
-});
+block.traverse((o) => { if (o.material && o.material.isMeshBasicMaterial && o.material.transparent) o.visible = false; });
+S.add(block);
+const a = block.userData;
 
-C.archCamera(camera, [-15, 2.2, 28.5], [0.1, 0, -3], 0.19);
-renderer.render(scene, camera);
-C.installExport(renderer, 'tool-inspiratie');
-window.ready = true;
+// voortuinen van tegels, paden, lage tuinmuurtjes met hardstenen afdekking, stoep
+const gd = 4.2;
+S.add(X.tilePaving({ x0: -30, x1: 30, z0: 0.0, z1: gd, seed: 21, base: [0.55, 0.53, 0.5] }));
+S.add(X.tilePaving({ x0: -30, x1: 30, z0: gd + 0.22, z1: gd + 2.4, seed: 22, base: [0.6, 0.58, 0.55] }));
+const cap = X.bluestoneMat();
+const doors = a.units.map((u) => u.door.x);
+const gaps = doors.map((x) => [x - 0.6, x + 0.6]);
+let xs = -a.W / 2 - 2;
+const segs = [];
+for (const [g0, g1] of gaps) { segs.push([xs, g0]); xs = g1; }
+segs.push([xs, a.W / 2 + 2]);
+segs.forEach(([p, q], i) => {
+  const wall = X.brickWall({ x0: p, w: q - p, h: 0.5, holes: [], wallT: 0.1, seed: 40 + i, plinth: 0.0, mortar: '#9a9488' });
+  wall.position.z = gd + 0.2;
+  S.add(wall);
+  S.add(X.rbox(q - p + 0.04, 0.05, 0.16, cap, (p + q) / 2, 0.525, gd + 0.15, 0.006));
+});
+// erfscheiding: lage muurtjes tussen de tuinen
+for (let i = 0; i <= units.length; i++) {
+  const x = -a.W / 2 + i * 5.6;
+  const w = X.brickWall({ x0: 0, w: gd, h: 0.5, holes: [], wallT: 0.1, seed: 60 + i, plinth: 0 });
+  w.rotation.y = -Math.PI / 2; w.position.x = x + 0.05;
+  S.add(w);
+  const c2 = X.rbox(0.16, 0.05, gd, cap, x, 0.525, gd / 2, 0.006);
+  S.add(c2);
+}
+// straat
+S.add(C.ground(C.asphaltMaterial(), 120, 30, 0, gd + 2.4 + 15, -0.1));
+// bomen in de verte, achter het blok (worden door de scherptediepte zacht)
+const site = { tree: C.leafCardMaterial({ hue: 92, light: 28, seed: 39 }), trunk: new THREE.MeshStandardMaterial({ color: '#4d4237', roughness: 0.9 }) };
+for (const [x, z, h] of [[16, -7, 11], [21, -2, 10], [26, -9, 13], [12, -16, 12], [5, -14, 12], [-4, -16, 12]]) S.add(C.tree(x, z, h, site.tree, site.trunk, 7 + x));
+
+// wat aankleding bij de groene voordeur: daar wordt geschilderd
+const u1 = a.units[1];
+const can = X.paintCan({ hex: '#2d4b3c', open: true, seed: 12, band: '#2d4b3c', dripN: 4 });
+can.position.set(u1.door.x - 0.75, 0.0, 0.5); S.add(can);
+const br = X.brush({ width: 0.05, hex: '#2d4b3c', seed: 13 });
+br.rotation.set(-Math.PI / 2, 0, 1.2); br.position.set(u1.door.x - 0.95, 0.01, 0.6); S.add(br);
+
+// camera: 35 mm vanaf de stoep, schuin langs de rij
+const lens = new X.Lens({ pos: [-14.2, 1.62, 7.4], target: [-1.5, 2.1, -0.3], focal: 35, fstop: 5.6, shiftY: 0.11, level: true });
+lens.focus = 10.5;
+X.run(studio, lens, 'tool-inspiratie', 160);
 </script>
 </body>
 </html>

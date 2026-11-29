@@ -3,65 +3,126 @@
 <head>
 <meta charset="utf-8">
 <title>Render · kleurenkiezer</title>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 </head>
 <body>
 <script type="module">
-import * as C from './a-common.js';
-import { buildSite } from './a-site.js';
-const { THREE } = C;
+import * as X from './a-real.js';
+const { THREE, C } = X;
 C.pageStyle();
 
-// Kleurenkiezer: dezelfde jaren-30 woning, links kozijnen in RAL 6009 (dennengroen),
-// rechts in RAL 7016 (antraciet), met een uitgewaaierde kleurwaaier op een tuinpaal vooraan.
-const RAL6009 = '#27352a', RAL7016 = '#383e42';
-const { renderer, scene, camera } = C.setup({ sunDir: [-0.7, 0.62, 0.36], sun: 4.3, hemi: 0.55, shadowSize: 26, fov: 44 });
-
-const brick = C.brickMaterial({ hue: 9, sat: 42, light: 33, varL: 8, mortar: '#b9b3a7', seed: 4 });
-const block = C.buildBlock({
-  units: [
-    { width: 6.2, door: 'L', frame: RAL6009, doorColor: RAL6009, brick },
-    { width: 6.2, door: 'R', frame: RAL7016, doorColor: RAL7016, brick },
-  ],
-  roofMat: C.roofMaterial({ hue: 15, sat: 58, light: 41, seed: 7 }),
-  fasciaHex: '#ece6d8',
+// Kleurenkiezer: voordeur van een jaren-30 woning halverwege het schilderen. Het oude crème
+// wordt dennengroen (RAL 6009). Op de hardstenen stoep: een open blik, een kwast, de kleurwaaier,
+// tape en een stucloper. Close-up op ooghoogte van iemand die op de stoep staat.
+const RAL6009 = '#27352a', RAL7016 = '#383e42', CREAM = '#e9dfc6';
+const studio = new X.Studio({
+  sunDir: [0.52, 0.6, 0.6], sun: 3.3, sunRadius: 0.55,
+  focusBox: { center: [0.4, 0.4, 0.2], radius: 2.2 }, skyLights: 2,
+  ground: [0.2, 0.19, 0.17], exposure: 1.18, facing: new THREE.Vector3(0, 0, 1), clouds: 0.5,
 });
-scene.add(block);
-buildSite(scene, block.userData, { hedgeH: 0.6 });
-
-// overkant van de straat: band, stoep en een laag tuinmuurtje met een gemetselde paal
+const S = studio.scene;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const zc = 13.2;
-const curb = C.concreteMaterial('#c9c4b8', 1.0, 21, 0.85);
-const tiles = C.pavingMaterial({ tile: 0.3, n: 4, hex: [158, 152, 142], seed: 13 });
-scene.add(C.box(80, 0.14, 0.15, curb, 0, 0.0, zc));
-scene.add(C.ground(tiles, 80, 1.8, 0, zc + 0.98, 0.06));
-scene.add(C.box(80, 0.08, 1.8, tiles, 0, 0.02, zc + 0.98, { cast: false, worldUV: false }));
-const grassOpp = C.grassMaterial(15);
-scene.add(C.ground(grassOpp, 80, 10, 0, zc + 6.9, 0.03));
 
-const camPos = V(-8.6, 1.36, 17.3), look = V(2.6, 0, -3.2);
-const fwd = look.clone().sub(camPos).setY(0).normalize();
-const right = new THREE.Vector3().crossVectors(fwd, V(0, 1, 0)).normalize();
-const postPos = camPos.clone().addScaledVector(fwd, 1.3).addScaledVector(right, 0.5).setY(0);
-const wallZ = postPos.z;
-const wallBrick = C.brickMaterial({ hue: 18, sat: 32, light: 30, varL: 9, mortar: '#a9a399', seed: 14 });
-const cap = C.concreteMaterial('#b8b2a7', 0.6, 31, 0.8);
-const postH = 1.12;
-const post = new THREE.Group();
-post.add(C.box(0.4, postH, 0.4, wallBrick, 0, postH / 2, 0));
-post.add(C.box(0.47, 0.06, 0.47, cap, 0, postH + 0.03, 0));
-post.add(C.box(4, 0.55, 0.22, wallBrick, -2.2, 0.275, 0));
-post.add(C.box(4.04, 0.05, 0.28, cap, -2.2, 0.575, 0));
-post.position.copy(postPos);
-post.rotation.y = Math.atan2(-fwd.x, -fwd.z);
-scene.add(post);
+// --- gevel: losse stenen, donkere plint, deuropening x 0..1.0, vanaf y 0.15 ---
+const DX = 0, DW = 1.0, DY = 0.15, DH = 2.3;
+S.add(X.brickWall({ x0: -1.6, w: 4.8, h: 2.9, holes: [[1.6 + DX, DY, DW, DH]], seed: 3, plinth: 0.45 }));
+// neggekant rechts (zichtbaar vanaf links): stenen-textuur
+const negBrick = C.brickMaterial({ hue: 10, sat: 40, light: 30, varL: 8, mortar: '#a49d90', seed: 6 });
+S.add(C.box(0.012, DH, 0.3, negBrick, DX + DW - 0.006, DY + DH / 2, -0.15));
+S.add(C.box(0.012, DH, 0.3, negBrick, DX + 0.006, DY + DH / 2, -0.15));
 
-// kleurwaaier: strookjes met vijf vlakjes van licht naar donker, scharnier onderaan
+// --- kozijn (oud crème, verweerd) ---
+const oldV = X.paint(CREAM, { dir: 'v', old: true });
+const fz = -0.06, fd = 0.11, fw = 0.09;
+S.add(X.rbox(fw, DH, fd, oldV, DX + fw / 2, DY + DH / 2, fz - fd / 2, 0.004));
+S.add(X.rbox(fw, DH, fd, oldV, DX + DW - fw / 2, DY + DH / 2, fz - fd / 2, 0.004));
+// sponning-lat
+S.add(X.rbox(0.018, DH, 0.03, oldV, DX + fw + 0.009, DY + DH / 2, fz - fd + 0.015, 0.002));
+
+// --- deurblad: stijlen, regels, panelen met verhoogd middenveld ---
+const g6009V = X.paint(RAL6009, { dir: 'v', wet: true }), g6009U = X.paint(RAL6009, { dir: 'u', wet: true });
+const oldU = X.paint(CREAM, { dir: 'u', old: true });
+const lx0 = DX + fw + 0.004, lx1 = DX + DW - fw - 0.004, lw = lx1 - lx0;
+const lz = fz - 0.012, lt = 0.045; // voorvlak deurblad
+const st = 0.125, br = 0.23, mrY = 0.98, mrH = 0.16;
+const ly0 = DY + 0.012;
+const leaf = new THREE.Group();
+const LZ = lz - lt / 2;
+// linker stijl: onderste deel nat groen, daarboven nog crème (natte rand)
+const wetTop = 0.86;
+leaf.add(X.rbox(st, wetTop - ly0, lt + 0.0006, g6009V, lx0 + st / 2, (ly0 + wetTop) / 2, LZ, 0.003));
+leaf.add(X.rbox(st, DY + DH - wetTop, lt, oldV, lx0 + st / 2, (wetTop + DY + DH) / 2, LZ, 0.003));
+leaf.add(X.rbox(st, DH - 0.02, lt, oldV, lx1 - st / 2, ly0 + (DH - 0.02) / 2, LZ, 0.003));
+// onderregel groen, middenregel crème
+leaf.add(X.rbox(lw - 2 * st + 0.002, br, lt + 0.0006, g6009U, (lx0 + lx1) / 2, ly0 + br / 2, LZ, 0.003));
+leaf.add(X.rbox(lw - 2 * st + 0.002, mrH, lt, oldU, (lx0 + lx1) / 2, mrY + mrH / 2, LZ, 0.003));
+// onderpaneel (groen): vlak + verhoogd middenveld met schuine rand
+const px0 = lx0 + st, px1 = lx1 - st, py0 = ly0 + br, py1 = mrY;
+const pw = px1 - px0, ph = py1 - py0;
+leaf.add(X.rbox(pw + 0.01, ph + 0.01, 0.018, g6009V, (px0 + px1) / 2, (py0 + py1) / 2, LZ - 0.008, 0.002));
+{
+  const s = new THREE.Shape();
+  const b = 0.045;
+  s.moveTo(-pw / 2 + 0.012, -ph / 2 + 0.012); s.lineTo(pw / 2 - 0.012, -ph / 2 + 0.012); s.lineTo(pw / 2 - 0.012, ph / 2 - 0.012); s.lineTo(-pw / 2 + 0.012, ph / 2 - 0.012);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.009, bevelSize: b * 0.5, bevelSegments: 2, curveSegments: 1 });
+  geo.translate(0, 0, -0.01);
+  C.worldUV(geo);
+  const m = X.mesh(geo, g6009V, (px0 + px1) / 2, (py0 + py1) / 2, LZ + lt / 2 - 0.018);
+  leaf.add(m);
+  // profiellijstjes rondom het paneel
+  for (const [w, h, x, y] of [[pw, 0.014, 0, -ph / 2 + 0.007], [pw, 0.014, 0, ph / 2 - 0.007], [0.014, ph, -pw / 2 + 0.007, 0], [0.014, ph, pw / 2 - 0.007, 0]]) {
+    leaf.add(X.rbox(w, h, 0.012, g6009V, (px0 + px1) / 2 + x, (py0 + py1) / 2 + y, LZ + lt / 2 - 0.006, 0.004));
+  }
+}
+// bovenpaneel (crème), alleen het onderste stukje is in beeld
+leaf.add(X.rbox(pw + 0.01, 1.2, 0.018, oldV, (px0 + px1) / 2, mrY + mrH + 0.6, LZ - 0.008, 0.002));
+// brievenbus (messing, beetje dof)
+const brass = new THREE.MeshStandardMaterial({ color: '#b48a4a', metalness: 1, roughness: 0.38 });
+leaf.add(X.rbox(0.3, 0.06, 0.012, brass, (lx0 + lx1) / 2, mrY + mrH / 2, lz + 0.005, 0.004));
+leaf.add(X.rbox(0.26, 0.018, 0.006, new THREE.MeshStandardMaterial({ color: '#1a1714', roughness: 0.6 }), (lx0 + lx1) / 2, mrY + mrH / 2, lz + 0.011, 0.002));
+// tochtstrip onder de deur
+leaf.add(X.rbox(lw, 0.012, 0.03, new THREE.MeshStandardMaterial({ color: '#2a2a2a', roughness: 0.7 }), (lx0 + lx1) / 2, ly0 - 0.004, LZ + 0.005, 0.002));
+S.add(leaf);
+
+// natte rand: een paar kwaststreken groen die over het crème uitlopen
+const feather = X.rbox(st * 0.85, 0.05, 0.0006, X.paint(RAL6009, { dir: 'v', wet: true }), lx0 + st * 0.45, wetTop + 0.02, lz + 0.0003, 0.0002);
+feather.scale.set(1, 1, 1);
+S.add(feather);
+
+// --- hardstenen stoep/drempel + tegels ---
+const stone = X.bluestoneMat();
+S.add(X.rbox(DW + 0.16, DY, 0.42, stone, DX + DW / 2, DY / 2, 0.06, 0.006));
+S.add(X.tilePaving({ x0: -1.6, x1: 2.2, z0: 0.27, z1: 2.4, seed: 5 }));
+S.add(X.tilePaving({ x0: -1.6, x1: DX - 0.08, z0: 0.0, z1: 0.27, seed: 6 }));
+S.add(X.tilePaving({ x0: DX + DW + 0.08, x1: 2.2, z0: 0.0, z1: 0.27, seed: 7 }));
+// afplaktape op de drempel langs het kozijn
+const tp = X.tapeStrip(DW - 0.02, 0.025);
+tp.rotation.x = -Math.PI / 2; tp.position.set(DX + DW / 2, DY + 0.0003, fz - 0.002 + 0.0125);
+S.add(tp);
+const tpTail = X.tapeStrip(0.05, 0.025); // los uiteinde
+tpTail.rotation.set(-Math.PI / 2 + 0.5, 0, 0.2); tpTail.position.set(DX + DW + 0.005, DY + 0.006, fz + 0.012);
+S.add(tpTail);
+
+// --- aankleding ---
+const can = X.paintCan({ hex: RAL6009, open: true, seed: 2, band: '#2f4a38', dripN: 6 });
+can.position.set(0.66, DY, 0.11); can.rotation.y = -0.5;
+S.add(can);
+// kwast dwars over het blik
+const br1 = X.brush({ width: 0.05, hex: RAL6009, dip: 0.5, seed: 4 });
+br1.rotation.set(0, 0, 0);
+br1.rotation.order = 'YXZ';
+br1.rotation.y = 0.85; br1.rotation.x = Math.PI / 2 - 0.08; br1.rotation.z = 0;
+br1.position.set(0.66 - 0.03, DY + 0.19 + 0.012, 0.11 + 0.01);
+br1.rotateZ(0);
+S.add(br1);
+// deksel op de tegels, verf naar boven
+const lid = X.canLid(RAL6009);
+lid.position.set(0.98, 0.003, 0.42); lid.rotation.set(0.05, 0.4, -0.03);
+S.add(lid);
+// kleurwaaier, open op de stoep
 const families = [
   ['#f4efe2', '#ece2cb', '#e2d3b0', '#d6c290', '#c4ab6e'],
   ['#e7d9b8', '#d3b77e', '#b8924e', '#8f6a33', '#6a4c25'],
-  ['#f7e9cc', '#f1d49a', '#e8b866', '#d99a3e', '#f4820b'],
   ['#d9a59a', '#b96a5c', '#8e3a2b', '#6e2a24', '#4c1d1a'],
   ['#c9d3c0', '#94a68a', '#5f7a5a', '#3b5442', '#2d4b3c'],
   ['#b9c4b4', '#7f9480', '#4a6150', '#33443a', RAL6009],
@@ -69,51 +130,33 @@ const families = [
   ['#d7d8d6', '#a9acab', '#787d7f', '#53595c', RAL7016],
   ['#cfcac2', '#9e978c', '#6f675d', '#4b4540', '#2e2a27'],
 ];
-function stripTexture(colors) {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 640;
-  const x = c.getContext('2d');
-  x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, 128, 640);
-  const n = colors.length, ch = 108, gap = 10, top = 14;
-  colors.slice().reverse().forEach((col, i) => {
-    x.fillStyle = col;
-    x.fillRect(10, top + i * (ch + gap), 108, ch);
-  });
-  // klein grijs streepje als 'kleurcode', bewust onleesbaar
-  x.fillStyle = 'rgba(0,0,0,0.12)';
-  for (let i = 0; i < n; i++) x.fillRect(16, top + i * (ch + gap) + ch - 12, 30, 3);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return t;
+const fan = X.fanDeck(families, { spread: 1.5 });
+fan.rotation.x = -Math.PI / 2; fan.rotation.z = 0.35;
+fan.position.set(0.24, DY + 0.0015, 0.17);
+S.add(fan);
+// tape-rol op zijn kant
+const roll = X.tapeRoll();
+roll.position.set(0.97, DY + 0.047, 0.02); roll.rotation.set(Math.PI / 2, 0, 0.3);
+S.add(roll);
+// tweede, dicht blik (grondverf) op de tegels
+const can2 = X.paintCan({ hex: '#f2efe6', open: false, seed: 7, band: '#9aa3a8', dripN: 2 });
+can2.position.set(1.32, 0, 0.62); can2.rotation.y = 2.1;
+S.add(can2);
+// stucloper voor de stoep
+const cloth = X.dropCloth(2.3, 1.2, { seed: 3, folds: 1.3, hex: '#cfc6b3', spots: [RAL6009, '#ece2cb', '#f4f1ea', '#8e3a2b'] });
+cloth.position.set(0.5, 0, 0.98); cloth.rotation.y = 0.04; cloth.castShadow = false;
+S.add(cloth);
+// een paar verfdruppels op de stoep
+const dropMat = can.userData.paintMat;
+for (const [x, z, r] of [[0.48, 0.02, 0.006], [0.52, 0.05, 0.004], [0.83, 0.2, 0.005], [0.12, -0.04, 0.003]]) {
+  const d = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 8), dropMat);
+  d.scale.y = 0.18; d.position.set(x, DY + r * 0.1, z); S.add(d);
 }
-const fan = new THREE.Group();
-const sw = 0.052, sl = 0.27;
-const n = families.length;
-families.forEach((fam, i) => {
-  const geo = new THREE.BoxGeometry(sw, sl, 0.0012);
-  geo.translate(0, sl / 2 - 0.02, 0);
-  const t = stripTexture(fam);
-  const front = new THREE.MeshStandardMaterial({ map: t, roughness: 0.55, envMapIntensity: 0.7 });
-  const edge = new THREE.MeshStandardMaterial({ color: '#f3f1ea', roughness: 0.8 });
-  const m = new THREE.Mesh(geo, [edge, edge, edge, edge, front, edge]);
-  const a = (i / (n - 1) - 0.5) * 1.75;
-  m.rotation.z = -a;
-  m.position.z = i * 0.0016;
-  m.castShadow = true; m.receiveShadow = true;
-  fan.add(m);
-});
-const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.03, 16), new THREE.MeshStandardMaterial({ color: '#b8bcc0', metalness: 1, roughness: 0.3 }));
-screw.rotation.x = Math.PI / 2; screw.position.z = n * 0.0008;
-fan.add(screw);
-// waaier rust schuin achterover op de paal
-fan.position.copy(postPos).add(V(0, postH + 0.065, 0));
-fan.rotation.order = 'YXZ';
-fan.rotation.y = Math.atan2(-fwd.x, -fwd.z) + 0.12;
-fan.rotation.x = -0.32;
-scene.add(fan);
 
-C.archCamera(camera, [camPos.x, camPos.y, camPos.z], [look.x, 0, look.z], 0.155);
-renderer.render(scene, camera);
-C.installExport(renderer, 'tool-kleuren');
-window.ready = true;
+// --- camera: 35 mm, f/4, scherp op het blik ---
+const lens = new X.Lens({ pos: [-0.38, 1.0, 1.2], target: [0.5, 0.28, 0.05], focal: 35, fstop: 4, focus: null });
+lens.focus = lens.pos.distanceTo(V(0.62, DY + 0.12, 0.12));
+X.run(studio, lens, 'tool-kleuren', 192);
 </script>
 </body>
 </html>

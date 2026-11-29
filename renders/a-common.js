@@ -1,7 +1,28 @@
 // Gedeelde bouwstenen voor de tool-renders (huiscalculator, kleurenkiezer, inspiratie).
 // three.js r160, alles procedureel: texturen worden in een canvas getekend.
 import * as THREE from 'three';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// Kleine vervanger voor BufferGeometryUtils.mergeVertices (alleen positie), zodat
+// er geen addons nodig zijn: three.js komt lokaal uit renders/vendor/three/.
+function mergeVertices(geo, tol = 1e-4) {
+  const p = geo.attributes.position, map = new Map(), pos = [], idx = [];
+  const src = geo.index ? geo.index.array : null, n = src ? src.length : p.count;
+  for (let k = 0; k < n; k++) {
+    const i = src ? src[k] : k;
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const key = `${Math.round(x / tol)},${Math.round(y / tol)},${Math.round(z / tol)}`;
+    let j = map.get(key);
+    if (j === undefined) { j = pos.length / 3; map.set(key, j); pos.push(x, y, z); }
+    idx.push(j);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  return g;
+}
+
+// Haakjes waarmee a-real.js materialen en onderdelen kan vervangen.
+export const hooks = { paint: null, glass: null, wall: null };
 
 export { THREE };
 
@@ -44,7 +65,7 @@ export function fbm(x, y, z, oct = 4) {
   return r;
 }
 
-function canvas(w, h) {
+export function canvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   return c;
@@ -52,7 +73,7 @@ function canvas(w, h) {
 
 let MAX_ANISO = 8;
 
-function tex(c, color = true, repeatMeters = null) {
+export function tex(c, color = true, repeatMeters = null) {
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = MAX_ANISO;
@@ -63,7 +84,7 @@ function tex(c, color = true, repeatMeters = null) {
 }
 
 // hoogtekaart (grijswaarden-canvas) -> normal map
-function heightToNormal(hc, strength = 2) {
+export function heightToNormal(hc, strength = 2) {
   const w = hc.width, h = hc.height;
   const src = hc.getContext('2d').getImageData(0, 0, w, h).data;
   const out = canvas(w, h);
@@ -247,6 +268,7 @@ export function roofMaterial(opts = {}) {
 
 // Gelakt hout: egale lak met heel subtiele houtnerf in de normal map.
 export function paintMaterial(hex, opts = {}) {
+  if (hooks.paint) return hooks.paint(hex, opts);
   if (!paintMaterial._n) {
     const c = canvas(256, 1024), x = c.getContext('2d');
     x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 1024);
@@ -465,7 +487,7 @@ export function archCamera(camera, pos, target, shiftY = 0) {
 /* ------------------------------------------------------------------ */
 
 // Glas: donker en spiegelend (lucht en bomen uit de omgevingskaart), interieur schemert erdoor.
-export const GLASS = () => new THREE.MeshPhysicalMaterial({
+export const GLASS = () => hooks.glass ? hooks.glass() : new THREE.MeshPhysicalMaterial({
   color: '#26303a', metalness: 0.1, roughness: 0.03, ior: 1.9, specularIntensity: 1,
   envMapIntensity: 2.4, transparent: true, opacity: 0.8, depthWrite: false,
 });
@@ -689,20 +711,26 @@ export function buildBlock(opt) {
       [up1X - up1W / 2, upY, up1W, up1H],
       [up2X - up2W / 2, upY + 0.1, up2W, up2H],
     ];
-    const wg = wallWithHoles(w, eaveH, holes, wallT);
-    wg.translate(x0, 0, -wallT);
-    worldUV(wg);
-    const wall = new THREE.Mesh(wg, brick);
-    wall.castShadow = true; wall.receiveShadow = true;
-    g.add(wall);
+    if (hooks.wall) {
+      g.add(hooks.wall({ x0, w, h: eaveH, holes, wallT, unit: u, idx }));
+    } else {
+      const wg = wallWithHoles(w, eaveH, holes, wallT);
+      wg.translate(x0, 0, -wallT);
+      worldUV(wg);
+      const wall = new THREE.Mesh(wg, brick);
+      wall.castShadow = true; wall.receiveShadow = true;
+      g.add(wall);
+    }
     // plint (donkere klinkers), iets voor de gevel, onderbroken bij de deur
     const pH = 0.5;
     const dl = doorX - doorW / 2, dr = doorX + doorW / 2;
     const segs = [[0, dl], [dr, w]].filter(([a, b]) => b - a > 0.01);
-    for (const [a, b] of segs) g.add(box(b - a, pH, 0.02, darkBrick, x0 + (a + b) / 2, pH / 2, 0.01));
-    // rollagen boven de openingen
-    for (const [hx, hy, hw, hh] of holes) {
-      g.add(box(hw + 0.12, 0.225, 0.025, soldier, x0 + hx + hw / 2, hy + hh + 0.1125, 0.012));
+    if (!hooks.wall) {
+      for (const [a, b] of segs) g.add(box(b - a, pH, 0.02, darkBrick, x0 + (a + b) / 2, pH / 2, 0.01));
+      // rollagen boven de openingen
+      for (const [hx, hy, hw, hh] of holes) {
+        g.add(box(hw + 0.12, 0.225, 0.025, soldier, x0 + hx + hw / 2, hy + hh + 0.1125, 0.012));
+      }
     }
     // ramen en deur
     const add = (obj, x, y) => { obj.position.set(x0 + x, y, 0); g.add(obj); return obj; };
