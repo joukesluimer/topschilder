@@ -1,0 +1,58 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<title>prijs · portret</title><style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1350px;overflow:hidden}
+body{font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;position:relative}
+.licht{background:#fbf6ee;color:#241906}
+.donker{background:#21170a;color:#fbf2e4}
+.beeld{position:absolute;left:0;top:0;width:100%;height:660px;overflow:hidden;background:#d9cdb9}
+.beeld img{width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}
+.beeld::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;
+  background:linear-gradient(transparent,#fbf6ee)}
+.label{position:absolute;right:22px;bottom:34px;z-index:2;font-size:21px;font-weight:600;letter-spacing:.01em;
+  color:#fff;background:rgba(20,14,6,.55);padding:6px 13px;border-radius:8px}
+.inhoud{position:absolute;left:0;right:0;top:660px;bottom:0px;padding:34px 72px 56px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.raster{position:absolute;left:0;right:0;top:660px;bottom:0;
+  background-image:linear-gradient(rgba(60,41,15,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(60,41,15,.045) 1px,transparent 1px);
+  background-size:40px 40px}
+h1{margin:0;font-size:76px;line-height:1.05;letter-spacing:-.025em;font-weight:800;max-width:19ch}
+h1 em{font-style:normal;color:#f4820b}
+.licht h1 em{background:linear-gradient(transparent 64%,rgba(244,130,11,.30) 64%);color:inherit}
+.sub{margin:22px 0 0;font-size:38px;line-height:1.3;font-weight:600;color:#57492f;max-width:28ch}
+.chips{display:flex;gap:12px;margin-top:24px}
+.chip{font-size:28px;font-weight:700;padding:9px 20px 9px 16px;border-radius:99px;
+  background:#fff;border:2px solid #eadfcd;color:#3c290f}
+.chip b{color:#c25e00;margin-right:6px}
+.voet{display:flex;align-items:center;justify-content:space-between}
+.logo{height:46px;display:block}
+.knop{font-size:32px;font-weight:750;color:#fff;padding:20px 34px;border-radius:16px;
+  background:linear-gradient(180deg,#f78d1f 0%,#f4820b 55%,#ea7806 100%);box-shadow:0 3px 0 #c96600}
+.knop::after{content:" →"}
+.prijzen{display:flex;gap:18px;margin-top:26px}
+.prijs{flex:1;background:#fff;border:2px solid #eadfcd;border-radius:18px;padding:18px 22px}
+.prijs span{display:block;font-size:24px;font-weight:650;color:#6b5a3d}
+.prijs strong{display:block;font-size:44px;line-height:1.1;letter-spacing:-.02em;color:#241906;margin:4px 0 2px}
+.prijs small{font-size:22px;color:#8a7a5c;font-weight:600}
+.voetnoot{margin-top:14px;font-size:21px;color:#8a7a5c;font-weight:600}
+.deco{position:absolute;left:-80px;right:-80px;bottom:150px;height:120px;border-radius:60px;
+  background:#f4820b;opacity:0;transform:rotate(-8deg)}
+.gevel{position:absolute;inset:0}
+.gevel .kant{position:absolute;inset:0}
+.gevel .kant svg{width:100%;height:100%;display:block}
+.gevel .na{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)}
+.gevel .lijn{position:absolute;top:0;bottom:0;left:50%;width:6px;margin-left:-3px;background:#fff;
+  box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.gevel .greep{position:absolute;left:50%;top:46%;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;
+  background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);display:grid;place-items:center;font-size:30px;color:#3c290f;font-weight:800}
+.gevel .tag{position:absolute;top:22px;font-size:24px;font-weight:700;color:#3c290f;background:rgba(255,255,255,.88);
+  padding:7px 15px;border-radius:99px}
+.gevel .tag.l{left:22px}.gevel .tag.r{left:calc(50% + 22px)}
+</style></head>
+<body class="licht">
+<div class="beeld"><img src="file:///Users/joukesluimer/Projects/topschilder/.claude/worktrees/ts-social-ads-dbde44/fotos/renders/tool-calculator-1600.webp" alt=""><span class="label">Illustratie (3D-render)</span></div>
+<div class="raster"></div><div class="deco"></div>
+<div class="inhoud"><div class="paneel"><h1>Wat kost buiten&shy;schilderwerk <em>echt?</em></h1><div class="prijzen"><div class="prijs"><span>Buitenkozijn</span><strong>€90 – €190</strong><small>per kozijn</small></div><div class="prijs"><span>Tussenwoning, buitenkant</span><strong>€1.500 – €3.500</strong><small>hele woning</small></div></div><p class="voetnoot">Richtprijzen incl. materiaal en btw, zie topschilder.nl/kosten</p></div>
+<div class="voet"><img class="logo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 816 144' role='img' aria-label='Topschilder.nl'><g transform='translate(0 16)'><rect width='112' height='112' rx='27' fill='%233c290f'/><path d='M80 36H90V58H50V64' fill='none' stroke='%23fbe7cc' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/><rect x='18' y='24' width='64' height='24' rx='12' fill='%23f4820b'/><path d='M50 71V90' stroke='%23f4820b' stroke-width='16' stroke-linecap='round'/></g><path fill='none' stroke='%233c290f' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' d='M155 30V80A13 13 0 0 0 168 93H174M147 51H173M194 72a21 21 0 1 0 42 0a21 21 0 1 0 -42 0ZM258 51V121M258 72a21 21 0 1 0 42 0a21 21 0 1 0 -42 0ZM351 58C346 52.5 341.5 51 336.5 51C327.5 51 322 55.5 322 62C322 69.5 329 71 337 72.2C346 73.5 352 76 352 83C352 89.5 346 93 337 93C330 93 324.5 90.5 321 86M410.6 57.9A21 21 0 1 0 410.6 86.1M433 23V93M433 93V72a21 21 0 0 1 42 0V93M499 51V93M524 23V93M589 23V93M547 72a21 21 0 1 0 42 0a21 21 0 1 0 -42 0ZM611 72H653A21 21 0 1 0 647.6 86.1M675 51V93M675 93V72a21 21 0 0 1 21 -21H700'/><circle cx='499' cy='26' r='8.5' fill='%233c290f'/><path fill='none' stroke='%23f4820b' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' d='M741 51V93M741 93V72a21 21 0 0 1 42 0V93M807 23V93'/><circle cx='719.5' cy='91.5' r='8.5' fill='%23f4820b'/></svg>" alt="Topschilder.nl"><span class="knop">Bekijk de prijzen</span></div></div>
+</body></html>
