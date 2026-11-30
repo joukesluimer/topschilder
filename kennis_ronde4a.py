@@ -363,8 +363,8 @@ ARTIKELEN_RONDE4A = [
 "slug": "verf-bladdert-af",
 "groep": "Schade en onderhoud",
 "titel": "Verf bladdert af: oorzaken en wat je eraan doet",
-"seo_titel": "Verf bladdert af: oorzaak en oplossing",
-"description": "Afbladderende verf op kozijnen, muren of plafond? De vijf bekendste oorzaken, hoe je ze herkent, wat je eraan doet en waar je op let bij oude verf met lood.",
+"seo_titel": "Verf bladdert af of laat los: oorzaak en oplossing",  # gsc-ronde: "verf pelt", "verf laat los"
+"description": "Verf die afbladdert, pelt of loslaat op kozijnen, muren of plafond? De vijf bekendste oorzaken, hoe je ze herkent en hoe je het goed herstelt.",
 "kort": "Vocht, slechte hechting, te dikke lagen of de verkeerde ondergrond: zo vind en herstel je de oorzaak.",
 "foto": "houtrot-raamdorpel-afbladderende-verf",
 "intro": "Verf die in schilfers loslaat, ziet er niet alleen slordig uit. Buiten is het vaak een teken dat er water achter de verf zit, en dat kan houtrot worden. Binnen gaat het meestal om hechting of vocht in de muur. Een nieuwe laag erover helpt niet als je de oorzaak niet aanpakt. Hier lees je waarom verf afbladdert, hoe je de oorzaak herkent en hoe je het goed herstelt.",
@@ -405,6 +405,13 @@ ARTIKELEN_RONDE4A = [
 <li><strong>Bouw het systeem opnieuw op.</strong> Buiten: grondverf op kale plekken, voorlak, aflak. Binnen: voorstrijk en muurverf die bij de ondergrond past.</li>
 </ol>
 <p>Let op de omstandigheden. Het kenmerkenblad van een muurverf noemt bijvoorbeeld een temperatuur tussen 5 en 30 °C, maximaal 85% luchtvochtigheid en een ondergrond die minstens 3 °C warmer is dan het dauwpunt. Voor lakverf gelden vergelijkbare grenzen; kijk altijd op het blik. Buiten kijk je ook naar het weer; let op regen, dauw en de nachttemperatuur. Hoe je kozijnen voorbereidt, lees je in <a href="/kennisbank/kozijnen-schuren-en-voorbereiden/">kozijnen schuren en voorbereiden</a>.</p>"""),
+("Andere verfschade: vergelen, blaasjes en luchtbellen",
+"""<p>Niet elke verfschade is afbladderen. Drie dingen die je ook vaak ziet:</p>
+<ul>
+<li><strong>Witte verf vergeelt.</strong> Lak op terpentinebasis (alkyd) vergeelt vooral op plekken met weinig daglicht, zoals binnendeuren in een donkere gang of de binnenkant van kasten. Ook warmte van een radiator en rook versnellen het. Watergedragen acrylaatlak vergeelt veel minder. Vergeelde lak hoeft er niet af: opschuren, ontvetten en een nieuwe laag is genoeg.</li>
+<li><strong>Blaasjes in buitenschilderwerk.</strong> Kleine blazen op kozijnen of deuren ontstaan meestal door vocht in het hout, of doordat de zon een verse, donkere laag te snel opwarmt. Prik een blaas open: zit er water of nat hout onder, dan is het vocht. Los dat eerst op, anders komen ze terug.</li>
+<li><strong>Luchtbelletjes en gaatjes (pinholes).</strong> Die ontstaan tijdens het verven: door te snel rollen, een roller die schuimt, geschud in plaats van geroerd blik, of een zuigende ondergrond zonder voorstrijk. Roer de verf, rol rustig in één richting af en strijk kale of zuigende plekken eerst voor. Zitten de belletjes er al in, schuur ze dan na het drogen glad en zet een nieuwe laag.</li>
+</ul>"""),
 ("Is het de schuld van de schilder?",
 """<p>Bladdert verf al een paar maanden of een jaar na het schilderen, dan heeft het vaak te maken met de voorbereiding of met de omstandigheden tijdens het werk. Na veel jaren is het eerder slijtage, uitgesteld onderhoud of vocht dat er later is bijgekomen. Leg schade vast met foto's en meld het snel en schriftelijk. Wat je rechten zijn, lees je in <a href="/kennisbank/verfschade-en-garantie/">verfschade en garantie</a>.</p>"""),
 ("Rekenvoorbeeld: zelf doen of laten doen",
@@ -434,6 +441,8 @@ ARTIKELEN_RONDE4A = [
 "faq": [
 ("Waarom bladdert mijn verf af?", "Meestal door vocht achter de verf, slechte hechting op een vuile of gladde ondergrond, te veel oude lagen, of een verf die niet bij de ondergrond past. Soms is er geschilderd bij te koud of te vochtig weer."),
 ("Kan ik over afbladderende verf heen schilderen?", "Nee. Verwijder eerst alle loszittende verf. Anders zit de nieuwe laag vast op iets dat zelf loslaat, en bladdert het opnieuw."),
+("Waarom vergeelt witte verf?", "Vooral lak op terpentinebasis vergeelt, en het snelst op plekken met weinig daglicht, bij warmte of door rook. Watergedragen acrylaatlak vergeelt veel minder."),
+("Hoe voorkom je luchtbellen in verf?", "Roer de verf in plaats van te schudden, rol rustig en niet te snel, gebruik een roller die niet schuimt en strijk een zuigende ondergrond eerst voor."),
 ("Moet alle oude verf eraf?", "Niet altijd. Verf die goed hecht mag blijven. Bij oud houtwerk met veel dikke, gescheurde lagen is helemaal kaal maken soms wel de beste keuze."),
 ("Waarom bladdert verf binnen van de muur?", "Vaak door een sauslaag eronder, muurverf op oude lakverf, of vocht in de muur. Test op saus met een vochtige doek en controleer of de muur droog is."),
 ("Is afbladderende verf in een oud huis gevaarlijk?", "Oude verflagen kunnen lood bevatten. Het risico zit in stof en dampen bij droog schuren of afbranden. Houd kinderen uit de buurt, maak schoon met een natte doek en laat het bij twijfel testen."),

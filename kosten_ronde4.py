@@ -19,7 +19,7 @@ KOSTEN_RONDE4 = [
         "klus": "radiatoren schilderen",
         "kruimel": "Radiator schilderen of spuiten",
         "h1": "Wat kost een radiator verven of laten spuiten?",
-        "title": "Radiator schilderen kosten 2026: prijs per radiator",
+        "title": "Radiator spuiten of verven: kosten per radiator 2026",  # gsc-ronde: "radiator spuiten" staat op plek 13
         "description": "Een radiator laten verven of spuiten kost €90 tot €225 per radiator, inclusief radiatorlak en btw. Met prijzen per type, ter plekke of in de werkplaats.",
         "dienst": "spuitwerk",
         "eenheid": "per radiator",
@@ -312,7 +312,7 @@ KOSTEN_RONDE4 = [
         "slug": "boeidelen-schilderen",
         "klus": "boeidelen schilderen",
         "h1": "Wat kost boeidelen schilderen, of juist vervangen?",
-        "title": "Boeidelen schilderen kosten 2026: prijs per meter",
+        "title": "Boeidelen schilderen of vervangen: kosten per meter",  # gsc-ronde: zoekvraag "boeidelen vervangen kosten"
         "description": "Boeidelen laten schilderen kost €25 tot €55 per strekkende meter, inclusief verf en btw. Vervangen door kunststof kost vaak €95 tot €135 per meter.",
         "dienst": "buitenschilderwerk",
         "eenheid": "per strekkende meter",

@@ -43,7 +43,7 @@ ARTIKELEN_RONDE4B = [
 "groep": "Verf kiezen",
 "dienst": "buitenschilderwerk",
 "titel": "Sikkens, Sigma, Histor of Flexa: wie maakt wat?",
-"seo_titel": "Sikkens, Sigma of Histor? De merken uitgelegd",
+"seo_titel": "Sikkens of Sigma? Verschil met Histor en Flexa",  # gsc-ronde: "sikkens of sigma", "sigma vs sikkens"
 "description": "Sikkens en Flexa zijn van AkzoNobel, Sigma en Histor van PPG. Vakhandel of bouwmarkt, wat Rubbol, S2U en Perfect Finish zijn en wat verf kost.",
 "kort": "Wie Sikkens, Sigma, Histor en Flexa maakt, waar je ze koopt en waarom je schilder vaak bij één merk blijft.",
 "foto": "verfbak-kwasten-en-roller-zwartwit",
@@ -73,7 +73,7 @@ ARTIKELEN_RONDE4B = [
 <li><strong>Histor Perfect Finish</strong> is een lijn watergedragen lakken van Histor. In de productomschrijving bij bouwmarkten staat dat de lak niet vergeelt en kras- en slijtvast is. Voor buitenkozijnen heeft Histor ook een aparte buitenlak.</li>
 <li><strong>Flexa</strong> heeft lakken en muurverf voor binnen en buiten, en ook specialiteiten zoals garagevloerverf. Daarover lees je meer in <a href="/kennisbank/betonvloer-verven/">een betonvloer verven of coaten</a>.</li>
 </ul>
-<p>Let op: zulke uitspraken komen van de fabrikant zelf. Onafhankelijke vergelijkende tests van deze lijnen hebben wij niet gevonden. Een termijn als "6 jaar" of "10 jaar garantie" geldt bovendien alleen als het werk volgens het voorschrift is uitgevoerd.</p>"""),
+<p>Let op: zulke uitspraken komen van de fabrikant zelf. Vergelijkende tests van deze lijnen door een andere partij dan de fabrikant hebben wij niet gevonden. Een termijn als "6 jaar" of "10 jaar garantie" geldt bovendien alleen als het werk volgens het voorschrift is uitgevoerd.</p>"""),
 ("Waarom je schilder vaak bij één merk blijft",
 """<p>Veel schilders werken jaren met hetzelfde merk. Dat heeft praktische redenen:</p>
 <ul>
@@ -122,6 +122,7 @@ ARTIKELEN_RONDE4B = [
 ("Is Sikkens of Sigma beter?", "Dat kunnen we niet onderbouwen. Beide zijn merken voor vakschilders met complete systemen van grondverf tot aflak. Het verschil in levensduur hangt meer af van de voorbereiding, de laagdikte en het weer tijdens het schilderen dan van het merk."),
 ("Van wie is Sigma verf?", "Sigma is een merk van PPG, net als Histor. PPG verkocht eind 2024 zijn verftak in de Verenigde Staten en Canada, maar Sigma en Histor horen bij de Europese tak die PPG heeft gehouden."),
 ("Van wie is Flexa?", "Flexa is een merk van AkzoNobel, net als Sikkens. Flexa richt zich vooral op mensen die zelf schilderen en ligt vooral in de bouwmarkt."),
+("Is Flexa van Sikkens?", "Niet precies. Flexa en Sikkens zijn twee aparte merken, maar ze horen allebei bij AkzoNobel. Sikkens is bedoeld voor de vakschilder en ligt in de vakhandel, Flexa is bedoeld voor wie zelf schildert en ligt in de bouwmarkt."),
 ("Is Histor goedkoper dan Sigma?", "Per liter is bouwmarktverf vaak goedkoper dan verf voor vakschilders, maar dat verschilt per product en per actie. Vergelijk daarom ook het rendement per liter en het aantal lagen dat nodig is."),
 ("Mag ik mijn schilder een merk voorschrijven?", "Ja, dat mag. Zet het in je aanvraag. Houd er wel rekening mee dat een schilder het best werkt met een systeem dat hij goed kent. Vraag dus ook waarom hij een bepaald merk adviseert."),
 ("Wat betekent BL op een blik Sikkens?", "BL staat bij Sikkens voor een watergedragen product. Rubbol BL is dus de watergedragen variant, naast versies op terpentinebasis. Het verschil lees je in ons artikel over verf op waterbasis of terpentinebasis."),

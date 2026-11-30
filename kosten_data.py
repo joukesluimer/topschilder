@@ -572,7 +572,7 @@ UITBREIDING = {
     "keuken-spuiten": {
         "h1": "Keuken laten spuiten: wat kost het en hoe gaat het?",
         "title": "Keuken laten spuiten: kosten per front en werkwijze",
-        "description": "Een keuken laten spuiten kost €45 tot €95 per front, voor een gemiddelde keuken €720 tot €1.520. Ook hoogglans, kunststof en spuiten tegenover nieuwe fronten.",
+        "description": "Keuken of keukendeurtjes laten spuiten kost €45 tot €95 per front, voor een gemiddelde keuken €720 tot €1.520. Ook hoogglans, kunststof en zelf verven.",  # gsc-ronde
         "verdieping": [
             ("Zo verloopt het spuiten van je keuken",
              "<ol><li><strong>Opname.</strong> De schilder telt de fronten, kijkt naar het materiaal en test of de oude laag goed vastzit.</li>"
@@ -594,6 +594,10 @@ UITBREIDING = {
              "<p>Zelf verven kan, als je de tijd neemt voor het voorwerk: grondig ontvetten, schuren en een hechtprimer. Met kwast en roller zie je wel de structuur in de lak, vooral als het licht schuin op de fronten valt. Spuiten geeft een gladde laag die meer op een nieuwe keuken lijkt. Wie zelf verft, betaalt vooral in tijd: een keuken met zestien fronten kost al snel meerdere weekenden.</p>"),
         ],
         "faq_extra": [
+            ("Wat kost keukendeurtjes laten spuiten?",
+             "Een keukendeurtje of la telt als één front: €45 tot €95 per stuk. Voor zestien deurtjes en laden kom je op €720 tot €1.520. Zijpanelen en plinten komen er apart bij."),
+            ("Is keukenkastjes laten lakken hetzelfde als spuiten?",
+             "Bijna. Lakken is het aanbrengen van een laklaag; dat kan met de kwast, de roller of de spuit. Bij spuiten wordt de lak verneveld, wat een gladdere laag geeft. Vraag de schilder hoe hij de lak aanbrengt."),
             ("Wat kost hoogglans keuken spuiten?",
              "Ook hier reken je per front, maar hoogglans zit aan de bovenkant van de richtprijs van €45 tot €95 per front, omdat het meer schuurwerk en vaak een extra laag vraagt."),
             ("Kan ik keukenkastjes zelf verven?",
@@ -621,7 +625,7 @@ UITBREIDING = {
             ("Zelf latex spuiten of uitbesteden?",
              "<p>Een airless spuit kun je huren, maar het afdekken en het gelijkmatig spuiten vragen ervaring. Te veel verf geeft druipers, te weinig een vlekkerig resultaat. Voor één kamer is zelf rollen vaak handiger. Gaat het om een hele woning of hoge plafonds, dan verdient een schilder met eigen materiaal zich snel terug.</p>"),
             ("Latex spuiten bij jou in de buurt",
-             "<p>Onze schilders werken in Flevoland, het Gooi, de Veluwe, Overijssel en rond Amersfoort. Zoek je iemand voor latex spuiten, kijk dan bij <a href=\"/schilder/almere/spuitwerk/\">Almere</a>, <a href=\"/schilder/zwolle/spuitwerk/\">Zwolle</a>, <a href=\"/schilder/amersfoort/spuitwerk/\">Amersfoort</a>, <a href=\"/schilder/hilversum/spuitwerk/\">Hilversum</a> of <a href=\"/werkgebied/\">alle plaatsen</a>.</p>"),
+             "<p>Topschilder.nl brengt je in contact met schilders in Flevoland, het Gooi, de Veluwe, Overijssel en rond Amersfoort. Zoek je iemand voor latex spuiten, kijk dan bij <a href=\"/schilder/almere/spuitwerk/\">Almere</a>, <a href=\"/schilder/zwolle/spuitwerk/\">Zwolle</a>, <a href=\"/schilder/amersfoort/spuitwerk/\">Amersfoort</a>, <a href=\"/schilder/hilversum/spuitwerk/\">Hilversum</a> of <a href=\"/werkgebied/\">alle plaatsen</a>.</p>"),
         ],
         "faq_extra": [
             ("Hoeveel latex heb je nodig per m²?",
@@ -659,15 +663,24 @@ UITBREIDING = {
     },
     "deuren-spuiten": {
         "title": "Deuren laten spuiten: kosten per deur 2026",
+        # gsc-ronde: "deur spuiten kosten" en "binnendeuren laten spuiten kosten" staan op plek 6-10
+        "description": "Een deur laten spuiten kost €95 tot €185, met de kwast €65 tot €140. Prijzen voor binnendeuren, opdekdeuren, kozijnen, de voordeur en de garagedeur.",
         "verdieping": [
             ("Opdekdeur of stompe deur: maakt het uit?",
              "<p>Een opdekdeur valt met een rand over het kozijn, een stompe deur ligt vlak in het kozijn. Voor het spuiten maakt het weinig uit: beide gaan uit de scharnieren en worden rondom gelakt. Bij een opdekdeur let de schilder extra op de sponning, omdat de rand daar tegen het kozijn slijt. Wil je van opdek naar stomp, dan moet het kozijn worden aangepast. Dat is timmerwerk en geen spuitwerk.</p>"),
             ("Binnendeuren en kozijnen samen laten doen",
              "<p>Nieuwe witte deuren in vergeelde kozijnen vallen op. Laat de kozijnen daarom in dezelfde ronde meenemen. De deuren gaan meestal naar de werkplaats, de kozijnen worden op locatie gelakt of gespoten. Een deurkozijn binnen kost €35 tot €75. Op de offerte horen deuren en kozijnen als aparte posten te staan.</p>"),
+            ("Garagedeur of overheaddeur spuiten",
+             "<p>Een overheaddeur (sectionaaldeur) is meestal van staal of aluminium met een fabriekscoating. Verkleurd of dof? Dan kan hij opnieuw in de lak. De schilder ontvet en schuurt de panelen, zet een primer die op metaal en coating hecht en spuit of rolt daarna twee lagen. Dat gebeurt bijna altijd op locatie, omdat de panelen in de rails blijven. Rubbers, scharnieren en de motor worden afgeplakt.</p>"
+             "<p>Een houten garagedeur gaat net als een voordeur: schuren, gronden en twee lagen buitenlak. Omdat een garagedeur veel groter is dan een gewone deur, rekenen schilders hem niet per deur maar vragen ze een prijs op maat. Laat hem meenemen met het andere <a href=\"/schilderwerk/buitenschilderwerk/\">buitenschilderwerk</a>; dat scheelt opstartkosten.</p>"),
             ("En de voordeur?",
              "<p>Een voordeur krijgt zon, regen en veel handen te verduren. Daarom krijgt hij een buitenlak die tegen weer en slijtage kan. Spuiten op locatie is lastig, dus vaak gaat de deur een dag of twee naar de werkplaats en zet de schilder er tijdelijk een noodvoorziening in. Vraag hoe dat geregeld wordt voordat je tekent.</p>"),
         ],
         "faq_extra": [
+            ("Wat kost een voordeur laten schilderen of spuiten?",
+             "Een voordeur zit aan de bovenkant van de prijsband: reken op €100 tot €185. Gaat de deur naar de werkplaats, vraag dan hoe de tijdelijke afsluiting geregeld is."),
+            ("Kan een garagedeur of overheaddeur gespoten worden?",
+             "Ja. Een stalen of aluminium overheaddeur wordt meestal op locatie gespoten of gerold, met een primer die op metaal hecht. Omdat het om een groot oppervlak gaat, vraag je daar een prijs op maat voor."),
             ("Kun je een opdekdeur laten spuiten?",
              "Ja. Een opdekdeur wordt net als een stompe deur uit de scharnieren gehaald en rondom gespoten. De schilder let extra op de rand die tegen het kozijn valt."),
         ],

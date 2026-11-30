@@ -278,7 +278,7 @@ GIDSEN = {
         "bronnen": ["rce-nop", "consumentenbond"],
     },
     "monument": {
-        "titel": "Kleuren voor een monument in een vestingstad",
+        "titel": "Rijksmonument schilderen: kleuren en vergunning",  # gsc-ronde: "rijksmonument kleuren"
         "h1": "Kleuren voor een monument of historisch pand",
         "description": "Een monument of historisch pand schilderen in Kampen, Elburg of Amersfoort? Over "
                        "vergunning, historische kleuren, kozijnen en luiken, met RAL-codes.",
