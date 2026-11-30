@@ -97,7 +97,7 @@ def build_home():
     <p class="lead">Eén aanvraag, tot drie offertes van schildersbedrijven uit jouw regio. Zo weet je binnen een paar dagen wat je klus écht hoort te kosten.</p>
     <ul class="hero-usps">
       <li><span class="check">{icon('check',12)}</span><span>Maximaal 3 schilders nemen contact op — niet meer</span></li>
-      <li><span class="check">{icon('check',12)}</span><span>We vragen elke schilder om bewijs van KvK-inschrijving en verzekering</span></li>
+      <li><span class="check">{icon('check',12)}</span><span>Alleen schildersbedrijven die in jouw regio werken</span></li>
       <li><span class="check">{icon('check',12)}</span><span>Je zit nergens aan vast en betaalt niets</span></li>
     </ul>
     <ul class="hero-routes">
@@ -192,8 +192,8 @@ def build_home():
          "Nee. Je vergelijkt de offertes, kiest wat je wilt en kunt alle drie afwijzen zonder opgaaf van reden. Er zijn geen kosten en geen kleine lettertjes."),
         ("Hoe snel heb ik een reactie?",
          "Je krijgt direct een bevestiging per mail. Daarna bekijken we je aanvraag zelf en zetten hem zo snel mogelijk door naar schilders in jouw regio. Die nemen zelf contact met je op. Hoe snel dat gaat, hangt af van hoe druk ze zijn; in het voorjaar en de zomer duurt het vaak langer. Hebben we in jouw plaats (nog) geen passende schilder, dan laten we je dat weten."),
-        ("Hoe worden schilders geselecteerd?",
-         "We bellen elke schilder voordat hij aanvragen krijgt. We vragen naar het werkgebied en het soort werk, en we vragen om bewijs van KvK-inschrijving en aansprakelijkheidsverzekering. Bij herhaalde klachten stoppen we de samenwerking."),
+        ("Welke schilders krijgen mijn aanvraag?",
+         "Je aanvraag gaat alleen naar schildersbedrijven die in jouw regio werken. Vraag zelf, voordat je een offerte tekent, om het KvK-nummer en of de schilder een aansprakelijkheidsverzekering heeft. Het KvK-nummer check je gratis op kvk.nl. Bij herhaalde klachten stoppen we de samenwerking."),
         ("Wat gebeurt er met mijn gegevens?",
          "Je gegevens gaan alleen naar maximaal 3 schilders uit jouw regio. Andere partijen krijgen je gegevens niet en we gebruiken ze niet voor ongevraagde reclame. Zie onze privacyverklaring."),
         ("Wat kost het om via Topschilder offertes aan te vragen?",
@@ -515,7 +515,6 @@ def build_plaats_pages():
       <p>{p['hook']}</p>
       <ul class="checklist">
         <li>Schilders die {p['naam']} en omgeving als vast werkgebied hebben</li>
-        <li>We vragen elke schilder om bewijs van KvK-inschrijving en verzekering</li>
         <li>Gratis vergelijken, geen abonnement, geen verplichtingen</li>
       </ul>
       <div class="callout callout-prijs"><p><strong>Richtprijs in {p['naam']}:</strong> {eur(int(round(45 * PRIJSINDEX.get(p["provincie"], 1.0))))} – {eur(int(round(65 * PRIJSINDEX.get(p["provincie"], 1.0))))} per uur exclusief btw. De prijzen per klus zie je <a href="#prijzen">hieronder</a>.</p></div>

@@ -403,8 +403,8 @@ def hoe_werkt_het(plaats=None):
 
 def waarom_blok():
     items = [
-        ("shield", "Voorgeselecteerde bedrijven",
-         "We bellen elke schilder voordat hij aanvragen krijgt en vragen om bewijs van KvK-inschrijving en aansprakelijkheidsverzekering. Bij herhaalde klachten stoppen we de samenwerking."),
+        ("shield", "Check KvK en verzekering",
+         "Vraag elke schilder om zijn KvK-nummer en of hij een aansprakelijkheidsverzekering heeft. Het KvK-nummer check je gratis op kvk.nl. Bij herhaalde klachten stoppen we de samenwerking."),
         ("euro", "Prijsverschillen zijn groot",
          "De ene schilder rekent voor hetzelfde werk meer dan de andere, en uit één offerte zie je dat niet. Vergelijken is letterlijk het best betaalde uur van je klus."),
         ("clock", "Eén keer je verhaal doen",
