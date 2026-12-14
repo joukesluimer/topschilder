@@ -700,7 +700,7 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
   /* ------------------------------------------------------ multi-step motor */
   function initWizard(form) {
     var steps = Array.prototype.slice.call(form.querySelectorAll(".step"));
-    var bars = Array.prototype.slice.call(form.querySelectorAll(".steps div"));
+    var bars = Array.prototype.slice.call((form.closest(".formcard") || form).querySelectorAll(".steps div"));
     var idx = 0;
     if (!steps.length) return;
 
@@ -719,7 +719,7 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
 
       // verplichte radiogroepen
       var groups = {};
-      step.querySelectorAll('input[type=radio][data-required]').forEach(function (r) {
+      step.querySelectorAll('input[type=radio][data-required], input[type=checkbox][data-required]').forEach(function (r) {
         groups[r.name] = groups[r.name] || false;
         if (r.checked) groups[r.name] = true;
       });

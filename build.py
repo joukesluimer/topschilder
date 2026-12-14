@@ -1038,10 +1038,14 @@ def build_offerte_vergelijken():
 def build_voor_schilders():
     cr, cr_ld = crumbs([("Home", "/"), ("Voor schilders", None)])
     dienstopties = "".join(
-        f'<label><input type="checkbox" name="diensten" value="{d["naam"]}"><span>{d["naam"]}</span></label>'
+        f'<label><input type="checkbox" name="diensten" value="{d["naam"]}" data-required><span>{d["naam"]}</span></label>'
         for d in DIENSTEN
     )
     faqs = [
+        ("Hoeveel aanvragen kan ik verwachten?",
+         "Dat kunnen we nu niet beloven. We zijn net begonnen en het verschilt per plaats. Je betaalt alleen voor wat je krijgt, dus een stille maand kost je niets."),
+        ("Ga ik na de drie gratis aanvragen vanzelf betalen?",
+         "Nee. Je krijgt eerst bericht van ons. Pas als je ja zegt, sturen we betaalde aanvragen. Zeg je niets, dan stopt het."),
         ("Zit ik vast aan een contract?",
          "Nee. Je betaalt per lead, niet per maand. Zit je agenda vol en wil je een tijdje geen aanvragen, dan laat je het ons weten en pauzeren we tot je weer ruimte hebt."),
         ("Wat als een lead niet deugt?",
@@ -1060,18 +1064,19 @@ def build_voor_schilders():
   <div class="grid g2" style="gap:48px;align-items:start">
     <div>
       <span class="badge">Voor schildersbedrijven</span>
-      <h1>Aanvragen uit jouw regio, betaal per lead</h1>
-      <p class="lead">Geen maandabonnement, geen opstartkosten. Je betaalt alleen voor de aanvragen die je daadwerkelijk ontvangt, en je bepaalt zelf je werkgebied en je maximum per maand.</p>
+      <h1>Schilderklussen uit je eigen regio. De eerste 3 aanvragen zijn gratis</h1>
+      <p class="lead">Daarna betaal je per aanvraag: van € 22 voor binnenwerk tot € 55 voor zakelijk werk, excl. btw. Geen abonnement. Komt er niets binnen, dan betaal je niets.</p>
       <ul class="checklist">
-        <li>Aanvragen uit jouw eigen plaats en omliggende gemeenten</li>
+        <li>Jij kiest de plaatsen, het soort werk en je maximum per maand</li>
         <li>Maximaal drie schilders per aanvraag — of exclusief, als je dat wilt</li>
         <li>Elke aanvraag eerst gecontroleerd, daarna per e-mail naar jou</li>
         <li>Ongeldige leads worden gecrediteerd</li>
         <li>Opzeggen of pauzeren kan per direct</li>
       </ul>
       <p><a class="btn btn-primary btn-lg" href="#aanmelden">Vrijblijvend aanmelden</a></p>
+      <p>Eerst iets vragen? <a href="/contact/">Stuur ons een bericht</a>.</p>
     </div>
-    <div id="aanmelden">
+    <div id="aanmelden" style="scroll-margin-top:90px">
       <div class="formcard">
         <h2>Meld je bedrijf aan</h2>
         <p class="sub">We bellen je binnen één werkdag om je werkgebied door te nemen</p>
@@ -1079,23 +1084,17 @@ def build_voor_schilders():
         <form data-wizard data-table="schilders" novalidate>
           <div class="step active">
             <div class="field">
-              <label for="s-bedrijf">Bedrijfsnaam</label>
-              <input type="text" id="s-bedrijf" name="bedrijfsnaam" required autocomplete="organization">
+              <label for="s-gebied">In welke plaatsen werk je?</label>
+              <input type="text" id="s-gebied" name="werkgebied" required placeholder="Zeewolde, Almere, Harderwijk">
+            </div>
+            <div class="field">
+              <label>Welk werk doe je? <span class="hint">— meerdere mogelijk</span></label>
+              <div class="choice">{dienstopties}</div>
             </div>
             <div class="row2">
               <div class="field">
-                <label for="s-contact">Contactpersoon</label>
+                <label for="s-contact">Je naam</label>
                 <input type="text" id="s-contact" name="contactpersoon" required autocomplete="name">
-              </div>
-              <div class="field">
-                <label for="s-kvk">KvK-nummer</label>
-                <input type="text" id="s-kvk" name="kvk" required inputmode="numeric">
-              </div>
-            </div>
-            <div class="row2">
-              <div class="field">
-                <label for="s-mail">E-mailadres</label>
-                <input type="email" id="s-mail" name="email" required autocomplete="email">
               </div>
               <div class="field">
                 <label for="s-tel">Telefoonnummer</label>
@@ -1107,20 +1106,25 @@ def build_voor_schilders():
           </div>
           <div class="step">
             <div class="field">
-              <label for="s-gebied">In welke plaatsen werk je?</label>
-              <input type="text" id="s-gebied" name="werkgebied" required placeholder="Zeewolde, Almere, Harderwijk">
+              <label for="s-bedrijf">Bedrijfsnaam</label>
+              <input type="text" id="s-bedrijf" name="bedrijfsnaam" required autocomplete="organization">
             </div>
-            <div class="field">
-              <label>Welk werk doe je? <span class="hint">— meerdere mogelijk</span></label>
-              <div class="choice">{dienstopties}</div>
+            <div class="row2">
+              <div class="field">
+                <label for="s-mail">E-mailadres</label>
+                <input type="email" id="s-mail" name="email" required autocomplete="email">
+              </div>
+              <div class="field">
+                <label for="s-kvk">KvK-nummer <span class="hint">— mag later</span></label>
+                <input type="text" id="s-kvk" name="kvk" inputmode="numeric">
+              </div>
             </div>
             <div class="field">
               <label>Hoeveel aanvragen wil je maximaal per maand?</label>
               <div class="choice">
-                <label><input type="radio" name="leads_per_maand" value="1-5" data-required><span>1 – 5</span></label>
-                <label><input type="radio" name="leads_per_maand" value="6-15" data-required><span>6 – 15</span></label>
-                <label><input type="radio" name="leads_per_maand" value="16-30" data-required><span>16 – 30</span></label>
-                <label><input type="radio" name="leads_per_maand" value="Zoveel mogelijk" data-required><span>Zoveel mogelijk</span></label>
+                <label><input type="radio" name="leads_per_maand" value="1-3" data-required><span>1 – 3</span></label>
+                <label><input type="radio" name="leads_per_maand" value="4-8" data-required><span>4 – 8</span></label>
+                <label><input type="radio" name="leads_per_maand" value="Meer, als het er is" data-required><span>Meer, als het er is</span></label>
               </div>
             </div>
             <div class="err"></div>
@@ -1128,7 +1132,7 @@ def build_voor_schilders():
               <button type="button" class="btn btn-ghost" data-prev>Terug</button>
               <button type="submit" class="btn btn-primary" data-submit>Aanmelden</button>
             </div>
-            <p class="formfoot">Aanmelden is vrijblijvend. Je zit nergens aan vast tot je de eerste lead accepteert.</p>
+            <p class="formfoot">Aanmelden kost niets. De eerste 3 aanvragen zijn gratis. Daarna betaal je pas als je zelf zegt dat je door wilt. Zo gaan we om met je gegevens: <a href="/privacy/">privacyverklaring</a>.</p>
           </div>
         </form>
         <div class="success">
@@ -1152,6 +1156,12 @@ def build_voor_schilders():
   {foto(FOTOS_PAGINA["schilders"], "(max-width:760px) calc(100vw - 40px), 720px")}
 </div></section>
 
+<section class="section-sm"><div class="wrap narrow prose">
+  <h2>Eerlijk is eerlijk: we zijn net begonnen</h2>
+  <p>Topschilder is in {SITE['oprichting']} gestart. Het aantal aanvragen is nog klein en verschilt per plaats. Het kan dus even duren voor je de eerste krijgt. Dat kost je niets.</p>
+  <p>Je eerste 3 aanvragen zijn gratis, hoe lang het ook duurt. Daarna hoor je eerst van ons of je door wilt. Zeg je niets, dan stopt het.</p>
+</div></section>
+
 <section class="section soft" id="tarieven"><div class="wrap narrow prose">
   <h2>Wat kost een lead?</h2>
   <p>Je betaalt per aanvraag, en de prijs hangt af van het type werk. Grotere klussen zijn meer waard, dus daar betaal je meer voor. Alle bedragen zijn exclusief btw.</p>
@@ -1172,7 +1182,7 @@ def build_voor_schilders():
   <p>Bij een exclusieve lead krijg jij de aanvraag als enige. Geen concurrentie, geen race om als eerste te bellen. Je betaalt het dubbele, dus reken het voor je eigen bedrijf uit: is je kans op de opdracht bij een exclusieve lead meer dan twee keer zo groot als bij een gedeelde, dan ben je per gewonnen opdracht goedkoper uit. Houd daarom een paar maanden bij hoeveel offertes je wint.</p>
 
   <div class="callout">
-    <p><strong>Eerste drie leads gratis.</strong> We snappen dat je eerst wilt zien wat de kwaliteit is. Meld je aan en de eerste drie aanvragen in je werkgebied kosten je niets. Bevalt het niet, dan stopt het daar.</p>
+    <p><strong>Eerste drie leads gratis.</strong> Zo zie je eerst zelf wat de kwaliteit is. Daarna betaal je pas als je ons laat weten dat je door wilt. Bevalt het niet, dan stopt het daar.</p>
   </div>
 
   <h2>Hoe wij aanvragen binnenhalen</h2>
@@ -1190,14 +1200,20 @@ def build_voor_schilders():
 <section class="section"><div class="wrap">
   <div class="cta">
     <h2>Klaar om aanvragen te ontvangen?</h2>
-    <p>Meld je vrijblijvend aan. De eerste drie leads in jouw werkgebied zijn gratis, daarna betaal je alleen voor wat je ontvangt.</p>
+    <p>Meld je vrijblijvend aan. De eerste drie aanvragen in jouw werkgebied zijn gratis. Daarna betaal je pas als je zelf zegt dat je door wilt.</p>
     <a class="btn btn-primary btn-lg" href="#aanmelden">Aanmelden als schilder</a>
   </div>
 </div></section>"""
-    write("/voor-schilders/", page(
+    html = page(
         title("Leads voor schilders: betaal per aanvraag"),
         "Ontvang schilderaanvragen uit jouw regio. Geen abonnement, betaal per lead, eerste 3 gratis. Max. 3 schilders per aanvraag of kies voor exclusieve leads.",
-        "/voor-schilders/", body, [cr_ld, faq_ld]), prio=0.8)
+        "/voor-schilders/", body, [cr_ld, faq_ld])
+    # Vaste knop op mobiel: hier meldt een schilder zich aan, dus niet naar het offerteformulier.
+    html, n = re.subn(r'<div class="sticky-cta">.*?</div>',
+                      '<div class="sticky-cta"><a class="btn btn-primary btn-block" href="#aanmelden">Meld je bedrijf aan'
+                      '<span class="pijl" aria-hidden="true">→</span></a></div>', html, flags=re.S)
+    assert n == 1, "sticky-cta niet gevonden op /voor-schilders/"
+    write("/voor-schilders/", html, prio=0.8)
 
 
 def kosten_links(d):
@@ -1957,7 +1973,7 @@ def build_static_pages():
   <p>Het indienen van een aanvraag is gratis en vrijblijvend. Je bent niet verplicht een offerte te accepteren. Door een aanvraag in te dienen ga je ermee akkoord dat maximaal drie vakmannen contact met je opnemen via de door jou opgegeven gegevens. Je verklaart dat de opgegeven gegevens juist zijn en dat je bevoegd bent de aanvraag te doen voor het betreffende pand.</p>
 
   <h2>4. Voor vakmannen</h2>
-  <p>De vakman betaalt per ontvangen aanvraag conform de op de website vermelde tarieven. Een aanvraag wordt aan maximaal drie vakmannen verstrekt, tenzij uitdrukkelijk een exclusieve lead is afgenomen. Facturatie geschiedt maandelijks achteraf met een betaaltermijn van veertien dagen.</p>
+  <p>De eerste drie aanvragen zijn kosteloos. Daarna ontvangt de vakman pas betaalde aanvragen nadat hij dat schriftelijk of per e-mail heeft bevestigd. Vanaf dat moment betaalt hij per ontvangen aanvraag conform de op de website vermelde tarieven. Een aanvraag wordt aan maximaal drie vakmannen verstrekt, tenzij uitdrukkelijk een exclusieve lead is afgenomen. Facturatie geschiedt maandelijks achteraf met een betaaltermijn van veertien dagen.</p>
   <p>De vakman kan een aanvraag binnen vijf werkdagen ter creditering aanbieden indien het opgegeven telefoonnummer of e-mailadres aantoonbaar onjuist is, de aanvraag een duplicaat is, of de aanvraag buiten het overeengekomen werkgebied valt. Het enkele feit dat de aanvrager niet reageert of de opdracht aan een ander gunt, geeft geen recht op creditering.</p>
   <p>De vakman is verplicht te beschikken over een geldige KvK-inschrijving en een bedrijfsaansprakelijkheidsverzekering, en dient binnen één werkdag te reageren op een ontvangen aanvraag. Topschilder kan de samenwerking met onmiddellijke ingang beëindigen bij herhaalde klachten of het niet nakomen van deze verplichtingen.</p>
 

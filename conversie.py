@@ -255,7 +255,8 @@ JS = r"""/* Conversie-sessie: context vasthouden, slimmer voorvullen, voortgang,
   var body = document.body, ds = body.dataset;
   var soort = ds.cv || "overig";
   var url = new URLSearchParams(location.search);
-  var heeftForm = !!document.querySelector("form[data-wizard]");
+  // Alleen het offerteformulier telt: contact en aanmelden als schilder hebben ook een wizard.
+  var heeftForm = !!document.getElementById("offerte");
   if (soort === "offerte") body.classList.add("cv-offerte");
 
   /* ---------- context: plaats onthouden binnen dit bezoek ---------- */

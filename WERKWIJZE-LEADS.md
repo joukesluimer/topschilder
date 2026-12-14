@@ -66,7 +66,7 @@ Topschilder.nl
    - plaatsen waar ze werken (de exacte plaatsnamen zoals klanten ze invullen);
    - welk werk wel en niet;
    - maximum aantal leads per maand; gedeeld of ook exclusief;
-   - de prijzen en de drie gratis leads;
+   - de prijzen en de drie gratis leads; betalen begint pas na een schriftelijk ja (zie hieronder);
    - het creditbeleid (melden binnen vijf werkdagen);
    - KvK en aansprakelijkheidsverzekering (laat een polis of bewijs mailen);
    - factuuradres.
@@ -95,7 +95,8 @@ Leuk dat je meedoet. Zoals besproken:
   Maximum:        [aantal] aanvragen per maand
   Prijs per lead: binnen € 22 | spuitwerk € 26 | houtrot € 28 | buiten € 38 |
                   zakelijk/VvE € 55 (excl. btw; exclusief = dubbel)
-  Gratis:         je eerste 3 aanvragen
+  Gratis:         je eerste 3 aanvragen. Daarna betaal je pas als je zelf
+                  mailt dat je door wilt
 
 Hoe het werkt:
 - Aanvragen komen per mail van dit adres. Bel de klant liefst dezelfde dag.
@@ -109,6 +110,20 @@ Groet,
 [je naam]
 Topschilder.nl
 ```
+
+### Na de derde gratis lead: eerst een ja
+
+De site en de voorwaarden beloven dat een schilder niet vanzelf gaat betalen. De database
+weet dat niet en rekent vanaf de vierde lead gewoon een prijs. Zet de schilder daarom direct
+na zijn derde gratis lead op pauze:
+
+```sql
+update schilders set actief = false where bedrijfsnaam = 'Schildersbedrijf X';
+```
+
+Mail hem: "Je drie gratis aanvragen zijn op. Wil je door, voor de prijzen op
+topschilder.nl/voor-schilders? Antwoord dan met ja." Bewaar zijn antwoord en zet `actief`
+daarna weer op `true`. Geen antwoord betekent: niets meer sturen.
 
 ## 3. Maandelijks factureren (eerste werkdag van de maand)
 
