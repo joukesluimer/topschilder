@@ -122,6 +122,12 @@ def _heeft_blok(pad):
 # zodat niet steeds dezelfde (alfabetisch eerste) pagina's in "Ook handig" staan.
 _GEKOZEN = {}
 
+# seo-ronde december: tot de meting in januari 2027 houden we de bestaande blokken "Ook handig" gelijk.
+# Anders verschuiven ook de proefpagina's die niet mogen veranderen (zie SEO-RONDE-DEC.md). De nieuwe
+# artikelen krijgen hun links uit gewone tekst. Na de meting kan deze regel leeg.
+_BUITEN_VERDELING = {"/kennisbank/keuken-wrappen-of-spuiten/", "/kennisbank/spachtelputz-verven/",
+                     "/kennisbank/garagedeur-verven/", "/kennisbank/betonlook-verf/"}
+
 
 def gerelateerd(pad, html, n=6):
     reg = _register()
@@ -131,7 +137,7 @@ def gerelateerd(pad, html, n=6):
     al = set(re.findall(r'href="(/[^"#?]*)"', html))
     kandidaten = []
     for r in reg:
-        if r["url"] == pad or r["url"] in al:
+        if r["url"] == pad or r["url"] in al or r["url"] in _BUITEN_VERDELING:
             continue
         if (pad, r["url"]) in _PAAR:
             kandidaten.append((99, r))
@@ -154,7 +160,8 @@ def gerelateerd(pad, html, n=6):
         if per_soort.get(r["soort"], 0) >= 2:
             continue
         gekozen.append(r)
-        _GEKOZEN[r["url"]] = _GEKOZEN.get(r["url"], 0) + 1
+        if pad not in _BUITEN_VERDELING:
+            _GEKOZEN[r["url"]] = _GEKOZEN.get(r["url"], 0) + 1
         per_soort[r["soort"]] = per_soort.get(r["soort"], 0) + 1
         if len(gekozen) == n:
             break

@@ -415,7 +415,7 @@ KOSTEN += [
             "De hoogte. Hoge plafonds vragen een steiger of hoogwerker.",
         ],
         "uitleg": [
-            ("Wanneer is spuiten slimmer dan rollen?", "Bij grote, lege oppervlakken: nieuwbouw, een verbouwing, een kantoor of een hoog plafond. Daar weegt de tijdwinst op tegen het afdekken. In een bewoonde kamer met veel kozijnen en meubels is rollen meestal goedkoper."),
+            ("Wanneer is spuiten slimmer dan rollen?", "Bij grote, lege oppervlakken: nieuwbouw, een verbouwing, een kantoor of een hoog plafond. Daar weegt de tijdwinst op tegen het afdekken. In een bewoonde kamer met veel kozijnen en meubels is rollen meestal goedkoper. Heb je muren met een korrel, lees dan ook <a href=\"/kennisbank/spachtelputz-verven/\">spachtelputz verven</a>."),
             ("Wat je moet weten over verfnevel", "Verfnevel verspreidt zich door de ruimte. Alles wat niet geverfd wordt, gaat onder folie en tape: vloeren, kozijnen, stopcontacten en ramen. Een goede schilder neemt daar de tijd voor. Vraag of het afdekken in de prijs zit."),
         ],
         "tips": [
@@ -592,7 +592,8 @@ UITBREIDING = {
              "<tr><td><strong>Spuiten</strong></td><td>De kasten zijn goed, je wilt een andere kleur of glans.</td><td>Elke kleur kan en beschadigingen zijn later bij te werken.</td></tr>"
              "<tr><td><strong>Wrappen (folie)</strong></td><td>Je wilt snel iets anders, bijvoorbeeld een houtlook.</td><td>Bij hitte en op randen kan folie loslaten.</td></tr>"
              "<tr><td><strong>Nieuwe fronten</strong></td><td>De fronten zijn beschadigd of je wilt een ander model.</td><td>Meestal het duurst, en de maten moeten precies passen.</td></tr>"
-             "</tbody></table></div>"),
+             "</tbody></table></div>"
+             "<p>Twijfel je tussen folie en lak? Lees <a href=\"/kennisbank/keuken-wrappen-of-spuiten/\">keuken wrappen of spuiten</a> voor prijs, levensduur en nadelen.</p>"),
             ("Keukenkastjes zelf verven of laten spuiten?",
              "<p>Zelf verven kan, als je de tijd neemt voor het voorwerk: grondig ontvetten, schuren en een hechtprimer. Met kwast en roller zie je wel de structuur in de lak, vooral als het licht schuin op de fronten valt. Spuiten geeft een gladde laag die meer op een nieuwe keuken lijkt. Wie zelf verft, betaalt vooral in tijd: een keuken met zestien fronten kost al snel meerdere weekenden.</p>"),
         ],
@@ -676,7 +677,7 @@ UITBREIDING = {
             ("Binnendeuren en kozijnen samen laten doen",
              "<p>Nieuwe witte deuren in vergeelde kozijnen vallen op. Laat de kozijnen daarom in dezelfde ronde meenemen. De deuren gaan meestal naar de werkplaats, de kozijnen worden op locatie gelakt of gespoten. Een deurkozijn binnen kost €35 tot €75. Kies voor deur en kozijn dezelfde tint; het verschil lees je bij <a href=\"/kennisbank/ral-9010-of-ral-9001/\">RAL 9010 of RAL 9001</a>. Op de offerte horen deuren en kozijnen als aparte posten te staan.</p>"),
             ("Garagedeur of overheaddeur spuiten",
-             "<p>Een overheaddeur (sectionaaldeur) is meestal van staal of aluminium met een fabriekscoating. Verkleurd of dof? Dan kan hij opnieuw in de lak. De schilder ontvet en schuurt de panelen, zet een primer die op metaal en coating hecht en spuit of rolt daarna twee lagen. Dat gebeurt bijna altijd op locatie, omdat de panelen in de rails blijven. Rubbers, scharnieren en de motor worden afgeplakt.</p>"
+             "<p>Een overheaddeur (sectionaaldeur) is meestal van staal of aluminium met een fabriekscoating. Verkleurd of dof? Dan kan hij opnieuw in de lak. De schilder ontvet en schuurt de panelen, zet een primer die op metaal en coating hecht en spuit of rolt daarna twee lagen. Dat gebeurt bijna altijd op locatie, omdat de panelen in de rails blijven. Rubbers, scharnieren en de motor worden afgeplakt. Zelf doen kan ook: zie <a href=\"/kennisbank/garagedeur-verven/\">garagedeur verven</a>.</p>"
              "<p>Een houten garagedeur gaat net als een voordeur: schuren, gronden en twee lagen buitenlak. Omdat een garagedeur veel groter is dan een gewone deur, rekenen schilders hem niet per deur maar vragen ze een prijs op maat. Laat hem meenemen met het andere <a href=\"/schilderwerk/buitenschilderwerk/\">buitenschilderwerk</a>; dat scheelt opstartkosten.</p>"),
             ("En de voordeur?",
              "<p>Een voordeur krijgt zon, regen en veel handen te verduren. Daarom krijgt hij een buitenlak die tegen weer en slijtage kan. Spuiten op locatie is lastig, dus vaak gaat de deur een dag of twee naar de werkplaats en zet de schilder er tijdelijk een noodvoorziening in. Vraag hoe dat geregeld wordt voordat je tekent.</p>"),

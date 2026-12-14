@@ -496,7 +496,7 @@ UITBREIDING_R5 = {
         "verdieping": [
             # seo-ronde december: "kosten schilderen muren per m2" (plek 21), "kosten muren sauzen per m2" (plek 20)
             ("Wat kost muren sauzen per m²?",
-             "<p>Muren laten sauzen kost <strong>€10 tot €16 per m²</strong>, inclusief muurverf, twee lagen en 9% btw. Sauzen is een oud woord voor muren verven met een roller. Op een offerte betekenen sauzen, latexen en muren schilderen meestal hetzelfde. Dit kost het per kamer:</p>"
+             "<p>Muren laten sauzen kost <strong>€10 tot €16 per m²</strong>, inclusief muurverf, twee lagen en 9% btw. Sauzen is een oud woord voor muren verven met een roller. Op een offerte betekenen sauzen, latexen en muren schilderen meestal hetzelfde. Een muur met <a href=\"/kennisbank/spachtelputz-verven/\">spachtelputz</a> zit vaak aan de bovenkant, en voor <a href=\"/kennisbank/betonlook-verf/\">betonlook</a> gelden andere prijzen. Dit kost het per kamer:</p>"
              + _tabel(["Kamer", "Alleen de muren", "Alleen het plafond", "Samen"], [
                  ["Slaapkamer, 3 × 4 m", "€330 – €528", "€144 – €264", "€474 – €792"],
                  ["Woonkamer, 5 × 7 m", "€550 – €880", "€420 – €770", "€970 – €1.650"],

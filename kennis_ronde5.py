@@ -158,7 +158,7 @@ ARTIKELEN_RONDE5 = [
 ("Waarom plakt mijn deur aan het kozijn na het schilderen?", "De lak was nog niet droog genoeg toen de deur dicht ging. Laat hem langer op een wig staan, zeker bij kou."),
 ],
 "bronnen": [RUBBOL_ENDURANCE, TDS_PRIMER, HOMEDEAL_BUITEN, BELASTINGDIENST],
-"gerelateerd": ["welke-verf-voor-kozijnen", "ral-9010-of-ral-9001", "kozijnen-schuren-en-voorbereiden"],
+"gerelateerd": ["garagedeur-verven", "welke-verf-voor-kozijnen", "ral-9010-of-ral-9001", "kozijnen-schuren-en-voorbereiden"],
 },
 # ---------------------------------------------------------------------------
 {

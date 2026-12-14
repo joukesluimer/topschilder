@@ -125,10 +125,14 @@ def header():
 </header>{diensten_nav}"""
 
 
+# seo-ronde december: Huizen en Bussum hadden 12-13 interne links tegen 357 voor de andere steden
+FOOTER_EXTRA = ("huizen", "bussum")
+
+
 def footer():
     dl = "".join(f'<li><a href="/schilderwerk/{d["slug"]}/"><span class="f-ic">{dienst_icoon(d["slug"], 18)}</span>{d["naam"]}</a></li>' for d in DIENSTEN)
     pl = "".join(f'<li><a href="/schilder/{p["slug"]}/">{p["naam"]}</a></li>'
-                 for p in sorted((p for p in PLAATSEN if p["prio"] == 1), key=lambda x: x["naam"]))
+                 for p in sorted((p for p in PLAATSEN if p["prio"] == 1 or p["slug"] in FOOTER_EXTRA), key=lambda x: x["naam"]))
     return f"""<footer class="footer">
 <div class="footer-golf" aria-hidden="true"></div>
 <div class="wrap">

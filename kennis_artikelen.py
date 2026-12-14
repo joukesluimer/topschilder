@@ -667,3 +667,8 @@ for _a in ARTIKELEN:
         _a["faq"] = list(_a["faq"]) + _v["faq"]
         _a["bronnen"] = list(_a["bronnen"]) + [b for b in _v.get("bronnen", []) if b not in _a["bronnen"]]
         _a["gerelateerd"] = list(_a["gerelateerd"]) + [s for s in _v.get("gerelateerd", []) if s not in _a["gerelateerd"]]
+
+# --- seo-ronde december: vier nieuwe artikelen (inhoud in kennis_ronde7.py) ---
+from kennis_ronde7 import ARTIKELEN_RONDE7  # noqa: E402
+
+ARTIKELEN += ARTIKELEN_RONDE7

@@ -306,7 +306,7 @@ ARTIKELEN_RONDE6 = [
 <li><strong>Schuur tot alle glans weg is.</strong> Glimt er nog een plek, dan hecht de primer daar slecht.</li>
 <li><strong>Doe een proef.</strong> Zet hechtprimer en lak op de binnenkant van één deurtje. Plak er na een paar dagen tape op en trek die eraf. Komt er verf mee, ga dan niet verder.</li>
 </ol>
-<p>Wil je weer een hoogglans keuken als eindresultaat, laat hem dan spuiten. Met een roller zie je in hoogglans elke baan. Wat dat kost, staat bij <a href="/kosten/keuken-spuiten/">keuken laten spuiten</a>.</p>"""),
+<p>Wil je weer een hoogglans keuken als eindresultaat, laat hem dan spuiten. Met een roller zie je in hoogglans elke baan. Wat dat kost, staat bij <a href="/kosten/keuken-spuiten/">keuken laten spuiten</a>. Folie kan ook: zie <a href="/kennisbank/keuken-wrappen-of-spuiten/">keuken wrappen of spuiten</a>.</p>"""),
 ("Hoeveel verf heb je nodig?",
 """<p>Een front van 60 bij 70 centimeter is ongeveer 0,4 m². Voor 16 fronten is dat 6,7 m² aan de voorkant, en 13,4 m² als je ook de achterkant lakt. Bij twee laklagen schilder je dus 13 tot 27 m². Deel dat door het aantal m² per liter op het blik. Voor de hechtprimer reken je één laag.</p>
 <p>Dikke randen, zijpanelen en plinten tellen extra mee. Koop liever een klein blik extra in dezelfde kleurcode: daarmee werk je later beschadigingen bij.</p>"""),
@@ -899,7 +899,7 @@ VERDIEPING_R6 = {
 <thead><tr><th>Plafond</th><th>Roller</th><th>Let op</th></tr></thead>
 <tbody>
 <tr><td><strong>Glad gestuct of gipsplaat</strong></td><td>Vacht van ongeveer 12 tot 18 mm</td><td>Strijklicht laat elke rolbaan zien. Werk nat in nat.</td></tr>
-<tr><td><strong>Spachtelputz of spuitpleister</strong></td><td>Langere vacht, ongeveer 18 tot 25 mm</td><td>Neemt veel verf op. Reken op meer verf en werk in kleinere vlakken.</td></tr>
+<tr><td><strong>Spachtelputz of spuitpleister</strong></td><td>Langere vacht, ongeveer 18 tot 25 mm</td><td>Neemt veel verf op. Reken op meer verf en werk in kleinere vlakken. Zie <a href="/kennisbank/spachtelputz-verven/">spachtelputz verven</a>.</td></tr>
 <tr><td><strong>Houten balkenplafond</strong></td><td>Kwast en kleine roller</td><td>Hout krijgt lak of beits, geen muurverf. Zie <a href="/kennisbank/beits-of-verf/">beits of verf</a>.</td></tr>
 <tr><td><strong>Plafond met vlekken</strong></td><td>Eerst isoleren</td><td>Een isolerende voorstrijk voorkomt doorslaan. Zie <a href="/kennisbank/vlekken-overschilderen/">vlekken overschilderen</a>.</td></tr>
 </tbody></table></div>"""),

@@ -28,6 +28,8 @@ GIDSEN_IN_HUB = [
 
 GROEPEN = ["Verf kiezen", "Voorbereiden en uitvoeren", "Schade en onderhoud", "Offerte, kosten en btw"]
 
+from galerij_fotos import FOTOS_GALERIJ
+
 DIENST_ARTIKELEN = {
     "binnenschilderwerk": ["plafond-schilderen-zonder-strepen", "latex-of-muurverf", "verf-op-waterbasis-of-terpentinebasis"],
     "buitenschilderwerk": ["welke-verf-voor-kozijnen", "kozijnen-schuren-en-voorbereiden", "grondverf-of-voorlak"],
@@ -77,6 +79,8 @@ def _alle_fotos():
     for groep in FOTOS.values():
         fs.update({f["naam"]: f for f in groep.values()})
     fs.update(NIEUW)
+    # seo-ronde december: deze galerijfoto hoort bij het artikel over garagedeuren
+    fs.update({f["naam"]: f for f in FOTOS_GALERIJ if "garagedeuren" in f["naam"]})
     return fs
 
 

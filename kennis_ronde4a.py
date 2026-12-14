@@ -267,7 +267,7 @@ ARTIKELEN_RONDE4A = [
 ("Kun je vloertegels verven?", "Er zijn producten die dat noemen, zoals een tweecomponenten tegelgrondverf. Een vloer slijt wel veel sneller dan een wand. Kies dan een systeem dat uitdrukkelijk voor vloeren bedoeld is."),
 ],
 "bronnen": [ALAB_TEGELLAK, ALAB_TEGELGROND, ALAB_TEGELGROND_2K, RUSTOLEUM_TEGEL],
-"gerelateerd": ["schimmel-op-muur", "latex-of-muurverf", "goede-offerte-schilderwerk"],
+"gerelateerd": ["schimmel-op-muur", "latex-of-muurverf", "goede-offerte-schilderwerk", "betonlook-verf"],
 },
 # ---------------------------------------------------------------------------
 {

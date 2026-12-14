@@ -77,9 +77,11 @@ DIENSTEN = [
     {
         "slug": "buitenschilderwerk",
         # seo-ronde 4: geen "per kozijn" in de titel, dat zoekwoord hoort bij /kosten/kozijnen-schilderen/
-        "seo_titel": "Buitenschilderwerk laten doen: kosten en werkwijze",
+        "seo_titel": "Buitenschilderwerk laten doen: werkwijze en offertes",
+        # seo-ronde december: "kosten" hoort bij /kosten/buitenschilderwerk/, die beter scoort op prijsvragen
+        "seo_h1": "Buitenschilderwerk laten doen: zo werkt het",
         # seo-ronde 5: eigen description zonder "per kozijn"
-        "seo_desc": "Buitenschilderwerk laten doen: wat het kost, hoe een schilder werkt en wat de prijs bepaalt. Voor kozijnen, deuren, boeidelen en gevel. Vergelijk gratis.",
+        "seo_desc": "Buitenschilderwerk laten doen? Lees hoe een schilder kozijnen, deuren, boeidelen en gevel aanpakt en waar je op let in de offerte. Vergelijk gratis.",
         "naam": "Buitenschilderwerk",
         "naam_kort": "Buiten schilderen",
         "kort": "Kozijnen, gevels, boeidelen, dakkapellen en houtwerk buiten",

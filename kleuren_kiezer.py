@@ -603,7 +603,7 @@ def _panel_html():
             f'aria-label="{k["naam"]}, {k["code"]}" title="{k["naam"]} · {k["code"]}"><i></i>'
             f'<span>{k["naam"]}</span></button>'
             for k in KLEUREN if k["groep"] == g)
-        groepen.append(f'<div class="kk-groep"><h4>{g}</h4><div class="kk-kleuren">{knoppen}</div></div>')
+        groepen.append(f'<div class="kk-groep"><h3>{g}</h3><div class="kk-kleuren">{knoppen}</div></div>')
     stenen = "".join(
         f'<button type="button" class="kk-kleur kk-steen" data-steen="{i}" style="--kl:{s};--kv:{v}" '
         f'aria-label="{n}" title="{n}"><i></i><span>{n}</span></button>'
@@ -889,7 +889,7 @@ KLEUREN_CSS = r'''/* Kleurenkiezer — alleen geladen op /kleuren-kiezen/ (de te
 .kk-deel small{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kk-stip{flex:0 0 26px;height:26px;border-radius:50%;background:var(--kl,#ccc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .kk-uitleg{font-size:.88rem;color:var(--muted);margin:-4px 0 10px}
-.kk-groep h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 6px;font-weight:700}
+.kk-groep h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 6px;font-weight:700}
 .kk-kleuren{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px}
 .kk-kleur{position:relative;border:0;background:none;padding:0;cursor:pointer;aspect-ratio:1;border-radius:50%}
 .kk-kleur i{display:block;width:100%;height:100%;border-radius:50%;background:var(--kl);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);transition:transform .12s}

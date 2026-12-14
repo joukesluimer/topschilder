@@ -227,7 +227,7 @@ def build_home():
 
     write("/", page(
         "Schilder nodig? Vergelijk gratis 3 offertes | Topschilder.nl",
-        "Vergelijk offertes van schilders bij jou in de buurt en zie wat je klus hoort te kosten. Binnen- en buitenschilderwerk, houtrot en spuitwerk. Gratis, maximaal 3 schilders.",
+        "Vergelijk offertes van schilders bij jou in de buurt en zie wat je klus hoort te kosten. Voor binnen, buiten, houtrot en spuitwerk. Gratis, max. 3 schilders.",
         "/", body, [org_ld, web_ld, faq_ld]), prio=1.0, freq="weekly")
 
 
@@ -289,7 +289,7 @@ def dienst_body(d, plaats=None):
         intro_extra = f"<p>{plaats['hook']}</p>"
     else:
         cr, cr_ld = crumbs([("Home", "/"), ("Diensten", "/schilderwerk/"), (d["naam"], None)])
-        h1 = f"{d.get('naam_lang', d['naam'])}: kosten, werkwijze en offertes"
+        h1 = d.get("seo_h1") or f"{d.get('naam_lang', d['naam'])}: kosten, werkwijze en offertes"
         intro_extra = ""
 
     vn_blok = ("" if d["slug"] not in ("buitenschilderwerk", "houtrot-reparatie") else
@@ -2119,9 +2119,15 @@ def build_sitemap():
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write(xml)
 
+    # seo-ronde december: /favicon.ico gaf 404. Een ico-bestand mag een png bevatten.
+    with open(os.path.join(ROOT, "merk", "icon-192.png"), "rb") as f:
+        png = f.read()
+    with open(os.path.join(OUT, "favicon.ico"), "wb") as f:
+        f.write(b"\x00\x00\x01\x00\x01\x00" + bytes([192, 192, 0, 0, 1, 0, 32, 0])
+                + len(png).to_bytes(4, "little") + (22).to_bytes(4, "little") + png)
+
     robots = f"""User-agent: *
 Allow: /
-Disallow: /bedankt/
 
 Sitemap: {SITE['url']}/sitemap.xml
 """

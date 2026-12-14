@@ -707,7 +707,8 @@ PAGINAS.append(dict(
             "Wil je de kastjes zelf een andere kleur geven? Laat ze dan spuiten. Dat geeft een harde, gladde laag "
             "die beter tegen vet en water kan dan geschilderd. Lees wat dat kost op "
             "<a href=\"/kosten/keuken-spuiten/\">keuken spuiten</a>. Doe je het liever zelf, volg dan het stappenplan bij "
-            "<a href=\"/kennisbank/keukenkastjes-verven/\">keukenkastjes verven</a>.")
+            "<a href=\"/kennisbank/keukenkastjes-verven/\">keukenkastjes verven</a>. Zoek je een houtlook, vergelijk dan "
+            "<a href=\"/kennisbank/keuken-wrappen-of-spuiten/\">wrappen en spuiten</a>.")
          + _ul("Gebruik een goed afwasbare, schrobvaste muurverf. Rond het fornuis en de spoelbak liever een "
                "zijdeglans, of tegels of een glazen achterwand.",
                "Een kleur op de kastjes en een rustige kleur op de muur, of andersom. Niet allebei vol.",
