@@ -833,7 +833,7 @@ def build_offerte_aanvragen():
   <div class="grid g2" style="gap:48px;align-items:start">
     <div>
       <span class="badge">Gratis &amp; vrijblijvend</span>
-      <h1>Vraag gratis 3 offertes aan</h1>
+      <h1>Vraag gratis tot 3 offertes aan</h1>
       <p class="lead">Vier korte vragen en je bent klaar. Wij zoeken schilders in jouw regio die dit werk doen en op dit moment ruimte hebben.</p>
       <ul class="checklist">
         <li><strong>Kost je niets.</strong> Aanvragen en vergelijken is gratis en vrijblijvend.</li>
@@ -849,7 +849,7 @@ def build_offerte_aanvragen():
   </div>
 </div></section>
 {hoe_werkt_het()}
-{cta_blok("Liever eerst weten wat het kost?", "Bekijk het complete prijzenoverzicht met richtprijzen per type schilderwerk.", "Naar het prijzenoverzicht")}"""
+{cta_blok("Liever eerst weten wat het kost?", "Bekijk het complete prijzenoverzicht met richtprijzen per type schilderwerk.", "Naar het prijzenoverzicht", "/prijzen/")}"""
     write("/offerte-aanvragen/", page(
         title("Gratis 3 offertes van schilders aanvragen"),
         "Vraag in een minuut gratis offertes aan bij maximaal 3 schilders uit jouw regio. Vrijblijvend en zonder kosten voor jou.",
@@ -1754,7 +1754,7 @@ def build_prijzen():
   <p>Kom je er niet uit? <a href="/offerte-vergelijken/">Laat je offerte gratis door ons checken</a> — je krijgt binnen twee werkdagen een oordeel.</p>
 </div></section>
 {faq_html}
-{cta_blok("Benieuwd wat het bij jou kost?", "Richtprijzen zijn een startpunt. Een echte prijs krijg je pas als een schilder naar jouw situatie kijkt. Vraag gratis drie offertes aan.")}"""
+{cta_blok("Benieuwd wat het bij jou kost?", "Richtprijzen zijn een startpunt. Een echte prijs krijg je pas als een schilder naar jouw situatie kijkt. Vraag gratis tot drie offertes aan.")}"""
     write("/prijzen/", page(
         title("Wat kost een schilder in 2026? Prijslijst schilderwerk"),
         "Prijslijst schilderwerk 2026: wat kost een schilder voor binnen, buiten, spuitwerk, behang en houtrot? Met rekenhulp, btw-regels en tips voor offertes.",
@@ -1872,6 +1872,7 @@ def build_static_pages():
   <ul>
     <li><strong>Aanvraaggegevens:</strong> naam, e-mailadres, telefoonnummer, postcode, plaats, type pand en de omschrijving van je klus.</li>
     <li><strong>Technische gegevens:</strong> de pagina waarop je de aanvraag deed, de verwijzende website en eventuele campagneparameters (utm-tags, gclid of fbclid). Daaraan zien we via welke advertentie of website je aanvraag binnenkwam.</li>
+    <li><strong>Tellingen van bezoek en formulierstappen:</strong> per keer dat een pagina wordt geopend tellen we mee welke pagina het was, via welk soort kanaal (bijvoorbeeld Google of een advertentie), of het een telefoon of computer was, en tot welke stap het aanvraagformulier is ingevuld. In die telling slaan we geen naam, IP-adres of bezoekersnummer op, en ook niet wat je invult. We gebruiken haar alleen om de site te verbeteren.</li>
     <li><strong>Advertentiemeting (alleen met toestemming):</strong> via de Meta-pixel de pagina's die je bekijkt, je IP-adres, browsergegevens en het feit dat je een aanvraag hebt verstuurd. Zie hieronder bij Meta.</li>
     <li><strong>Schildersgegevens:</strong> bedrijfsnaam, KvK-nummer, contactpersoon, e-mail, telefoon en werkgebied.</li>
   </ul>
@@ -2030,6 +2031,7 @@ def build_static_pages():
   <p>De <a href="/schilderweer/">schilderweer-check</a> plaatst geen cookies en gebruikt geen lokale opslag. Je browser haalt de weersverwachting op bij MET Norway, met alleen de coördinaten van de gekozen plaats (of je locatie, afgerond op ongeveer een kilometer, als je daar zelf voor kiest). Er wordt niets bewaard.</p>
 
   <h2>Wat Meta van ons krijgt</h2>
+  <p>Voor onze eigen telling van bezoek en formulierstappen plaatsen we geen cookies en bewaren we niets in je browser. Wat we tellen, staat in onze <a href="/privacy/">privacyverklaring</a>.</p>
   <p>Na toestemming laadt de Meta-pixel. Die meldt aan Meta dat je een pagina bekijkt en, als je een offerteaanvraag verstuurt, dat er een aanvraag is gedaan. Je naam, e-mailadres, telefoonnummer en de omschrijving van je klus sturen we niet naar Meta, ook niet versleuteld of gehasht. Meta ontvangt wel technische gegevens zoals je IP-adres, je browser en de pagina die je bezoekt. Meer hierover staat in onze <a href="/privacy/">privacyverklaring</a>.</p>
 
   <h2>Je keuze wijzigen of intrekken</h2>

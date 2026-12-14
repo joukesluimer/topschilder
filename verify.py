@@ -83,6 +83,10 @@ for url, html in pages.items():
             if mist:
                 problems.append(f"{url}: Article-schema mist {', '.join(mist)}")
 
+    # aanvraagknoppen springen naar #offerte zodra de pagina een aanvraagformulier heeft
+    if 'data-wizard data-table="leads"' in html and 'id="offerte"' not in html:
+        problems.append(f"{url}: aanvraagformulier zonder id=\"offerte\"")
+
     # onopgeloste template-placeholders
     if "{plaats}" in html or "{d[" in html or "None" in re.sub(r"<script.*?</script>", "", html, flags=re.S):
         if "None" in re.sub(r"<script.*?</script>", "", html, flags=re.S):

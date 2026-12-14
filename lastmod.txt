@@ -1,7 +1,7 @@
 # pad	hash	datum (wordt door build.py bijgewerkt; zie lastmod.py)
-/	1d10320ac39e	2026-11-30
+/	e00b28e68085	2026-12-14
 /contact/	461b953e4fb8	2026-11-27
-/cookies/	1a5fbc7120bd	2026-11-27
+/cookies/	a09e024cb9e9	2026-12-14
 /fotoverantwoording/	a04023773298	2026-11-27
 /gids/	10b1e489c6fd	2026-11-27
 /gids/btw-schilderwerk/	839dda0a35d4	2026-11-27
@@ -84,13 +84,13 @@
 /kosten/schilderen-per-m2/	c28915e47d38	2026-12-14
 /kosten/schutting-beitsen/	8ee1a34cfa3d	2026-11-27
 /kosten/trap-schilderen/	94c70877da1a	2026-12-14
-/offerte-aanvragen/	5232982a99af	2026-11-29
+/offerte-aanvragen/	b6d6aff48d3e	2026-12-14
 /offerte-vergelijken/	b6b65049c0fe	2026-11-27
 /onderhoudscheck/	f3423135a80b	2026-11-27
 /onderhoudskalender/	a4e8c6ed4db8	2026-11-27
 /over-ons/	c30f56cf5072	2026-11-29
-/prijzen/	0fa074f3c93e	2026-11-27
-/privacy/	f90a5e21909b	2026-11-27
+/prijzen/	d45ac071d702	2026-12-14
+/privacy/	b2e9b520cccc	2026-12-14
 /schilder/almere/	0c3bdd062d6c	2026-11-30
 /schilder/almere/behangen/	8276acaae364	2026-11-27
 /schilder/almere/binnenschilderwerk/	e21d6a943757	2026-11-27

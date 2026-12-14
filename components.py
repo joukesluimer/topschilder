@@ -255,7 +255,7 @@ def crumbs(items):
 # Offerteformulier (multi-step)
 # ---------------------------------------------------------------------------
 
-def offerte_form(title="Ontvang gratis 3 offertes", sub="Gratis · vrijblijvend · maximaal 3 schilders"):
+def offerte_form(title="Ontvang gratis tot 3 offertes", sub="Gratis · vrijblijvend · maximaal 3 schilders"):
     dienstkeuze = "".join(
         f'<label><input type="radio" name="dienst" value="{d["naam"]}" data-required><span>{d["naam"]}</span></label>'
         for d in DIENSTEN
@@ -477,14 +477,14 @@ def faq_blok(faqs, titel="Veelgestelde vragen"):
     return html, ld
 
 
-def cta_blok(titel="Klaar om te vergelijken?", tekst=None, knop="Gratis offertes aanvragen"):
+def cta_blok(titel="Klaar om te vergelijken?", tekst=None, knop="Gratis offertes aanvragen", href="/offerte-aanvragen/"):
     tekst = tekst or "Vul in een minuut het formulier in en ontvang vrijblijvend offertes van maximaal drie schilders uit jouw regio."
     return f"""<section class="section">
 <div class="wrap">
   <div class="cta">
     <h2>{titel}</h2>
     <p>{tekst}</p>
-    <a class="btn btn-primary btn-lg" href="/offerte-aanvragen/">{knop}</a>
+    <a class="btn btn-primary btn-lg" href="{href}">{knop}</a>
   </div>
 </div>
 </section>"""
@@ -524,7 +524,7 @@ def calculator():
   </div>
   <p style="margin:18px 0 0;font-size:.88rem;color:var(--muted)">
     Indicatie inclusief materiaal en btw. De echte prijs hangt af van de staat
-    van de ondergrond en de bereikbaarheid. <a href="/offerte-aanvragen/">Vraag gratis drie offertes aan</a>
+    van de ondergrond en de bereikbaarheid. <a href="/offerte-aanvragen/">Vraag gratis tot drie offertes aan</a>
     voor een prijs die op jouw situatie klopt, of <a data-cta href="/schilderwerk/binnenschilderwerk/">lees waar de prijs door bepaald wordt</a>.
   </p>
 </div>"""

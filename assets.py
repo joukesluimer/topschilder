@@ -697,17 +697,113 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
     }
   }
 
+  /* ------------------------------------------------- trechter: anoniem tellen */
+  // Telt per geopende pagina: bezoek, formulier in beeld, gestart, stap bereikt en
+  // verstuurd. Geen cookies, niets in de opslag van de bezoeker, geen bezoekersnummer
+  // en niet wat er is ingevuld. Tabel en overzichten: supabase_trechter.sql.
+  // Eigen bezoek niet meetellen? Open één keer topschilder.nl/?tellen=uit (of =aan).
+  var telAan = (function () {
+    var keuze = new URLSearchParams(location.search).get("tellen");
+    try {
+      if (keuze === "uit") localStorage.setItem("ts_niet_tellen", "1");
+      if (keuze === "aan") localStorage.removeItem("ts_niet_tellen");
+      if (localStorage.getItem("ts_niet_tellen")) return false;
+    } catch (e) { if (keuze === "uit") return false; }
+    if (!/^(www\.)?topschilder\.nl$/.test(location.hostname)) return false;
+    if (CFG.DEMO_MODE || !CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY || !window.fetch) return false;
+    return !navigator.webdriver && !navigator.globalPrivacyControl &&
+      !/bot|crawl|spider|slurp|headless|lighthouse|preview/i.test(navigator.userAgent);
+  })();
+
+  function telKanaal() {
+    var q = new URLSearchParams(location.search), r = "";
+    var bron = (q.get("utm_source") || "").toLowerCase(), medium = (q.get("utm_medium") || "").toLowerCase();
+    try { r = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) { /* ongeldige verwijzer */ }
+    if (r === location.hostname) return "intern";
+    if (q.get("gclid") || q.get("gbraid") || q.get("wbraid") || (bron === "google" && medium === "cpc")) return "google-ads";
+    if (q.get("fbclid") || /facebook|instagram|meta|^(fb|ig)$/.test(bron) || /(facebook|instagram)\.com$/.test(r)) return "meta";
+    if (/chatgpt|openai|perplexity|gemini|copilot|claude/.test(bron + " " + r)) return "ai";
+    if (/(^|\.)google\./.test(r)) return "google";
+    if (/(^|\.)(bing|duckduckgo|ecosia|yahoo|startpage)\./.test(r)) return "zoek-overig";
+    if (bron) return "campagne";
+    return r ? "verwijzing" : "direct";
+  }
+
+  function tel(gebeurtenis, formulier, stap, stappen) {
+    if (!telAan) return;
+    fetch(CFG.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/trechter", {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": CFG.SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + CFG.SUPABASE_ANON_KEY,
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({
+        gebeurtenis: gebeurtenis,
+        pagina: location.pathname.slice(0, 120),
+        formulier: formulier || null,
+        stap: stap || null,
+        stappen: stappen || null,
+        kanaal: telKanaal(),
+        apparaat: window.matchMedia("(max-width: 760px)").matches ? "mobiel" : "desktop"
+      })
+    }).catch(function () { /* tellen mag de bezoeker nooit hinderen */ });
+  }
+
+  // Pas tellen als de pagina echt te zien is (niet bij vooraf laden of een achtergrondtab).
+  function zodraZichtbaar(fn) {
+    if (document.visibilityState === "visible") return fn();
+    document.addEventListener("visibilitychange", function f() {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", f);
+      fn();
+    });
+  }
+  zodraZichtbaar(function () { tel("bezoek"); });
+
+  function telFormulier(form, aantal) {
+    var naam = form.dataset.table || "leads", gestart = false, verst = 0, nu = 1;
+    if ("IntersectionObserver" in window) {
+      var zicht = new IntersectionObserver(function (es) {
+        if (!es.some(function (e) { return e.isIntersecting; })) return;
+        zicht.disconnect();
+        zodraZichtbaar(function () { tel("formulier_gezien", naam, null, aantal); });
+      }, { threshold: 0.2 });
+      zicht.observe(form);
+    }
+    function meld() { if (gestart && nu > verst) { verst = nu; tel("stap", naam, nu, aantal); } }
+    // Alleen echte handelingen: automatisch voorinvullen of doorklikken telt niet als start.
+    function begin(e) {
+      if (gestart || !e.isTrusted) return;
+      gestart = true;
+      tel("gestart", naam, null, aantal);
+      meld();
+    }
+    // In de vangfase, zodat de start vóór de volgende stap wordt geteld.
+    form.addEventListener("input", begin, true);
+    form.addEventListener("change", begin, true);
+    form.addEventListener("click", function (e) { if (e.target.closest("button")) begin(e); }, true);
+    return {
+      stap: function (n) { nu = n; meld(); },
+      verstuurd: function () { tel("verstuurd", naam, null, aantal); }
+    };
+  }
+
   /* ------------------------------------------------------ multi-step motor */
   function initWizard(form) {
     var steps = Array.prototype.slice.call(form.querySelectorAll(".step"));
     var bars = Array.prototype.slice.call((form.closest(".formcard") || form).querySelectorAll(".steps div"));
     var idx = 0;
     if (!steps.length) return;
+    var teller = telFormulier(form, steps.length);
 
     function show(i) {
       idx = Math.max(0, Math.min(steps.length - 1, i));
       steps.forEach(function (s, n) { s.classList.toggle("active", n === idx); });
       bars.forEach(function (b, n) { b.classList.toggle("on", n <= idx); });
+      teller.stap(idx + 1);
       var box = form.closest(".formcard") || form;
       var top = box.getBoundingClientRect().top + window.scrollY - 90;
       if (window.scrollY > top + 120) window.scrollTo({ top: top, behavior: "smooth" });
@@ -819,7 +915,7 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
       var table = form.dataset.table || CFG.LEADS_TABLE;
 
       postToSupabase(table, payload)
-        .then(function () { return postToWebhook(table, payload); })
+        .then(function () { teller.verstuurd(); return postToWebhook(table, payload); })
         .then(function () {
           fireConversion(table);
           var card = form.closest(".formcard") || form.parentNode;

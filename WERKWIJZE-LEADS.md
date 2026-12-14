@@ -157,3 +157,27 @@ daarna weer op `true`. Geen antwoord betekent: niets meer sturen.
 | `doorgestuurd` | Naar een of meer schilders (gaat vanzelf) |
 | `geen_schilder` | Geen schilder in die plaats; aanvrager geïnformeerd |
 | `ongeldig` | Nep, spam of dubbel; niet doorgestuurd |
+
+## Trechter: waar haken bezoekers af?
+
+De site telt anoniem mee: pagina geopend, formulier in beeld, gestart, stap bereikt en
+verstuurd. Zonder cookies, en zonder naam, IP-adres of bezoekersnummer in de tabel.
+
+**Aanzetten (volgorde is belangrijk):**
+
+1. Voer `supabase_trechter.sql` één keer uit in de SQL Editor.
+2. Zet daarna pas de nieuwe site live. Andersom werkt de site gewoon door, maar mis je
+   de tellingen tot het script is uitgevoerd.
+3. Open op je eigen telefoon en computer één keer `https://topschilder.nl/?tellen=uit`.
+   Dan telt jouw eigen bezoek in die browser niet mee. Met `?tellen=aan` draai je dat terug.
+
+**Bekijken:** `trechter_per_week`, `trechter_per_pagina` en `trechter_per_kanaal`.
+
+Goed om te weten:
+
+- Er wordt per geopende pagina geteld, niet per persoon. Wie drie pagina's bekijkt, telt
+  drie keer als paginabezoek. `binnenkomers` telt alleen bezoek dat van buiten de site komt.
+- Staat de klus al vast via de link, dan begint iemand bij stap 2.
+- Op de actiepagina's heeft het formulier twee stappen. Die staan apart (`kort_stap_2`).
+- Wie een adblocker gebruikt of heeft ingesteld dat hij niet gevolgd wil worden, kan ontbreken.
+- De tabel `leads` blijft leidend voor het aantal aanvragen.
