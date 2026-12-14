@@ -62,6 +62,16 @@ ARTIKELEN_RONDE4B = [
 </tbody></table></div>
 <p><strong>Sikkens</strong> is een oud Nederlands merk. Volgens de eigen website begon Wiert Willem Sikkens in 1792 een verffabriek in Groningen. Sinds 1939 zit Sikkens in Sassenheim. Het merk hoort bij AkzoNobel, dat ook <strong>Flexa</strong> maakt. AkzoNobel werkt aan een fusie met het Amerikaanse Axalta. Volgens AkzoNobel wordt die eind 2026 of begin 2027 afgerond. Wat dat later voor de merken betekent, is nog niet bekend.</p>
 <p><strong>Sigma</strong> en <strong>Histor</strong> zijn merken van het Amerikaanse PPG. PPG verkocht eind 2024 zijn verftak in de Verenigde Staten en Canada, maar de Europese tak bleef. Op de website van PPG staan Sigma en Histor nog steeds bij de merken voor Europa. Histor wordt volgens PPG alleen in Nederland en België verkocht, Sigma in een groot deel van Europa.</p>"""),
+("Flexa of Sikkens: wat is het verschil?",
+"""<p><strong>Kort antwoord:</strong> Flexa en Sikkens komen van dezelfde maker, AkzoNobel, maar het is niet dezelfde verf. Sikkens is gemaakt voor de vakschilder, Flexa voor mensen die zelf schilderen. Welke voor jou handig is, hangt af van de klus.</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>Flexa</th><th>Sikkens</th></tr></thead>
+<tbody>
+<tr><td>Gemaakt voor</td><td>Mensen die zelf schilderen</td><td>Vakschilders</td></tr>
+<tr><td>Waar te koop</td><td>Vooral de bouwmarkt</td><td>Vooral de verfspeciaalzaak</td></tr>
+<tr><td>Handig bij</td><td>Een muur, deur of kast die je zelf doet</td><td>Buitenwerk en klussen met een compleet verfsysteem</td></tr>
+</tbody></table></div>
+<p>Voor muurverf zegt het merk weinig over hoe goed je de muur kunt schoonmaken. Kijk op het blik naar de schrobklasse volgens EN 13300: klasse 1 is het sterkst, klasse 5 het zwakst. Vergelijk dus twee potten met dezelfde klasse en glans. Meer daarover lees je in <a href="/kennisbank/latex-of-muurverf/">latex of muurverf</a>.</p>"""),
 ("Vakhandel of bouwmarkt",
 """<p>Het grootste verschil zit in waar je de verf koopt en voor wie hij gemaakt is. Sikkens en Sigma verkopen vooral via verfspeciaalzaken en eigen verkooppunten, waar schilders hun verf halen. Daar staat een kleurmengmachine en kun je technisch advies krijgen. Je kunt er als particulier ook terecht, al verschilt de prijs per winkel. Sommige producten van deze merken zie je ook in de bouwmarkt.</p>
 <p>Histor en Flexa liggen vooral in de bouwmarkt. Ze zijn gemaakt voor mensen die af en toe zelf een kozijn, deur of muur schilderen. Daarom zie je op de blikken vaak beloftes als "makkelijk te verwerken" of "één laag dekt". Dat zegt niet dat de verf slechter is. Het assortiment is alleen anders opgezet: minder soorten, eenvoudiger systemen en kleinere blikken.</p>"""),
@@ -78,7 +88,7 @@ ARTIKELEN_RONDE4B = [
 """<p>Veel schilders werken jaren met hetzelfde merk. Dat heeft praktische redenen:</p>
 <ul>
 <li><strong>Het verfsysteem.</strong> Grondverf, voorlak en aflak horen bij elkaar. In het technische blad van Rubbol BL Endurance staat bijvoorbeeld dat je eerst gront met de bijbehorende Rubbol BL Endurance Primer. Een schilder die één merk kent, weet precies welke lagen op elkaar passen.</li>
-<li><strong>Kleuren.</strong> Elk merk mengt kleuren met een eigen kleurmengsysteem. Wil je later bijwerken in precies dezelfde tint, dan is hetzelfde merk en dezelfde kleurcode het makkelijkst.</li>
+<li><strong>Kleuren.</strong> Elk merk mengt kleuren met een eigen kleurmengsysteem. Dezelfde naam kan per merk een andere tint zijn, zoals bij <a href="/kleuradvies/grachtengroen/">grachtengroen</a>. Wil je later bijwerken in precies dezelfde tint, dan is hetzelfde merk en dezelfde kleurcode het makkelijkst.</li>
 <li><strong>Garantie.</strong> Fabrikanten geven soms garantie als het werk met hun systeem is gedaan. Sigma vraagt bijvoorbeeld dat je de garantie vóór de start aanvraagt, en sluit projecten aan de kust of in een industriegebied uit.</li>
 <li><strong>Inkoop en ervaring.</strong> Een schilder koopt vaak in bij één groothandel of verkooppunt en kent de verwerking: hoe de lak vloeit, hoe snel hij droogt en wat er misgaat bij koud weer.</li>
 </ul>
@@ -123,6 +133,7 @@ ARTIKELEN_RONDE4B = [
 ("Van wie is Sigma verf?", "Sigma is een merk van PPG, net als Histor. PPG verkocht eind 2024 zijn verftak in de Verenigde Staten en Canada, maar Sigma en Histor horen bij de Europese tak die PPG heeft gehouden."),
 ("Van wie is Flexa?", "Flexa is een merk van AkzoNobel, net als Sikkens. Flexa richt zich vooral op mensen die zelf schilderen en ligt vooral in de bouwmarkt."),
 ("Is Flexa van Sikkens?", "Niet precies. Flexa en Sikkens zijn twee aparte merken, maar ze horen allebei bij AkzoNobel. Sikkens is bedoeld voor de vakschilder en ligt in de vakhandel, Flexa is bedoeld voor wie zelf schildert en ligt in de bouwmarkt."),
+("Wat is beter: Flexa, Histor of Sikkens muurverf?", "Een test van een andere partij dan de fabrikant hebben wij niet gevonden, dus een winnaar noemen we niet. Vergelijk de schrobklasse, de dekking en het aantal m² per liter op het blik. Klasse 1 kun je het best schoonmaken."),
 ("Is Histor goedkoper dan Sigma?", "Per liter is bouwmarktverf vaak goedkoper dan verf voor vakschilders, maar dat verschilt per product en per actie. Vergelijk daarom ook het rendement per liter en het aantal lagen dat nodig is."),
 ("Mag ik mijn schilder een merk voorschrijven?", "Ja, dat mag. Zet het in je aanvraag. Houd er wel rekening mee dat een schilder het best werkt met een systeem dat hij goed kent. Vraag dus ook waarom hij een bepaald merk adviseert."),
 ("Wat betekent BL op een blik Sikkens?", "BL staat bij Sikkens voor een watergedragen product. Rubbol BL is dus de watergedragen variant, naast versies op terpentinebasis. Het verschil lees je in ons artikel over verf op waterbasis of terpentinebasis."),

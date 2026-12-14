@@ -50,6 +50,14 @@ KOSTEN_RONDE4 = [
             ("Verven of spuiten?", "Met kwast en roller zie je fijne strepen, vooral aan de voorkant. Spuiten geeft een gladde laag die meer op de fabrieksafwerking lijkt. Ter plekke spuiten kan, maar dan moet de hele omgeving onder folie. Wie het echt strak wil, laat de radiator demonteren en in de werkplaats spuiten."),
         ],
         "verdieping": [
+            # seo-ronde december: "radiator laten spuiten kosten" (plek 9), "radiator spuiten" (plek 28)
+            ("Radiator laten spuiten: wat kost het?",
+             "<p>Het spuiten zelf kost <strong>€90 tot €225 per radiator</strong>, net als verven met de kwast. Het verschil zit in het werk eromheen:</p>"
+             "<div class=\"tablewrap\"><table><thead><tr><th>Manier</th><th>Richtprijs</th><th>Wat erbij komt</th></tr></thead><tbody>"
+             "<tr><td><strong>Spuiten waar hij hangt</strong></td><td class=\"num\">€90 – €225</td><td>Meer tijd voor afdekken, vooral in een ingerichte kamer.</td></tr>"
+             "<tr><td><strong>Spuiten in de werkplaats</strong></td><td class=\"num\">€90 – €225</td><td>Los- en vastzetten voor €45 – €65 per uur excl. btw, en transport.</td></tr>"
+             "</tbody></table></div>"
+             "<p>Voor één radiator is verven op de plek meestal het voordeligst. Spuiten loont als je meerdere radiatoren tegelijk laat doen of als de kamer toch leeg is. Wil je het zelf proberen, lees dan <a href=\"/kennisbank/radiator-verven/\">radiator verven</a>.</p>"),
             ("Prijs per type radiator",
              "<div class=\"tablewrap\"><table><thead><tr><th>Type</th><th>Richtprijs</th><th>Waarom</th></tr></thead><tbody>"
              "<tr><td><strong>Gladde paneelradiator</strong></td><td class=\"num\">€90 – €150</td><td>Vlakke voorkant, weinig randen. De meest voorkomende radiator.</td></tr>"
@@ -249,7 +257,7 @@ KOSTEN_RONDE4 = [
             ("Wel of niet schilderen?",
              "<p>Een gevel van schoon metselwerk, dus baksteen die nooit geverfd is, laat je meestal gewoon zo. Metselwerk moet kunnen ademen: vocht uit de muur moet naar buiten kunnen. Een verflaag die dat tegenhoudt, kan leiden tot vochtplekken binnen, vorstschade of verf die na een paar jaar afbladdert. En als de gevel eenmaal geverfd is, moet je hem blijven onderhouden.</p>"
              "<div class=\"tablewrap\"><table><thead><tr><th>Soort gevel</th><th>Schilderen?</th></tr></thead><tbody>"
-             "<tr><td><strong>Schoon metselwerk</strong></td><td>Meestal niet. Reinigen en eventueel voegwerk herstellen is vaak beter.</td></tr>"
+             "<tr><td><strong>Schoon metselwerk</strong></td><td>Meestal niet. Reinigen en eventueel voegwerk herstellen is vaak beter. Trekt er regen in, lees dan wanneer <a href=\"/kennisbank/gevel-impregneren/\">een gevel impregneren</a> helpt.</td></tr>"
              "<tr><td><strong>Al eerder geschilderde gevel</strong></td><td>Ja. Die laag moet je onderhouden, ongeveer elke acht tot twaalf jaar.</td></tr>"
              "<tr><td><strong>Gepleisterde gevel of sierpleister</strong></td><td>Ja. Pleisterwerk wordt vaak geschilderd om het te beschermen en op kleur te houden.</td></tr>"
              "<tr><td><strong>Beton of kalkzandsteen</strong></td><td>Kan, met een gevelverf die geschikt is voor die ondergrond.</td></tr>"

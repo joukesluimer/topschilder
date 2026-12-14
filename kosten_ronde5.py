@@ -455,7 +455,7 @@ UITBREIDING_R5 = {
              ], num_vanaf=2)
              + "<p>De steiger en de houtrot maken samen bijna de helft van het verschil tussen een lage en een hoge offerte. Wat de rest van het buitenwerk kost, staat bij <a href=\"/kosten/buitenschilderwerk/\">kosten buitenschilderwerk</a>.</p>"),
             ("Welke verf en kleur?",
-             "<p>Buiten krijgt een houten kozijn een dekkend systeem van grondverf, voorlak en aflak. Wit is de meest gekozen kleur; over het verschil tussen RAL 9010, RAL 9001 en gebroken wit lees je in <a href=\"/kennisbank/ral-9010-of-ral-9001/\">RAL 9010 of RAL 9001</a>. Meer over de verf zelf in <a href=\"/kennisbank/welke-verf-voor-kozijnen/\">welke verf voor kozijnen</a>. Glaslatten die rot of los zijn, vervang je bij voorkeur in dezelfde ronde: zie <a href=\"/kennisbank/glaslatten-vervangen/\">glaslatten vervangen</a>.</p>"),
+             "<p>Buiten krijgt een houten kozijn een dekkend systeem van grondverf, voorlak en aflak. Wit is de meest gekozen kleur; over het verschil tussen RAL 9010, RAL 9001 en gebroken wit lees je in <a href=\"/kennisbank/ral-9010-of-ral-9001/\">RAL 9010 of RAL 9001</a>. Wil je donkergroen, vergelijk dan eerst <a href=\"/kleuradvies/grachtengroen/\">grachtengroen en monumentengroen</a>. Meer over de verf zelf in <a href=\"/kennisbank/welke-verf-voor-kozijnen/\">welke verf voor kozijnen</a>. Glaslatten die rot of los zijn, vervang je bij voorkeur in dezelfde ronde: zie <a href=\"/kennisbank/glaslatten-vervangen/\">glaslatten vervangen</a>.</p>"),
         ],
         "valkuilen": [
             "<strong>Steiger niet genoemd.</strong> Voor de bovenverdieping is die bijna altijd nodig. Vraag of hij in de prijs zit.",
@@ -494,6 +494,15 @@ UITBREIDING_R5 = {
             + _bronregel([ZOOFY_BINNEN, HOMEDEAL_SCHILDER, HOMEDEAL_BUITEN],
                          "Homedeal noemt daarnaast €30 tot €35 per m² voor \"binnen\" in het algemeen; dat is inclusief lakwerk en dus niet te vergelijken met alleen muren. ")),
         "verdieping": [
+            # seo-ronde december: "kosten schilderen muren per m2" (plek 21), "kosten muren sauzen per m2" (plek 20)
+            ("Wat kost muren sauzen per m²?",
+             "<p>Muren laten sauzen kost <strong>€10 tot €16 per m²</strong>, inclusief muurverf, twee lagen en 9% btw. Sauzen is een oud woord voor muren verven met een roller. Op een offerte betekenen sauzen, latexen en muren schilderen meestal hetzelfde. Dit kost het per kamer:</p>"
+             + _tabel(["Kamer", "Alleen de muren", "Alleen het plafond", "Samen"], [
+                 ["Slaapkamer, 3 × 4 m", "€330 – €528", "€144 – €264", "€474 – €792"],
+                 ["Woonkamer, 5 × 7 m", "€550 – €880", "€420 – €770", "€970 – €1.650"],
+                 ["Hal, 25 m² muur en 5 m² plafond", "€250 – €400", "€60 – €110", "€310 – €510"],
+             ])
+             + "<p>Gerekend met 33 en 55 m² muur voor de slaapkamer en woonkamer, zoals in de rekenvoorbeelden hierboven. Weet je nog niet welke kleur je wilt? Kijk dan eerst op welke <a href=\"/kleuradvies/lichtval/\">windrichting je kamer</a> ligt. Zo voorkom je dat de kleur tegenvalt en alles opnieuw moet.</p>"),
             ("Rekenvoorbeeld: drie kamers in één keer",
              "<p>Een woonkamer van 5 bij 7 meter, een slaapkamer van 3 bij 4 meter en een hal, allemaal 2,60 meter hoog. Muren in een lichte kleur, plafonds wit.</p>"
              + _tabel(["Ruimte", "m² muur + plafond", "Richtprijs"], [
@@ -519,6 +528,10 @@ UITBREIDING_R5 = {
             "<strong>Ramen en deuren meegeteld als m² muur.</strong> Vraag hoe de schilder meet.",
         ],
         "faq_extra": [
+            ("Wat kost muren sauzen per m²?",
+             "€10 tot €16 per m², inclusief muurverf, twee lagen en 9% btw. De muren van een slaapkamer van 3 bij 4 meter kosten dan €330 tot €528."),
+            ("Wat kost een woonkamer laten schilderen?",
+             "De muren en het plafond van een woonkamer van 5 bij 7 meter kosten samen €970 tot €1.650. Alleen de muren kosten €550 tot €880."),
             ("Wat kost schilderen per m² buiten?",
              "Houtwerk buiten kost €30 tot €45 per m², een gevel van stucwerk €20 tot €40 per m², inclusief verf en btw."),
             ("Wat kost een muur van 10 m² laten schilderen?",

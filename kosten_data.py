@@ -584,6 +584,9 @@ UITBREIDING = {
             ("Hoogglans keuken spuiten",
              "<p>Een hoogglans keuken kan opnieuw in hoogglans worden gespoten, of juist in zijdeglans of mat. Hoogglans is het lastigst: elk stofje en elke oneffenheid blijft zichtbaar. Daarom vraagt het meer schuurwerk, vaak een extra laag en een stofvrije spuitruimte. Reken op een prijs aan de bovenkant van de richtprijs per front.</p>"
              "<p>Veel hoogglans keukens hebben folie of een kunststof toplaag. Zit die nog goed vast, dan kan er met een hechtprimer overheen worden gespoten. Laat de folie bij de randen los, dan moet die er eerst helemaal af, en dat kost extra tijd.</p>"),
+            ("Kunststof keuken laten spuiten of verven",
+             "<p>Een kunststof keuken kan gespoten worden als de toplaag nog goed vastzit. De schilder ontvet en schuurt de fronten, zet een hechtprimer voor kunststof en spuit daarna twee lagen lak. Vraag om een proef op de binnenkant van één deurtje. Reken op de bovenkant van de prijs: voor zestien fronten is dat richting €1.520.</p>"
+             "<p>Zitten er bobbels in de folie of laat een rand los, dan moet de folie eraf. Vergelijk de prijs dan ook met nieuwe fronten. Wil je het zelf doen, lees dan hoe je <a href=\"/kennisbank/keukenkastjes-verven/\">keukenkastjes verft</a> van hout, kunststof en hoogglans.</p>"),
             ("Spuiten, wrappen of nieuwe fronten?",
              "<div class=\"tablewrap\"><table><thead><tr><th>Keuze</th><th>Wanneer het past</th><th>Let op</th></tr></thead><tbody>"
              "<tr><td><strong>Spuiten</strong></td><td>De kasten zijn goed, je wilt een andere kleur of glans.</td><td>Elke kleur kan en beschadigingen zijn later bij te werken.</td></tr>"
@@ -598,6 +601,8 @@ UITBREIDING = {
              "Een keukendeurtje of la telt als één front: €45 tot €95 per stuk. Voor zestien deurtjes en laden kom je op €720 tot €1.520. Zijpanelen en plinten komen er apart bij."),
             ("Is keukenkastjes laten lakken hetzelfde als spuiten?",
              "Bijna. Lakken is het aanbrengen van een laklaag; dat kan met de kwast, de roller of de spuit. Bij spuiten wordt de lak verneveld, wat een gladdere laag geeft. Vraag de schilder hoe hij de lak aanbrengt."),
+            ("Wat kost een kunststof keuken laten spuiten?",
+             "Reken op de bovenkant van €45 tot €95 per front, omdat er een hechtprimer en meer schuurwerk nodig is. Laat de folie los, dan komt het verwijderen daarvan er nog bij."),
             ("Wat kost hoogglans keuken spuiten?",
              "Ook hier reken je per front, maar hoogglans zit aan de bovenkant van de richtprijs van €45 tot €95 per front, omdat het meer schuurwerk en vaak een extra laag vraagt."),
             ("Kan ik keukenkastjes zelf verven?",
@@ -650,7 +655,7 @@ UITBREIDING = {
              "<li><strong>Plan op tijd.</strong> Buitenwerk kan van maart tot en met oktober; in het voorjaar zitten schilders snel vol. Lees <a href=\"/gids/wanneer-buiten-schilderen/\">wanneer je buiten kunt schilderen</a>.</li>"
              "<li><strong>Oplevering.</strong> Loop samen rond, controleer de hoeken en randen en vraag wat er onder de garantie valt.</li></ol>"),
             ("Moet de gevel ook geschilderd worden?",
-             "<p>Een gevel van schoon metselwerk wordt meestal niet geschilderd. Wel kan het voegwerk of een impregneerlaag aan de beurt zijn, maar dat is ander werk. Is je gevel al eerder geschilderd of gepleisterd, dan moet die laag wel onderhouden worden. Vraag daar een aparte prijs voor, want dat wordt per m² gerekend en niet per kozijn.</p>"),
+             "<p>Een gevel van schoon metselwerk wordt meestal niet geschilderd. Wel kan het voegwerk aan de beurt zijn, of wil je de <a href=\"/kennisbank/gevel-impregneren/\">gevel laten impregneren</a>. Dat is ander werk. Is je gevel al eerder geschilderd of gepleisterd, dan moet die laag wel onderhouden worden. Vraag daar een aparte prijs voor, want dat wordt per m² gerekend en niet per kozijn.</p>"),
             ("Zelf schilderen of laten doen?",
              "<p>Binnen een kamer verven doen veel mensen zelf. Buiten ligt dat anders: werken op hoogte, het voorwerk aan oude verflagen en houtrot herkennen vragen ervaring. Een schilder werkt ook sneller, zodat je huis korter in de steigers staat. Twijfel je, laat dan alleen het buitenwerk doen en verf binnen zelf.</p>"),
         ],
@@ -669,7 +674,7 @@ UITBREIDING = {
             ("Opdekdeur of stompe deur: maakt het uit?",
              "<p>Een opdekdeur valt met een rand over het kozijn, een stompe deur ligt vlak in het kozijn. Voor het spuiten maakt het weinig uit: beide gaan uit de scharnieren en worden rondom gelakt. Bij een opdekdeur let de schilder extra op de sponning, omdat de rand daar tegen het kozijn slijt. Wil je van opdek naar stomp, dan moet het kozijn worden aangepast. Dat is timmerwerk en geen spuitwerk.</p>"),
             ("Binnendeuren en kozijnen samen laten doen",
-             "<p>Nieuwe witte deuren in vergeelde kozijnen vallen op. Laat de kozijnen daarom in dezelfde ronde meenemen. De deuren gaan meestal naar de werkplaats, de kozijnen worden op locatie gelakt of gespoten. Een deurkozijn binnen kost €35 tot €75. Op de offerte horen deuren en kozijnen als aparte posten te staan.</p>"),
+             "<p>Nieuwe witte deuren in vergeelde kozijnen vallen op. Laat de kozijnen daarom in dezelfde ronde meenemen. De deuren gaan meestal naar de werkplaats, de kozijnen worden op locatie gelakt of gespoten. Een deurkozijn binnen kost €35 tot €75. Kies voor deur en kozijn dezelfde tint; het verschil lees je bij <a href=\"/kennisbank/ral-9010-of-ral-9001/\">RAL 9010 of RAL 9001</a>. Op de offerte horen deuren en kozijnen als aparte posten te staan.</p>"),
             ("Garagedeur of overheaddeur spuiten",
              "<p>Een overheaddeur (sectionaaldeur) is meestal van staal of aluminium met een fabriekscoating. Verkleurd of dof? Dan kan hij opnieuw in de lak. De schilder ontvet en schuurt de panelen, zet een primer die op metaal en coating hecht en spuit of rolt daarna twee lagen. Dat gebeurt bijna altijd op locatie, omdat de panelen in de rails blijven. Rubbers, scharnieren en de motor worden afgeplakt.</p>"
              "<p>Een houten garagedeur gaat net als een voordeur: schuren, gronden en twee lagen buitenlak. Omdat een garagedeur veel groter is dan een gewone deur, rekenen schilders hem niet per deur maar vragen ze een prijs op maat. Laat hem meenemen met het andere <a href=\"/schilderwerk/buitenschilderwerk/\">buitenschilderwerk</a>; dat scheelt opstartkosten.</p>"),
@@ -685,17 +690,44 @@ UITBREIDING = {
              "Ja. Een opdekdeur wordt net als een stompe deur uit de scharnieren gehaald en rondom gespoten. De schilder let extra op de rand die tegen het kozijn valt."),
         ],
     },
+    # seo-ronde december: "trap schilderen kosten" (plek 23) en "nieuwbouw trap schilderen" (plek 62)
+    "trap-schilderen": {
+        "verdieping": [
+            ("Nieuwbouwtrap schilderen: wat is anders?",
+             "<p>Een trap in een nieuwbouwhuis wordt vaak alleen met een grondlaag opgeleverd. Die laag beschermt het hout tijdens de bouw, maar is niet gemaakt om op te lopen. De trap moet dus nog geschuurd, gevuld en twee keer gelakt worden.</p>"
+             "<ul><li><strong>Minder voorwerk aan oude verf.</strong> Er hoeft geen oude lak of lijm af.</li>"
+             "<li><strong>Wel vullen en schuren.</strong> Schroefgaten, naden en beschadigingen van de bouw moeten eerst dicht.</li>"
+             "<li><strong>Hoger btw-tarief.</strong> Is je huis jonger dan twee jaar, dan betaal je 21% btw in plaats van 9%. Onze richtprijs van €350 tot €950 wordt dan ongeveer €390 tot €1.055.</li></ul>"
+             "<p>Laat de trap het liefst doen voordat je verhuist. Niemand hoeft er dan overheen, en de lak krijgt tijd om hard te worden. Vraag je aannemer welke grondlaag erop zit, zodat de schilder er de juiste lak op kan zetten.</p>"),
+            ("Zelf doen of laten schilderen?",
+             "<p>Een trap verven kun je zelf, als je er een paar dagen voor hebt. Het meeste werk zit in schuren en in de randen. Hoe je dat aanpakt, lees je bij <a href=\"/kennisbank/trap-verven/\">trap verven</a>. Laat het liever doen als de oude lak loslaat, als de trap open is met veel spijlen of als je hem niet lang kunt missen.</p>"),
+        ],
+        "faq_extra": [
+            ("Wat kost een nieuwbouwtrap laten schilderen?",
+             "Reken op ongeveer €390 tot €1.055. Dat is onze gewone richtprijs, omgerekend naar 21% btw, want dat tarief geldt bij een huis jonger dan twee jaar."),
+            ("Wat kost een open trap laten schilderen?",
+             "Een open trap met spijlen kost €600 tot €950. Elke spijl en de onderkant van de treden moeten rondom worden gedaan."),
+        ],
+    },
     "dakkapel-schilderen": {
         "verdieping": [
             ("Dakkapel schilderen met een hoogwerker of steiger?",
              "<p>Aan de achterkant kan een schilder vaak via het dak werken, met een dakladder en valbeveiliging. Aan de straatkant, of bij een hoog dak, is een steiger of hoogwerker nodig. Een hoogwerker staat er alleen op de dagen dat er gewerkt wordt en is snel opgebouwd. Een steiger blijft staan en is handiger als er ook houtrot hersteld of meerdere dagen gewerkt moet worden. Los kost een steiger of hoogwerker meestal €300 tot €900 per gevel, afhankelijk van de hoogte en hoe lang hij nodig is.</p>"
+             "<div class=\"tablewrap\"><table><thead><tr><th>Manier</th><th>Wanneer</th><th>Kosten</th></tr></thead><tbody>"
+             "<tr><td><strong>Via het dak of met een ladder</strong></td><td>Achterkant, goed bereikbaar, weinig herstelwerk</td><td>Zit meestal in de prijs</td></tr>"
+             "<tr><td><strong>Hoogwerker</strong></td><td>Straatkant, een of twee dagen werk, genoeg ruimte om te staan</td><td class=\"num\">€300 – €900 als hij apart komt</td></tr>"
+             "<tr><td><strong>Steiger</strong></td><td>Houtrot, meerdere dagen werk of de hele gevel tegelijk</td><td class=\"num\">€300 – €900 per gevel</td></tr>"
+             "</tbody></table></div>"
+             "<p><strong>Voorbeeld:</strong> een gemiddelde dakkapel kost €550 tot €800. Komt de hoogwerker er apart bij, dan wordt het €850 tot €1.700. Daarom loont het om de hele gevel in één keer te laten doen.</p>"
              "<p>Vraag of de steiger of hoogwerker in de prijs zit, en zo niet, wat hij apart kost. Laat de dakkapel bij voorkeur meenemen met de rest van het buitenschilderwerk: de steiger staat er dan toch.</p>"),
             ("Waar zit bij een dakkapel vaak houtrot?",
              "<p>In de onderdorpel van het kozijn, in de hoeken van de boeidelen en waar de zijwangen op het dak aansluiten. Daar blijft water het langst staan. Een schilder prikt bij de opname met een priem in het hout om te voelen of het zacht is. Reken houtrot per plek: €50 tot €275 per reparatieplek.</p>"),
         ],
         "faq_extra": [
             ("Wat kost een dakkapel schilderen met een hoogwerker?",
-             "De hoogwerker zit bij een dakkapel vaak in de prijs van €400 tot €950. Komt hij er apart bij, vraag dan om een vaste prijs voor het aantal dagen dat hij nodig is."),
+             "De hoogwerker zit bij een dakkapel vaak in de prijs van €400 tot €950. Komt hij er apart bij, reken dan op €300 tot €900 extra. Vraag om een vaste prijs voor het aantal dagen dat hij nodig is."),
+            ("Moeten de glaslatten van een dakkapel ook vervangen worden?",
+             "Alleen als ze zacht, gescheurd of los zijn. Dat kost €8 tot €20 per meter. Laat het meteen doen, want de schilder kan er dan bij."),
         ],
     },
 }

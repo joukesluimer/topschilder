@@ -56,12 +56,23 @@ ARTIKELEN_RONDE5 = [
 <tr><td><strong>RAL 9016</strong></td><td>Verkeerswit</td><td>Helder en koel, bijna fris blauwachtig naast 9010.</td><td>Moderne nieuwbouw, kunststof kozijnen, strak interieur.</td></tr>
 </tbody></table></div>
 <p>Naast elkaar zie je het verschil meteen. Los op een kozijn lijkt RAL 9010 gewoon wit. Zet je het naast RAL 9016, dan zie je hoe warm het is. RAL 9001 valt naast beide op als crème.</p>"""),
+("Welk wit kies je in jouw situatie?",
+"""<div class="tablewrap"><table>
+<thead><tr><th>Jouw situatie</th><th>Begin met</th><th>Waarom</th></tr></thead>
+<tbody>
+<tr><td>Houten kozijnen, rode of oranje baksteen</td><td>RAL 9010</td><td>Wit, maar niet hard naast warme steen.</td></tr>
+<tr><td>Ouder huis, boerderij of landelijke stijl</td><td>RAL 9001</td><td>Zachter en warmer, mooi naast donkergroen.</td></tr>
+<tr><td>Naast witte kunststof kozijnen</td><td>RAL 9016</td><td>Ligt vaak het dichtst bij wit kunststof.</td></tr>
+<tr><td>Kamer op het noorden</td><td>RAL 9010 of 9001</td><td>Een koel wit wordt daar kil.</td></tr>
+<tr><td>Kamer met veel zon, strak interieur</td><td>RAL 9016</td><td>Blijft fris in warm licht.</td></tr>
+</tbody></table></div>
+<p>Twijfel je tussen twee witten? Zet ze naast elkaar op hetzelfde kozijn. Wil je wit met groen combineren, kijk dan bij <a href="/kleuradvies/grachtengroen/">grachtengroen en monumentengroen</a>.</p>"""),
 ("Welk wit voor je kozijnen?",
 """<p>Kijk eerst naar de stenen en het dak. Rode of oranje baksteen maakt koel wit harder; daar staat RAL 9010 of 9001 vaak rustiger. Bij grijze of witte stenen en een strak, modern huis past RAL 9016 beter. Kijk ook naar de buren: in een rij woningen valt een andere witte tint snel op.</p>
 <p>Heb je kunststof kozijnen? De meeste witte kunststof kozijnen zijn ongeveer RAL 9016. Schilder je de houten voordeur in RAL 9010 naast een kunststof kozijn in 9016, dan zie je dat. Kies dan dezelfde tint als het kunststof. Over schilderen van kunststof lees je bij <a href="/kosten/kunststof-kozijnen-schilderen/">kunststof kozijnen schilderen</a>.</p>
 <p>Woon je in een beschermd stads- of dorpsgezicht of een monument? Dan kan de gemeente eisen stellen aan de kleur. Vraag dat na voor je de schilder opdracht geeft. Meer kleuradvies per woningtype vind je in de <a href="/inspiratie/">inspiratiegids</a>.</p>"""),
 ("Welk wit binnen?",
-"""<p>Binnen werkt het licht anders dan buiten. Een kamer op het noorden heeft koel licht; daar maakt RAL 9016 de ruimte kil, en voelt 9010 of 9001 prettiger. Een kamer op het zuiden met veel zon verdraagt een koeler wit beter.</p>
+"""<p>Binnen werkt het licht anders dan buiten. Een kamer op het noorden heeft koel licht; daar maakt RAL 9016 de ruimte kil, en voelt 9010 of 9001 prettiger. Een kamer op het zuiden met veel zon verdraagt een koeler wit beter. Meer voorbeelden per windrichting staan bij <a href="/kleuradvies/lichtval/">kleur en lichtval</a>.</p>
 <p>Voor plafonds kiezen veel schilders standaard wit van de muurverf, en voor kozijnen en deuren RAL 9010. Wil je muren en lakwerk in dezelfde tint? Laat de muurverf dan op dezelfde RAL-code mengen. Wil je eerst proberen, gebruik dan de <a href="/kleuren-kiezen/">kleurenkiezer</a>.</p>"""),
 ("Glans maakt ook verschil",
 """<p>Dezelfde RAL-kleur ziet er in hoogglans anders uit dan in mat. Hoogglans weerkaatst meer licht en lijkt daardoor iets lichter en kouder. Zijdeglans en mat ogen zachter. Op kozijnen buiten is hoogglans of zijdeglans gangbaar, omdat die het beste beschermen. Meer daarover in <a href="/kennisbank/welke-verf-voor-kozijnen/">welke verf voor kozijnen</a>.</p>
@@ -76,9 +87,10 @@ ARTIKELEN_RONDE5 = [
 ("Kies de glans", "Hoogglans of zijdeglans voor buiten, zijdeglans of mat voor binnen."),
 ("Leg de code vast", "Laat de RAL-code en het verfproduct op de offerte zetten, zodat later bijwerken makkelijk is."),
 ],
-"kosten": ["kozijnen-schilderen", "deuren-spuiten"],
+"kosten": ["kozijnen-schilderen", "deuren-spuiten", "kunststof-kozijnen-schilderen"],
 "faq": [
 ("Wat is het verschil tussen RAL 9010 en RAL 9001?", "RAL 9010 is zuiver wit met een lichte, warme ondertoon. RAL 9001 is crèmewit: duidelijk warmer en zachter. Naast elkaar zie je RAL 9001 als crème."),
+("Wat is het verschil tussen RAL 9010 en RAL 9016?", "RAL 9010 (zuiver wit) heeft een lichte, warme ondertoon. RAL 9016 (verkeerswit) is helderder en koeler. Wit kunststof ligt meestal dichter bij RAL 9016."),
 ("Is RAL 9010 gebroken wit?", "Sommige winkels noemen het zo, omdat het niet helemaal koel wit is. Officieel heet het zuiver wit. Gebroken wit is geen RAL-code; vraag altijd om de precieze code."),
 ("Welk wit is het meest gekozen voor kozijnen?", "RAL 9010 is in Nederland een veelgekozen wit voor houten kozijnen en deuren. Bij kunststof kozijnen is RAL 9016 gebruikelijker."),
 ("Past RAL 9010 bij witte kunststof kozijnen?", "Niet altijd. Witte kunststof kozijnen liggen vaak dichter bij RAL 9016. Naast elkaar zie je dan verschil. Kies voor houten delen dezelfde tint als het kunststof."),
@@ -215,7 +227,7 @@ ARTIKELEN_RONDE5 = [
 "slug": "glaslatten-vervangen",
 "groep": "Schade en onderhoud",
 "titel": "Glaslatten vervangen of schilderen: zo voorkom je houtrot",
-"seo_titel": "Glaslatten vervangen of schilderen: zo werkt het",
+"seo_titel": "Glaslatten vervangen of schilderen: prijs en uitleg",
 "description": "Rotte of losse glaslatten? Hoe je ze herkent, wanneer schilderen genoeg is en wanneer vervangen nodig is, hoe het kitten werkt en wat het kost.",
 "kort": "Wanneer glaslatten vervangen moeten, hoe ze gekit worden en wat het kost.",
 "foto": "dakkapel-verweerd-houten-kozijn",
@@ -244,11 +256,29 @@ ARTIKELEN_RONDE5 = [
 <tr><td>Sponning onder de lat is ook rot</td><td>Houtrot in het kozijn herstellen, dan nieuwe lat.</td></tr>
 </tbody></table></div>
 <p>Bij het vervangen haalt de schilder de oude lat voorzichtig weg zonder het glas te beschadigen. De nieuwe lat wordt op maat gezaagd, rondom gegrond (ook de achterkant), vastgezet en met beglazingskit aangesloten op het glas. Daarna gaat hij mee in de verfbeurt. Is het kozijn eronder ook aangetast, lees dan <a href="/kennisbank/houtrot-herkennen-en-herstellen/">houtrot herkennen en herstellen</a>.</p>"""),
+("Glaslatten schilderen: zo doe je het",
+"""<p>Zijn de latten nog hard en zitten ze vast, dan hoef je ze niet te vervangen. Schilder ze dan mee met het kozijn:</p>
+<ol>
+<li>Maak het hout schoon en schuur losse en gladde verf weg.</li>
+<li>Snijd gescheurde kit weg en breng nieuwe, overschilderbare beglazingskit aan.</li>
+<li>Zet grondverf op kaal hout. Vergeet de hoeken en de onderkant van de onderste lat niet.</li>
+<li>Lak twee keer. Laat de verf een paar millimeter over de kit op het glas lopen.</li>
+</ol>
+<p>Gebruik dezelfde buitenlak als op het kozijn. Wil je weten welke soort past, lees dan <a href="/kennisbank/welke-verf-voor-kozijnen/">welke verf voor kozijnen</a>.</p>"""),
 ("Het kitwerk",
 """<p>De kitvoeg tussen glas en lat is het belangrijkste onderdeel. Een schilder gebruikt een beglazingskit die overschilderbaar is en aan glas en hout hecht. De oude kit moet er helemaal uit; nieuwe kit over oude, gescheurde kit houdt het niet. De verf moet een klein stukje over de kit op het glas doorlopen. Zo sluit de verflaag de naad af en kan er geen water achter komen.</p>
 <p>Laat de kitvoeg niet op het laatste moment in de buitenbeurt doen. Kit moet even kunnen uitharden voordat de verf erop komt; op de verpakking staat hoe lang.</p>"""),
 ("Wat kost glaslatten vervangen?",
 """<p>Een vaste landelijke prijs is er niet. Schilders rekenen het meestal per meter of per raam, als onderdeel van de buitenbeurt. Onze eigen inschatting: €8 tot €20 per meter glaslat, inclusief gronden en kitten, en exclusief het schilderen van het kozijn. Een raam van 1 bij 1,2 meter heeft rondom ongeveer 4,4 meter lat; vaak is alleen de onderste lat van 1 meter aan de beurt.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Wat er vervangen wordt</th><th>Lengte</th><th>Richtprijs</th></tr></thead>
+<tbody>
+<tr><td>Alleen de onderste lat van één raam</td><td>1 m</td><td class="num">€8 – €20</td></tr>
+<tr><td>Alle latten van één raam (1 × 1,2 m)</td><td>4,4 m</td><td class="num">€35 – €88</td></tr>
+<tr><td>Onderste lat bij acht ramen</td><td>8 m</td><td class="num">€64 – €160</td></tr>
+<tr><td>Alle latten bij acht ramen</td><td>35 m</td><td class="num">€280 – €700</td></tr>
+</tbody></table></div>
+<p>Komt een schilder alleen voor één raam, dan rekent hij vaak een minimumbedrag of voorrijkosten. Laat de latten daarom meenemen met de buitenbeurt.</p>
 <p><strong>Rekenvoorbeeld:</strong> bij een buitenbeurt van acht kozijnen vervangt de schilder bij zes ramen de onderste glaslat, samen 7 meter. Dat is €56 tot €140 extra. Het kozijn zelf kost €90 tot €190 per stuk. Hout dat vervangen wordt, valt onder 21% btw; het schilderwerk aan een woning ouder dan twee jaar onder 9%. Zie ook <a href="/kosten/kozijnen-schilderen/">kozijnen schilderen</a>.</p>"""),
 ],
 "stappen": [
@@ -259,9 +289,10 @@ ARTIKELEN_RONDE5 = [
 ("Zet vast en kit af", "Zet de lat vast en sluit hem met overschilderbare beglazingskit aan op het glas."),
 ("Schilder over de kit", "Laat de kit uitharden en schilder dan, met de verf een klein stukje over de kit op het glas."),
 ],
-"kosten": ["kozijnen-schilderen", "houtrot-herstellen"],
+"kosten": ["kozijnen-schilderen", "houtrot-herstellen", "dakkapel-schilderen"],
 "faq": [
 ("Wat kost glaslatten vervangen?", "Reken op €8 tot €20 per meter, inclusief gronden en kitten. Dat is een eigen inschatting; het schilderwerk van het kozijn komt erbij."),
+("Wat kost het om alle glaslatten van een raam te vervangen?", "Een raam van 1 bij 1,2 meter heeft ongeveer 4,4 meter lat. Dat kost €35 tot €88, zonder het schilderen van het kozijn."),
 ("Moet je glaslatten schilderen?", "Ja. Glaslatten horen bij het kozijn en krijgen dezelfde verfbeurt. De verf moet een klein stukje over de kit doorlopen."),
 ("Waarom rotten glaslatten zo snel?", "Regenwater loopt langs het glas naar de onderste lat. Scheurt de kit of de verf, dan trekt het water in het hout."),
 ("Kan ik glaslatten zelf vervangen?", "Het kan, maar het glas kan breken als je de oude lat loswrikt. Bij dubbel glas en grote ruiten laat je het beter aan een vakman over."),

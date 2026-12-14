@@ -281,7 +281,7 @@ ARTIKELEN_RONDE6 = [
 "slug": "keukenkastjes-verven",
 "groep": "Voorbereiden en uitvoeren",
 "titel": "Keukenkastjes verven: zo krijg je een strak en sterk resultaat",
-"seo_titel": "Keukenkastjes verven: stappenplan en verf",
+"seo_titel": "Keukenkastjes verven: hout, kunststof en hoogglans",
 "description": "Keukenkastjes verven of laten spuiten? Welke primer en lak op hout, melamine of kunststof, hoe je het stap voor stap doet en wat het per front kost.",
 "kort": "Welke primer en lak je nodig hebt, per soort front, en wanneer laten spuiten beter is.",
 "foto": "paneel-spuiten-in-spuitcabine",
@@ -298,6 +298,18 @@ ARTIKELEN_RONDE6 = [
 <tr><td><strong>Folie (vaak hoogglans)</strong></td><td>Een dun vel dat aan de randen kan loslaten.</td><td>Losse folie moet er eerst af. Zit hij goed vast: opschuren en hechtprimer. Laat bij twijfel een schilder kijken.</td></tr>
 </tbody></table></div>
 <p>Op gladde, harde materialen hecht gewone grondverf slecht. Daarom is een <strong>hechtprimer</strong> daar nodig. Het kenmerkenblad van Wijzonol Hechtprimer noemt voor hard pvc bijvoorbeeld: grondig reinigen en ontvetten, schuren, gronden met hechtprimer en dan aflakken.</p>"""),
+("Kunststof of hoogglans keukenkastjes verven",
+"""<p>Kunststof en hoogglans fronten kun je verven, maar ze zijn glad. Daar gaat het vaker mis dan bij hout. Zo pak je het aan:</p>
+<ol>
+<li><strong>Controleer de toplaag.</strong> Trek voorzichtig aan een rand. Laat folie los, dan moet die er eerst helemaal af.</li>
+<li><strong>Ontvet twee keer.</strong> Vooral rond de grepen en boven het fornuis.</li>
+<li><strong>Schuur tot alle glans weg is.</strong> Glimt er nog een plek, dan hecht de primer daar slecht.</li>
+<li><strong>Doe een proef.</strong> Zet hechtprimer en lak op de binnenkant van één deurtje. Plak er na een paar dagen tape op en trek die eraf. Komt er verf mee, ga dan niet verder.</li>
+</ol>
+<p>Wil je weer een hoogglans keuken als eindresultaat, laat hem dan spuiten. Met een roller zie je in hoogglans elke baan. Wat dat kost, staat bij <a href="/kosten/keuken-spuiten/">keuken laten spuiten</a>.</p>"""),
+("Hoeveel verf heb je nodig?",
+"""<p>Een front van 60 bij 70 centimeter is ongeveer 0,4 m². Voor 16 fronten is dat 6,7 m² aan de voorkant, en 13,4 m² als je ook de achterkant lakt. Bij twee laklagen schilder je dus 13 tot 27 m². Deel dat door het aantal m² per liter op het blik. Voor de hechtprimer reken je één laag.</p>
+<p>Dikke randen, zijpanelen en plinten tellen extra mee. Koop liever een klein blik extra in dezelfde kleurcode: daarmee werk je later beschadigingen bij.</p>"""),
 ("Welke lak kies je?",
 """<p>Kies een lak die tegen stoten, krassen en schoonmaken kan. Er zijn speciale keukenkastlakken; Flexa verkoopt er een voor hout, melamine, formica en hard kunststof, ook als 2-in-1 primer en lak. Ook een slijtvaste binnenlak voor deuren en meubels voldoet. Watergedragen lak vergeelt minder en ruikt minder; dat is in een keuken een voordeel. Zie <a href="/kennisbank/verf-op-waterbasis-of-terpentinebasis/">verf op waterbasis of terpentinebasis</a>.</p>
 <p><strong>Glans:</strong> zijdeglans is het gangbaarst en makkelijk schoon te houden. Mat ziet er modern uit, maar vingerafdrukken en vetplekken vallen meer op. Hoogglans laat elke oneffenheid zien en is alleen mooi als hij gespoten is.</p>"""),
@@ -332,6 +344,7 @@ ARTIKELEN_RONDE6 = [
 "faq": [
 ("Kun je keukenkastjes verven?", "Ja. Hout, MDF, melamine, formica en vastzittende folie kun je verven, mits je goed ontvet, opschuurt en een passende hechtprimer gebruikt."),
 ("Welke verf gebruik je voor keukenkastjes?", "Een hechtprimer voor het materiaal en een slijtvaste lak voor keukens of meubels, het liefst watergedragen in zijdeglans."),
+("Kun je kunststof keukenkastjes verven?", "Ja, als de toplaag goed vastzit. Ontvet en schuur tot de glans weg is en gebruik een hechtprimer voor kunststof. Test het eerst op de binnenkant van één deurtje."),
 ("Moet je keukenkastjes schuren voor het verven?", "Ja. Schuren maakt het oppervlak mat, zodat de primer zich vastzet. Zonder schuren laat de verf snel los."),
 ("Kun je hoogglans keukenkastjes verven?", "Ja, met grondig opschuren en een hechtprimer. Loszittende folie moet eerst weg. Voor hoogglans als eindresultaat is spuiten beter dan rollen."),
 ("Rollen of spuiten?", "Rollen kan prima bij vlakke fronten. Spuiten geeft een gladdere laag, vooral bij hoogglans en fronten met profiel."),
@@ -411,7 +424,7 @@ ARTIKELEN_RONDE6 = [
 "slug": "gevel-impregneren",
 "groep": "Schade en onderhoud",
 "titel": "Gevel impregneren: wanneer helpt het en wanneer niet?",
-"seo_titel": "Gevel impregneren: wanneer helpt het en wanneer niet?",
+"seo_titel": "Gevel of muur impregneren: wanneer wel en niet?",
 "description": "Je gevel laten impregneren of hydrofoberen? Wat het doet, wanneer het helpt tegen vocht en wanneer het juist schade geeft, hoe lang het werkt en wat het kost.",
 "kort": "Wat impregneren doet, wanneer het helpt en wanneer je het beter niet doet.",
 "foto": "nederlandse-rijtjeswoningen-hoorn",
@@ -450,6 +463,24 @@ ARTIKELEN_RONDE6 = [
 <li>Hoe lang werkt het middel volgens de fabrikant, en geeft hij garantie?</li>
 <li>Zit hoogwerker of steiger in de prijs?</li>
 </ul>"""),
+("Wat kost een gevel impregneren per m²?",
+"""<div class="tablewrap"><table>
+<thead><tr><th>Oppervlak</th><th>Alleen impregneren</th><th>Reinigen en impregneren</th></tr></thead>
+<tbody>
+<tr><td>Eén gevel van 40 m²</td><td class="num">€200 – €600</td><td class="num">€480 – €1.280</td></tr>
+<tr><td>Twee gevels, samen 60 m²</td><td class="num">€300 – €900</td><td class="num">€720 – €1.920</td></tr>
+<tr><td>Drie gevels, samen 100 m²</td><td class="num">€500 – €1.500</td><td class="num">€1.200 – €3.200</td></tr>
+</tbody></table></div>
+<p>Gerekend met €5 tot €15 en €12 tot €32 per m². Voegwerk en een steiger of hoogwerker komen erbij. Meer voorbeelden staan bij <a href="/kosten/gevel-reinigen-impregneren/">kosten gevel reinigen en impregneren</a>.</p>"""),
+("Buitenmuur zelf impregneren: wanneer kan dat?",
+"""<p>Een lage, schone muur die alleen nat wordt door regen kun je zelf doen, bijvoorbeeld een tuinmuur of de muur van een schuur. Let dan op deze punten:</p>
+<ul>
+<li>Laat de muur goed drogen en kies een paar droge dagen zonder vorst.</li>
+<li>Dek ramen, kozijnen en planten af. Het middel kan vlekken geven op glas.</li>
+<li>Houd je aan de werkwijze en de hoeveelheid op de verpakking.</li>
+<li>Draag handschoenen en een bril, en volg de veiligheidsregels van de fabrikant.</li>
+</ul>
+<p>Laat het aan een vakman over als je op hoogte moet werken, als er binnen vochtplekken zijn of als je de oorzaak van het vocht niet kent. Een behandelde muur kun je niet zomaar terugbrengen in de oude staat.</p>"""),
 ("Rekenvoorbeeld: westgevel van een hoekwoning",
 """<p>De zijgevel van een hoekwoning ligt op het westen en is 40 m² groot. Binnen ontstaan na regen vochtplekken. De vakman reinigt de gevel, vervangt een paar kapotte voegen en impregneert de muur. Reinigen en impregneren samen kost €12 tot €32 per m², dus €480 tot €1.280. Alleen impregneren, als de muur al schoon is, kost €5 tot €15 per m²: €200 tot €600. Voegwerk herstellen komt erbij. Voor een hoge gevel komt er een hoogwerker of steiger bij.</p>"""),
 ],

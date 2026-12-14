@@ -40,7 +40,7 @@ RAL = {
     "RAL 7021": ("Zwartgrijs", "#2F3234", "Bijna zwart, zachter dan gitzwart."),
     "RAL 9005": ("Gitzwart", "#0A0A0D", ""),
     "RAL 6009": ("Dennengroen", "#26392F", "Diep donkergroen."),
-    "RAL 6012": ("Zwartgroen", "#31403D", "Groen dat bijna zwart lijkt. Dicht bij wat vaak monumentengroen heet."),
+    "RAL 6012": ("Zwartgroen", "#31403D", "Groen dat bijna zwart lijkt. Komt het dichtst bij grachtengroen."),
     "RAL 6005": ("Mosgroen", "#0F4336", "Diep groen met een blauwe ondertoon."),
     "RAL 6003": ("Olijfgroen", "#4B573E", ""),
     "RAL 6011": ("Resedagroen", "#68825B", "Middelgroen met grijs."),
@@ -70,6 +70,14 @@ RAL = {
 }
 
 EXTRA_BRONNEN = {
+    # seo-ronde december: kleurcodes, geopend op 14 december 2026
+    "sikkens-gracht": ("Sikkens, kleur Grachtengroen Q0.05.10", "https://www.sikkens.nl/nl/kleur/grachtengroen-1481382"),
+    "onlineverf-gracht": ("Onlineverf, ‘Grachtengroen - Sikkens’ (RAL 6012 en Wijzonol 9277)",
+                          "https://www.onlineverf.nl/kleuren/grachtengroen-sikkens/"),
+    "onlineverf-monument": ("Onlineverf, ‘Monumentengroen - Sikkens’ (N0.15.10 en RAL 6009)",
+                            "https://www.onlineverf.nl/kleuren/monumentengroen-sikkens/"),
+    "verfwinkel-monument": ("Verfwinkel.nl, ‘Monumentengroen: Statig en historisch’ (verschil met grachtengroen)",
+                            "https://www.verfwinkel.nl/blog/monumentengroen-statig-en-historisch/"),
     "flexa-2027": ("Rodi Media, ‘Flexa introduceert de kleur van het jaar voor 2027’",
                    "https://www.rodi.nl/wonen/accessoires/506651/flexa-introduceert-de-kleur-van-het-jaar-voor-2027-dit-is-m-"),
     "flexa-2026": ("Rodi Media, ‘Flexa verrast iedereen met de Kleur van het jaar 2026’",
@@ -242,25 +250,40 @@ PAGINAS.append(dict(
 PAGINAS.append(dict(
     slug="grachtengroen", kort="Grachtengroen en monumentengroen",
     teaser="Wat is het verschil, welke RAL-code komt in de buurt en waar past het?",
-    titel="Grachtengroen en monumentengroen: kleur en RAL-code",
-    h1="Grachtengroen en monumentengroen: wat is het en welke code kies je?",
-    description="Wat is grachtengroen, wat is monumentengroen en welke RAL-code komt in de buurt? Uitleg over "
-                "de geschiedenis van groene kozijnen, met voorbeelden.",
+    titel="Grachtengroen of monumentengroen? Verschil en RAL-code",
+    h1="Grachtengroen of monumentengroen: wat is het verschil en welke code kies je?",
+    description="Grachtengroen is Sikkens Q0.05.10, monumentengroen is N0.15.10. Zie het verschil en welke RAL-kleur "
+                "in de buurt komt: RAL 6012 of RAL 6009.",
     badge="Kleuradvies buiten",
     intro="Grachtengroen en monumentengroen zijn twee van de bekendste kleurnamen voor kozijnen in Nederland. "
-          "Er wordt elke maand zo’n 1.300 keer op elk van beide gezocht (Semrush, november 2026). Toch is geen "
-          "van beide een vaste kleur. Hier lees je wat de namen betekenen, welke RAL-codes in de buurt komen en "
-          "hoe je de goede tint kiest.",
-    snel='<a href="#verschil">Het verschil</a> · <a href="#code">RAL-code</a> · <a href="#combinaties">Voorbeelden</a>',
+          "Grachtengroen is het donkerst en lijkt bijna zwart. Monumentengroen is net iets lichter. Geen van beide is "
+          "een RAL-kleur. Hier zie je de kleurcodes, welke RAL-kleur in de buurt komt en hoe je de goede tint kiest.",
+    snel='<a href="#verschil">Het verschil</a> · <a href="#kiezen">Welke kies je?</a> · <a href="#code">RAL-code</a> · <a href="#combinaties">Voorbeelden</a>',
     secties=[
         ("verschil", "Wat is het verschil?", _p(
             "Beide namen staan voor een heel donker groen dat op afstand bijna zwart lijkt. Het groen zie je pas "
             "goed als de zon erop staat. <strong>Grachtengroen</strong> verwijst naar de grachtenpanden in "
             "oude binnensteden. <strong>Monumentengroen</strong> is een verzamelnaam voor het donkergroen dat "
             "op veel monumenten zit.",
-            "Elk verfmerk heeft er een eigen versie van, en die verschillen onderling. De ene is groener, de "
-            "andere grijzer of blauwer. Twee potten ‘grachtengroen’ van verschillende merken zijn dus zelden "
-            "precies gelijk.")),
+            "De versie van Sikkens wordt volgens verfwinkel Onlineverf het meest gekozen. Naast elkaar is grachtengroen iets donkerder en dichter "
+            "bij zwart. Monumentengroen is net iets lichter, zodat je het groen eerder ziet.")
+         + '<div class="tablewrap"><table><thead><tr><th>Naam</th><th>Sikkens</th>'
+           '<th>Lijkt op</th></tr></thead><tbody>'
+           '<tr><td><strong>Grachtengroen</strong></td><td>Q0.05.10</td>'
+           '<td>RAL 6012</td></tr>'
+           '<tr><td><strong>Monumentengroen</strong></td><td>N0.15.10</td>'
+           '<td>RAL 6009</td></tr></tbody></table></div>'
+         + _p("Andere merken gebruiken dezelfde namen met een eigen code. Zo heeft Wijzonol een grachtengroen met nummer "
+              "9277, en dat is een andere kleur dan die van Sikkens. Noem op je offerte daarom altijd het merk én de "
+              "code, niet alleen de naam.")),
+        ("kiezen", "Grachtengroen of monumentengroen kiezen?", _ul(
+            "<strong>Kies grachtengroen</strong> als je een donkere, strakke uitstraling wilt, bijvoorbeeld voor een "
+            "voordeur of de ramen van een stadshuis. Van een afstand lijkt het bijna zwart.",
+            "<strong>Kies monumentengroen</strong> als je wilt dat de kleur ook op een bewolkte dag groen blijft.",
+            "<strong>Kies een RAL-kleur</strong> als je de kleur ook op andere materialen nodig hebt, zoals een "
+            "garagedeur of aluminium. Neem dan RAL 6012 of 6009 voor alles, zodat het bij elkaar past.")
+         + _tip("Zet van beide kleuren een proefvlak van een halve meter op je eigen kozijn. Op een klein kaartje zie je "
+                "het verschil nauwelijks.")),
         ("Een korte geschiedenis van groene kozijnen", _p(
             "Groen met wit is een oude Nederlandse combinatie. Volgens het Nederlands Openluchtmuseum waren "
             "groene kozijnen eerst iets voor deftige huizen, omdat groene verf duur was. Toen in de negentiende "
@@ -272,14 +295,16 @@ PAGINAS.append(dict(
             "blauwer. Het oude groen dat je op een gevel ziet, was op de dag dat het gezet werd vaak anders van "
             "kleur.")),
         ("code", "Welke RAL-code komt in de buurt?", _p(
-            "Er is geen officiële RAL-code voor grachtengroen of monumentengroen. Wil je toch een code noemen, "
-            "dan komen deze in de buurt:")
+            "Er is geen officiële RAL-code voor grachtengroen of monumentengroen. Deze komen in de buurt, maar ze "
+            "zijn niet gelijk. Ook verfwinkels noemen niet allemaal dezelfde:")
          + _ul("<strong>Zwartgroen (RAL 6012)</strong>: groen dat bijna zwart is, met een grijze ondertoon. "
-               "Ligt dicht bij wat veel merken monumentengroen noemen.",
-               "<strong>Dennengroen (RAL 6009)</strong>: iets groener en warmer. Een veilige keuze als je het "
-               "groen duidelijker wilt zien.",
+               "Komt volgens verfwinkels het dichtst bij grachtengroen.",
+               "<strong>Dennengroen (RAL 6009)</strong>: iets groener en warmer. Wordt het vaakst genoemd als "
+               "alternatief voor monumentengroen.",
                "<strong>Mosgroen (RAL 6005)</strong>: dieper en blauwer groen, met meer kleur.")
-         + _p("Neem bij je verfwinkel of schilder een staal mee van de kleur die je mooi vindt, bijvoorbeeld een "
+         + _p("Kom je ‘RAL 6064’ tegen als code voor grachtengroen? Dat nummer staat niet in de lijst van RAL Classic. "
+              "De groenen lopen daar van RAL 6000 tot en met 6039. Vraag dus door welke kleur er bedoeld is voordat je bestelt.",
+              "Neem bij je verfwinkel of schilder een staal mee van de kleur die je mooi vindt, bijvoorbeeld een "
               "foto of een stukje van een buurpand. Een verfwinkel kan een kleur ook meten en namengen.")
          + _tip("Woon je in een monument of beschermd stadsgezicht? Dan heeft de gemeente soms een eigen "
                 "kleurenlijst. Vraag die eerst op, voordat je een kleur kiest.")),
@@ -321,18 +346,26 @@ PAGINAS.append(dict(
             uitleg="Op lichte steen springt donkergroen er duidelijk uit."),
     ],
     links=LINKS_BUITEN + [("/inspiratie/monument/", "Kleuren voor een monument"),
-                          ("/kennisbank/voordeur-schilderen/", "Voordeur schilderen")],
-    bronnen=["olm-kozijn", "olm-gebouwen", "rijksoverheid"],
+                          ("/kennisbank/voordeur-schilderen/", "Voordeur schilderen"),
+                          ("/kennisbank/ral-9010-of-ral-9001/", "Welk wit erbij: RAL 9010 of 9001?"),
+                          ("/kennisbank/sikkens-sigma-of-histor/", "Sikkens, Sigma, Histor of Flexa")],
+    bronnen=["sikkens-gracht", "onlineverf-gracht", "onlineverf-monument", "verfwinkel-monument", "olm-kozijn", "olm-gebouwen", "rijksoverheid"],
     cta_kop="Laat je kozijnen in donkergroen zetten",
     cta_tekst="Vraag de schilder om een proefvlak van twee tinten op je eigen kozijn. Dan zie je het verschil in je eigen licht.",
     form_kop="Offerte voor groene kozijnen",
     faq=[
         ("Wat is de RAL-code van grachtengroen?",
-         "Die bestaat niet: grachtengroen is een naam, geen vaste kleur. Zwartgroen (RAL 6012) en dennengroen "
-         "(RAL 6009) komen in de buurt. Elk verfmerk maakt een eigen versie."),
+         "Grachtengroen heeft geen RAL-code. Bij Sikkens is de code Q0.05.10. RAL 6012 (zwartgroen) komt in de buurt, "
+         "maar is niet precies dezelfde kleur."),
+        ("Wat is de RAL-code van monumentengroen?",
+         "Ook monumentengroen heeft geen RAL-code. Bij Sikkens is de code N0.15.10. RAL 6009 (dennengroen) wordt het "
+         "vaakst als alternatief genoemd; sommige verfwinkels noemen RAL 6012."),
+        ("Is RAL 6064 grachtengroen?",
+         "RAL 6064 staat niet in de lijst van RAL Classic. De groenen lopen daar van RAL 6000 tot en met 6039. Gebruik "
+         "voor grachtengroen de code van het verfmerk, zoals Q0.05.10 bij Sikkens."),
         ("Wat is het verschil tussen grachtengroen en monumentengroen?",
-         "Er is geen vast verschil. Beide namen staan voor heel donker groen dat bijna zwart lijkt. Per verfmerk "
-         "kan de ene iets groener of grijzer zijn dan de andere."),
+         "Bij Sikkens is grachtengroen (Q0.05.10) iets donkerder en bijna zwart. Monumentengroen (N0.15.10) is net iets "
+         "lichter. Andere merken gebruiken dezelfde namen voor een eigen tint."),
         ("Is monumentengroen een historische kleur?",
          "De naam is niet zo oud als hij klinkt. Volgens het Nederlands Openluchtmuseum bestaat hij pas sinds de "
          "twintigste eeuw. Daarvoor werd groen in veel tinten gebruikt."),
@@ -673,7 +706,8 @@ PAGINAS.append(dict(
             "houten kastjes zijn lichte, warme muren vaak rustiger.",
             "Wil je de kastjes zelf een andere kleur geven? Laat ze dan spuiten. Dat geeft een harde, gladde laag "
             "die beter tegen vet en water kan dan geschilderd. Lees wat dat kost op "
-            "<a href=\"/kosten/keuken-spuiten/\">keuken spuiten</a>.")
+            "<a href=\"/kosten/keuken-spuiten/\">keuken spuiten</a>. Doe je het liever zelf, volg dan het stappenplan bij "
+            "<a href=\"/kennisbank/keukenkastjes-verven/\">keukenkastjes verven</a>.")
          + _ul("Gebruik een goed afwasbare, schrobvaste muurverf. Rond het fornuis en de spoelbak liever een "
                "zijdeglans, of tegels of een glazen achterwand.",
                "Een kleur op de kastjes en een rustige kleur op de muur, of andersom. Niet allebei vol.",
@@ -756,8 +790,8 @@ PAGINAS.append(dict(
 PAGINAS.append(dict(
     slug="lichtval", kort="Kleur en lichtval (noord, zuid, oost, west)",
     teaser="Waarom dezelfde kleur in elke kamer anders oogt, en wat je per windrichting kiest.",
-    titel="Kleur kiezen per lichtval: noorden, zuiden, oosten, westen",
-    h1="Kleur kiezen bij de lichtval in je kamer",
+    titel="Kleur kamer op het noorden, zuiden, oosten of westen",
+    h1="Welke kleur voor een kamer op het noorden, zuiden, oosten of westen?",
     description="Een kamer op het noorden vraagt om andere kleuren dan een kamer op het zuiden. Zo kies je een "
                 "muurkleur per windrichting, met voorbeelden en RAL-codes.",
     badge="Kleuradvies binnen",
@@ -766,6 +800,20 @@ PAGINAS.append(dict(
           "oosten, zuiden of westen.",
     snel='<a href="#noorden">Noorden</a> · <a href="#zuiden">Zuiden</a> · <a href="#oosten">Oosten</a> · <a href="#westen">Westen</a>',
     secties=[
+        ("overzicht", "Welke kleur past bij welke windrichting?", 
+            '<div class="tablewrap"><table><thead><tr><th>Kamer op het</th><th>Het licht</th><th>Werkt goed</th>'
+            '<th>Pas op met</th></tr></thead><tbody>'
+            '<tr><td><strong><a href="#noorden">Noorden</a></strong></td><td>Koel en de hele dag gelijk</td>'
+            '<td>Crèmewit, ivoor, zand, warm grijs, oker, warm groen</td><td>Koel grijs en lichtblauw</td></tr>'
+            '<tr><td><strong><a href="#oosten">Oosten</a></strong></td><td>Helder in de ochtend, daarna koeler</td>'
+            '<td>Fris groen voor de ochtend, warme tinten voor de avond</td><td>Koele tinten als je er vooral ’s avonds zit</td></tr>'
+            '<tr><td><strong><a href="#zuiden">Zuiden</a></strong></td><td>Veel en warm</td>'
+            '<td>Grijsblauw, zacht groen, koel grijs</td><td>Felle warme kleuren</td></tr>'
+            '<tr><td><strong><a href="#westen">Westen</a></strong></td><td>Vlak in de ochtend, oranje in de avond</td>'
+            '<td>Rustige middentinten, zoals kiezelgrijs</td><td>Volle warme kleuren, die gloeien ’s avonds op</td></tr>'
+            '</tbody></table></div>'
+            + _p("Weet je niet hoe je kamer ligt? Kijk met het kompas op je telefoon in welke richting het grootste raam "
+                 "wijst. Dat is de windrichting van de kamer.")),
         ("Waarom licht een kleur verandert", _p(
             "Een kleur is wat er van het licht op je muur terugkaatst. Is het licht koel en blauwig, dan lijkt de "
             "muur koeler. Is het licht warm en geel, dan lijkt hij warmer. In Nederland, op het noordelijk "
