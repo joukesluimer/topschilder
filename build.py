@@ -285,7 +285,8 @@ def dienst_body(d, plaats=None):
     if plaats:
         cr, cr_ld = crumbs([("Home", "/"), ("Werkgebied", "/werkgebied/"),
                             (pn, f"/schilder/{plaats['slug']}/"), (d["naam"], None)])
-        h1 = f"{d['naam']} {pn}"
+        # seo-ronde december: zoekers typen "keuken laten schilderen in zwolle" en "kozijn schilderen in hilversum"
+        h1 = f"{d['naam']} {pn}" + LOKAAL_H1.get(d["slug"], "")
         intro_extra = f"<p>{plaats['hook']}</p>"
     else:
         cr, cr_ld = crumbs([("Home", "/"), ("Diensten", "/schilderwerk/"), (d["naam"], None)])
@@ -399,6 +400,44 @@ def dienst_body(d, plaats=None):
 </div></section>"""
 
     return cr, cr_ld, hero + content
+
+
+LOKAAL_H1 = {"spuitwerk": ": keuken en deuren spuiten", "buitenschilderwerk": ": kozijnen en gevel"}
+
+
+def lokaal_seo(d, p, p_van, p_tot):
+    """Titel en description per plaats voor spuitwerk en buitenwerk (seo-ronde december). Anders None."""
+    n = p["naam"]
+    if d["slug"] == "spuitwerk":
+        kv, kt = keuken_lokaal(p)
+        return (title(f"Keuken of deuren laten spuiten in {n}"),
+                desc(f"Keuken laten schilderen of spuiten in {n}?",
+                     f"Richtprijs {eur(kv)}–{eur(kt)} per front en {eur(p_van)}–{eur(p_tot)} per deur.",
+                     "Vergelijk gratis offertes van maximaal 3 schilders."))
+    if d["slug"] == "buitenschilderwerk":
+        return (title(f"Buitenschilderwerk {n}: kozijnen schilderen"),
+                desc(f"Kozijnen schilderen in {n}?",
+                     f"Richtprijs {eur(p_van)}–{eur(p_tot)} {d['prijs_eenheid']}.",
+                     "Vergelijk gratis offertes voor buitenschilderwerk van maximaal 3 schilders."))
+    return None
+
+
+def keuken_lokaal(p):
+    """Richtprijs per keukenfront (kosten_data.py) met de prijsindex van de provincie."""
+    k = next(x for x in KOSTEN if x["slug"] == "keuken-spuiten")
+    i = PRIJSINDEX.get(p["provincie"], 1.0)
+    return int(round(k["van"] * i)), int(round(k["tot"] * i))
+
+
+def keuken_blok(d, p):
+    if d["slug"] != "spuitwerk":
+        return ""
+    kv, kt = keuken_lokaal(p)
+    return (f'<h3>Keuken laten schilderen of spuiten in {p["naam"]}</h3>'
+            f'<p>Voor een keukenfront reken je in {p["naam"]} op {eur(kv)} tot {eur(kt)}. Een keuken met zestien fronten '
+            f'kost dan {eur(16 * kv)} tot {eur(16 * kt)}, inclusief lak en btw. Wat je krijgt voor dat bedrag, lees je bij '
+            f'<a href="/kosten/keuken-spuiten/">keuken laten spuiten</a>. Twijfel je over folie, vergelijk dan '
+            f'<a href="/kennisbank/keuken-wrappen-of-spuiten/">wrappen en spuiten</a>.</p>')
 
 
 def build_dienst_pages():
@@ -768,7 +807,7 @@ def build_plaats_dienst_pages():
   <h3>Het beste moment om in te plannen</h3>
   <p>{'Buiten schilderen kan van maart tot en met oktober; in september en oktober is de agenda vaak ruimer. Meer in <a href="/gids/wanneer-buiten-schilderen/">wanneer kun je buiten schilderen</a>.' if seizoen else 'Dit werk kan het hele jaar door. Tussen november en februari hebben schilders weinig buitenwerk en dus meer ruimte in de agenda.'}</p>
 
-  {derde}
+  {derde}{keuken_blok(d, p)}
 
   <h3>Ook in de buurt</h3>
   <p>Zoek je {d['naam'].lower()} net over de gemeentegrens? Bekijk dan {', '.join(f'<a href="/schilder/{b["slug"]}/{d["slug"]}/">{b["naam"]}</a>' for b in buren)}.</p>
@@ -808,11 +847,12 @@ def build_plaats_dienst_pages():
                     + cta_blok(f"{d['naam']} in {p['naam']} laten doen?",
                                "Eén formulier, maximaal drie offertes van schilders uit de buurt. Gratis en vrijblijvend."))
 
+            eigen = lokaal_seo(d, p, p_van, p_tot)
             write(f"/schilder/{p['slug']}/{d['slug']}/", page(
-                title(f"{d['naam']} {p['naam']}: kosten &amp; 3 offertes")
+                eigen[0] if eigen else title(f"{d['naam']} {p['naam']}: kosten &amp; 3 offertes")
                 if len(f"{d['naam']} {p['naam']}: kosten & 3 offertes") <= 60
                 else title(f"{d['naam_kort']} {p['naam']}: kosten &amp; offertes"),
-                desc(f"{d['naam']} in {p['naam']} nodig?",
+                eigen[1] if eigen else desc(f"{d['naam']} in {p['naam']} nodig?",
                      f"Richtprijs {eur(p_van)}–{eur(p_tot)} {d['prijs_eenheid']}.",
                      "Vergelijk gratis en vrijblijvend offertes van maximaal 3 lokale schilders.",
                      f"Actief in heel {p['gemeente']}.",

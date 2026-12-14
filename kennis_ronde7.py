@@ -239,6 +239,8 @@ ARTIKELEN_RONDE7 = [
 <tr><td><strong>Badkamer</strong></td><td>Alleen met speciale coating</td><td>Ja, met waterdichte afwerking</td></tr>
 <tr><td><strong>Prijs</strong></td><td>Een stuk lager</td><td>€90 – €110 per m² muur (Slimster)</td></tr>
 </tbody></table></div>"""),
+("Betonlook verf of kalkverf?",
+"""<p>Beide geven een muur met lichte en donkere plekken. Kalkverf is zachter en matter, met een wolkig effect. Betonlook verf is grover en lijkt meer op steen. Kies kalkverf voor een warme, rustige kamer en betonlook voor een stoere muur. Alles over kalkverf lees je bij <a href="/kennisbank/kalkverf-of-krijtverf/">kalkverf of krijtverf</a>.</p>"""),
 ("Waar kun je het gebruiken?",
 """<ul>
 <li><strong>Woonkamer of slaapkamer.</strong> Eén muur is vaak genoeg, bijvoorbeeld achter de bank of het bed.</li>
@@ -271,6 +273,7 @@ ARTIKELEN_RONDE7 = [
 "dienst": "binnenschilderwerk",
 "faq": [
 ("Kun je betonlook verf in de badkamer gebruiken?", "Gewone betonlook verf niet, want die is niet waterdicht. Er zijn speciale coatings van twee componenten voor badkamers. Beton ciré met een waterdichte laag kan ook."),
+("Wat is het verschil tussen betonlook verf en kalkverf?", "Kalkverf geeft een zacht, wolkig effect. Betonlook verf is grover en lijkt op een betonnen muur. Allebei breng je onregelmatig aan."),
 ("Is betonlook verf krasvast?", "Van zichzelf niet. Een matte vernis of lak beschermt de muur beter tegen stoten en schoonmaken."),
 ("Kun je betonlook verf zelf aanbrengen?", "Ja. Het is goed zelf te doen op een vlakke, droge muur. Oefen eerst op een plaat, want het effect zit in de manier van strijken."),
 ("Kun je betonlook verf over behang aanbrengen?", "Dat raden we af. Naden worden zichtbaar en het behang kan loslaten door het vocht in de verf. Haal het behang eerst weg."),

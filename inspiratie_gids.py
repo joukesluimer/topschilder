@@ -278,10 +278,10 @@ GIDSEN = {
         "bronnen": ["rce-nop", "consumentenbond"],
     },
     "monument": {
-        "titel": "Rijksmonument schilderen: kleuren en vergunning",  # gsc-ronde: "rijksmonument kleuren"
-        "h1": "Kleuren voor een monument of historisch pand",
-        "description": "Een monument of historisch pand schilderen in Kampen, Elburg of Amersfoort? Over "
-                       "vergunning, historische kleuren, kozijnen en luiken, met RAL-codes.",
+        "titel": "Monument kleuren: welke mag je kiezen? Met RAL-codes",  # seo-ronde december: "monument kleuren" plek 28, "rijksmonument kleuren" 15
+        "h1": "Kleuren voor een rijksmonument of historisch pand",
+        "description": "Welke kleuren passen bij een monument? Donkergroen, crèmewit, diep rood en meer, met "
+                       "RAL-codes. Plus wanneer je een vergunning nodig hebt voor een andere kleur.",
         "intro": "Bij een monument of een oud pand in een historische binnenstad kies je niet zomaar een "
                  "nieuwe kleur. Soms heb je een vergunning nodig, en altijd is het goed om te weten welke "
                  "kleuren echt bij de tijd van het pand horen.",
@@ -317,6 +317,15 @@ GIDSEN = {
         "onderhoud": "Oud hout is vaak van goede kwaliteit, maar de verbindingen en onderdorpels zijn kwetsbaar. "
                      "Herstel kleine schade direct, dan blijft er meer origineel hout bewaard.",
         "kleuren": [
+            "<strong>Er bestaat geen vaste lijst met kleuren voor rijksmonumenten.</strong> Welke kleur mag, hangt af van "
+            "het pand en van je gemeente. Veel gekozen zijn crèmewit of gebroken wit op de kozijnen, heel donkergroen of "
+            "bijna zwart op ramen en deuren, en diep rood of blauwgrijs als accent. Verfmerken hebben ook waaiers met "
+            "historische kleuren. Die helpen bij het kiezen, maar ze bewijzen niet dat jouw pand die kleur had.",
+            "Schilder je in dezelfde kleur, dan is dat gewoon onderhoud. Volgens de " + bron("rijksoverheid", "Rijksoverheid")
+            + " geldt die vrijstelling alleen als de kleur gelijk blijft. Wil je een andere kleur, bel dan eerst je "
+            "gemeente en noteer de kleur die er nu op zit.",
+            "Zoek je een donkere groene tint? Op <a href=\"/kleuradvies/grachtengroen/\">grachtengroen of "
+            "monumentengroen</a> zie je het verschil en de kleurcodes.",
             "Monumentengroen klinkt oud, maar dat is het niet. Het "
             + bron("olm-gebouwen", "Nederlands Openluchtmuseum") + " schrijft dat monumentengroen pas sinds de "
             "twintigste eeuw bestaat. Daarvoor werden heel andere groenen gebruikt, van grijsgroen tot helder "
@@ -404,6 +413,16 @@ GIDSEN["jaren70"]["faq"] = [
     ("Kan ik de betimmering onder de ramen een andere kleur geven?",
      "Ja. Dezelfde kleur als de kozijnen geeft rust; een tint uit dezelfde kleurfamilie laat de liggende lijnen "
      "van de gevel juist zien. Laat bij gebeitst hout eerst kijken wat er nu op zit."),
+]
+
+# seo-ronde december: vragen uit Search Console
+GIDSEN["monument"]["faq"] = list(GIDSEN["monument"].get("faq", [])) + [
+    ("Welke kleuren mag een rijksmonument hebben?",
+     "Er is geen landelijke lijst. Dezelfde kleur opnieuw schilderen mag als gewoon onderhoud. Voor een andere kleur "
+     "heb je meestal een vergunning nodig, en dan kijkt de gemeente of de kleur bij het pand past."),
+    ("Bestaat er een kleurenwaaier voor monumenten?",
+     "Er is geen verplichte waaier van het Rijk. Verfmerken hebben wel eigen waaiers met historische kleuren. Vraag bij "
+     "je gemeente of zij een eigen kleurenlijst gebruikt."),
 ]
 
 GIDSEN["nieuwbouw"]["kleuren"] += [
