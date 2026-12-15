@@ -672,3 +672,39 @@ for _a in ARTIKELEN:
 from kennis_ronde7 import ARTIKELEN_RONDE7  # noqa: E402
 
 ARTIKELEN += ARTIKELEN_RONDE7
+
+# --- seo-uur 14 december: zeven nieuwe artikelen (inhoud in kennis_ronde8.py) ---
+from kennis_ronde8 import ARTIKELEN_RONDE8  # noqa: E402
+
+ARTIKELEN += ARTIKELEN_RONDE8
+# Links naar de nieuwe artikelen, alleen vanaf artikelen die niet in de proef zitten.
+_LINK_R8 = {
+    "schimmel-op-muur": "badkamer-verven", "tegels-verven": "badkamer-verven",
+    "welke-verf-voor-kozijnen": "ral-7016-antraciet-kozijnen", "voordeur-schilderen": "ral-7016-antraciet-kozijnen",
+    "verf-op-waterbasis-of-terpentinebasis": "hoogglans-zijdeglans-of-mat",
+    "latex-of-muurverf": "hoogglans-zijdeglans-of-mat",
+    "garagedeur-verven": "metaal-en-stalen-kozijnen-verven", "oude-verf-verwijderen": "metaal-en-stalen-kozijnen-verven",
+    "grondverf-of-voorlak": "mdf-en-plinten-verven", "keuken-wrappen-of-spuiten": "mdf-en-plinten-verven",
+    "betonvloer-verven": "houten-vloer-en-laminaat-verven",
+    "kozijnen-schuren-en-voorbereiden": "kit-overschilderen", "scheuren-in-muur-en-plafond": "kit-overschilderen",
+}
+for _a in ARTIKELEN:
+    _s = _LINK_R8.get(_a["slug"])
+    if _s:
+        _a["gerelateerd"] = list(_a["gerelateerd"]) + [_s]
+
+# --- seo-uur 14 december, tweede set: zes nieuwe artikelen (inhoud in kennis_ronde9.py) ---
+from kennis_ronde9 import ARTIKELEN_RONDE9  # noqa: E402
+
+ARTIKELEN += ARTIKELEN_RONDE9
+_LINK_R9 = {
+    "nieuw-stucwerk-schilderen": ["muur-voorstrijken"], "behang-verwijderen": ["muur-voorstrijken", "muur-verven"],
+    "latex-of-muurverf": ["muur-verven"], "plafond-schilderen-zonder-strepen": ["muur-verven"],
+    "sikkens-sigma-of-histor": ["kast-en-meubels-verven"], "keuken-wrappen-of-spuiten": ["kast-en-meubels-verven"],
+    "hoe-vaak-buitenschilderwerk": ["dakpannen-coaten"], "schilderwerk-vve": ["dakpannen-coaten"],
+    "vlekken-overschilderen": ["lambrisering-en-schroten-verven"], "behang-verven": ["lambrisering-en-schroten-verven"],
+    "verfschade-en-garantie": ["verfvlekken-verwijderen"],
+    "verf-op-waterbasis-of-terpentinebasis": ["verfvlekken-verwijderen"],
+}
+for _a in ARTIKELEN:
+    _a["gerelateerd"] = list(_a["gerelateerd"]) + _LINK_R9.get(_a["slug"], [])

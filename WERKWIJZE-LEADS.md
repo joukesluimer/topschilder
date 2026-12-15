@@ -165,7 +165,8 @@ verstuurd. Zonder cookies, en zonder naam, IP-adres of bezoekersnummer in de tab
 
 **Aanzetten (volgorde is belangrijk):**
 
-1. Voer `supabase_trechter.sql` één keer uit in de SQL Editor.
+1. Voer `supabase_trechter.sql` uit in de SQL Editor. Versie 2 (14 december 2026) vraagt dat nog een keer; je tellingen blijven staan.
+   Daarna verschijnt een lijst met 11 controles: overal moet "goed" staan.
 2. Zet daarna pas de nieuwe site live. Andersom werkt de site gewoon door, maar mis je
    de tellingen tot het script is uitgevoerd.
 3. Open op je eigen telefoon en computer één keer `https://topschilder.nl/?tellen=uit`.
@@ -178,6 +179,29 @@ Goed om te weten:
 - Er wordt per geopende pagina geteld, niet per persoon. Wie drie pagina's bekijkt, telt
   drie keer als paginabezoek. `binnenkomers` telt alleen bezoek dat van buiten de site komt.
 - Staat de klus al vast via de link, dan begint iemand bij stap 2.
-- Op de actiepagina's heeft het formulier twee stappen. Die staan apart (`kort_stap_2`).
+- Op de actiepagina's, onder de artikelen en op de prijspagina's heeft het formulier twee stappen. Die staan apart (`kort_stap_2`).
+  Welke pagina het was, zie je in `trechter_per_pagina`.
 - Wie een adblocker gebruikt of heeft ingesteld dat hij niet gevolgd wil worden, kan ontbreken.
 - De tabel `leads` blijft leidend voor het aantal aanvragen.
+
+## Als versturen of mailen misgaat
+
+| Wat er gebeurt | Wat de aanvrager ziet | Wat jij merkt |
+|---|---|---|
+| Opslaan lukt, Make bevestigt de melding niet | Gewoon "Aanvraag ontvangen" | Misschien geen mail. De aanvraag staat in `leads`. Het aantal staat in `trechter_per_week` onder `melding_mislukt` |
+| Opslaan mislukt | Een melding, met een knop om de gegevens te mailen | Een mail met "LET OP, niet opgeslagen". Kijk eerst in `leads` of de aanvraag er toch staat |
+| Aanvrager verstuurt dezelfde aanvraag opnieuw | "Aanvraag ontvangen" | Eén regel in `leads` en geen tweede mail als de eerste is aangekomen |
+| Aanvrager past iets aan en verstuurt opnieuw | "Aanvraag ontvangen" | Soms twee mails: de laatste telt |
+
+De mail van Make is dus handig, maar `leads` blijft leidend. Kijk daar elke werkdag even in.
+
+Vult iemand bij de offertecheck in dat die ook offertes wil? Dat staat dan in je mail. De site stuurt diegene daarna door naar
+het aanvraagformulier, want bij de check vragen we geen telefoonnummer.
+
+## Aanvragen via partners en advertenties
+
+- VvE-beheerders, verhuurders en makelaars: script, mails en regels staan buiten deze openbare map, in `topschilder-werving/leads/`. Elke partner krijgt een eigen
+  link; in Supabase staat de code in `utm_campaign` en `partner` in `utm_source`.
+- Google Ads: ook in `topschilder-werving/leads/`. De campagnenaam staat ook in `utm_campaign`, bijvoorbeeld `test-den-haag`.
+- **Plaatsen buiten het werkgebied:** de actiepagina's en de VvE-pagina beloven dat iemand bericht krijgt als er geen schilder is.
+  Dat gaat niet vanzelf. Mail of bel die aanvrager dus zelf, en zet de aanvraag daarna op een eindstatus.

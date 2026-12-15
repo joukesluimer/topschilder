@@ -158,6 +158,11 @@ textarea{min-height:110px;resize:vertical}
 .formnav .btn{flex:1}
 .err{color:#c0392b;font-size:.87rem;margin-top:8px;display:none}
 .err.show{display:block}
+.vraag{display:block;font-weight:650;color:var(--ink);font-size:.93rem;margin-bottom:6px}
+.veldfout{display:block;color:#b3261e;font-size:.84rem;font-weight:600;margin-top:5px}
+input[aria-invalid=true],textarea[aria-invalid=true],.choice.fout label{border-color:#c0392b}
+.choice label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.step:focus{outline:none}
 .formfoot{font-size:.8rem;color:var(--muted);text-align:center;margin:14px 0 0;line-height:1.5}
 .success{display:none;text-align:center;padding:24px 6px}
 .oc-stap{font-size:1rem;margin:20px 0 8px}
@@ -603,8 +608,12 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
       console.log("[Topschilder] DEMO_MODE — dit zou naar Supabase gaan:", table, payload);
       return Promise.resolve({ demo: true });
     }
+    // Bij een haperende verbinding niet eindeloos op "Versturen…" blijven staan.
+    var stop = window.AbortController ? new AbortController() : null;
+    var klok = stop && setTimeout(function () { stop.abort(); }, 30000);
     return fetch(CFG.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/" + table, {
       method: "POST",
+      signal: stop ? stop.signal : undefined,
       headers: {
         "Content-Type": "application/json",
         "apikey": CFG.SUPABASE_ANON_KEY,
@@ -613,6 +622,15 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
       },
       body: JSON.stringify(payload)
     }).then(function (r) {
+      clearTimeout(klok);
+      // 409: dit aanvraagnummer staat er al. De vorige poging was dus toch opgeslagen.
+      if (r.status === 409 && payload.id) return { ok: true, alOpgeslagen: true };
+      // Weigert de database het aanvraagnummer, dan is er niets opgeslagen: nog een keer zonder.
+      if (payload.id && (r.status === 400 || r.status === 401 || r.status === 403)) {
+        var zonder = Object.assign({}, payload);
+        delete zonder.id;
+        return postToSupabase(table, zonder);
+      }
       if (!r.ok) {
         return r.text().then(function (t) { throw new Error("Supabase " + r.status + ": " + t); });
       }
@@ -642,7 +660,7 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
     if (d.opslag_mislukt) titel = "LET OP, niet opgeslagen: " + titel;
 
     var regels = [
-      d.opslag_mislukt ? "LET OP: deze aanvraag is NIET in Supabase opgeslagen (" + (d.fout || "onbekende fout") + "). Zet hem handmatig over.\n" : "",
+      d.opslag_mislukt ? "LET OP: deze aanvraag is NIET in Supabase opgeslagen (" + (d.fout || "onbekende fout") + "). Kijk eerst in Supabase of hij er toch staat. Zo niet, zet hem dan handmatig over.\n" : "",
       soort,
       "",
       d.dienst      ? "Klus:        " + d.dienst : "",
@@ -661,6 +679,7 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
       d.werkgebied     ? "Werkgebied:  " + d.werkgebied : "",
       d.diensten       ? "Diensten:    " + d.diensten : "",
       d.bedrag         ? "Offertebedrag: " + d.bedrag : "",
+      d.ook_offertes   ? "Wil ook offertes van andere schilders: " + d.ook_offertes : "",
       "",
       d.omschrijving   ? "Omschrijving:\n" + d.omschrijving : "",
       d.offerte_tekst  ? "Offerte:\n" + d.offerte_tekst : "",
@@ -678,11 +697,26 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
 
   function postToWebhook(table, data) {
     if (!CFG.WEBHOOK_URL) return Promise.resolve();
-    return fetch(CFG.WEBHOOK_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(buildWebhookPayload(table, data))
-    }).catch(function () { /* webhook mag nooit de bezoeker blokkeren */ });
+    var inhoud = JSON.stringify(buildWebhookPayload(table, data));
+    // keepalive: de melding gaat ook door als iemand de pagina meteen sluit (tot 64 kB).
+    function stuur() {
+      return fetch(CFG.WEBHOOK_URL, {
+        method: "POST",
+        keepalive: inhoud.length < 30000,
+        headers: { "Content-Type": "application/json" },
+        body: inhoud
+      }).then(function (r) { return r.ok ? "ok" : r.status; }, function () { return "onzeker"; });
+    }
+    // Nog een keer proberen mag alleen als Make zelf zei dat het bericht is geweigerd (429 of 503).
+    // Bij een weggevallen verbinding of een andere fout kan het toch zijn aangekomen: dan niet,
+    // anders krijgen jij en de aanvrager elke mail dubbel. De aanvraag staat al in Supabase.
+    return stuur().then(function (u) {
+      if (u !== 429 && u !== 503) return u;
+      return new Promise(function (ok) { setTimeout(ok, 1500); }).then(stuur);
+    }).then(function (u) {
+      if (u !== "ok") tel("melding_mislukt", table);
+      return u;
+    });
   }
 
   function fireConversion(table) {
@@ -799,86 +833,198 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
     if (!steps.length) return;
     var teller = telFormulier(form, steps.length);
 
+    var kaart = form.closest(".formcard") || form;
+
     function show(i) {
       idx = Math.max(0, Math.min(steps.length - 1, i));
       steps.forEach(function (s, n) { s.classList.toggle("active", n === idx); });
       bars.forEach(function (b, n) { b.classList.toggle("on", n <= idx); });
       teller.stap(idx + 1);
-      var box = form.closest(".formcard") || form;
-      var top = box.getBoundingClientRect().top + window.scrollY - 90;
+      var top = kaart.getBoundingClientRect().top + window.scrollY - 90;
       if (window.scrollY > top + 120) window.scrollTo({ top: top, behavior: "smooth" });
     }
 
-    function validate(step) {
-      var msg = step.querySelector(".err");
-      var problem = "";
+    /* Terugknop van de telefoon of browser: één stap terug in plaats van de pagina af.
+       Het nummer hoort bij deze pagina en dit formulier; oude stappen van vóór het herladen tellen niet. */
+    var nr = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    function hier() { var h = history.state; return h && h.tsForm === nr ? h.tsStap : null; }
+    function vooruit() {
+      if (idx >= steps.length - 1) return;
+      try {
+        // Het beginpunt krijgt ook een nummer. Andere sprongen op de pagina (zoals #offerte) negeren we dan.
+        if (hier() === null) history.replaceState({ tsForm: nr, tsStap: idx }, "", location.href);
+      } catch (e) { /* mag niet: dan zonder */ }
+      show(idx + 1);
+      try { history.pushState({ tsForm: nr, tsStap: idx }, "", location.href); } catch (e) { /* mag niet: dan zonder */ }
+      steps[idx].focus({ preventScroll: true });
+    }
+    function terug() {
+      if (hier() === idx && idx > 0) { history.back(); return; }
+      show(idx - 1);
+      steps[idx].focus({ preventScroll: true });
+    }
+    window.addEventListener("popstate", function () {
+      var stap = hier();
+      if (stap !== null && form.style.display !== "none") show(stap);
+    });
+    steps.forEach(function (s) { s.setAttribute("tabindex", "-1"); });
+
+    /* Concept: antwoorden bewaren zolang dit tabblad open is, zodat iemand die even iets anders
+       leest niet opnieuw begint. Naam, e-mail en telefoon bewaren we bewust niet. */
+    var CONCEPT = "ts_concept", bewaren = ["dienst", "postcode", "plaats", "pandtype", "omvang", "planning", "omschrijving"];
+    var metConcept = form.dataset.table === "leads";
+    function bewaarConcept() {
+      if (!metConcept) return;
+      var c = {};
+      bewaren.forEach(function (n) {
+        var el = form.querySelector('[name="' + n + '"]:checked') || form.querySelector('input[type=text][name="' + n + '"], textarea[name="' + n + '"]');
+        if (el && el.value) c[n] = el.value;
+      });
+      try { sessionStorage.setItem(CONCEPT, JSON.stringify(c)); } catch (e) { /* geen opslag */ }
+    }
+    function wisConcept() { try { sessionStorage.removeItem(CONCEPT); } catch (e) { /* geen opslag */ } }
+    if (metConcept) {
+      var concept = {};
+      try { concept = JSON.parse(sessionStorage.getItem(CONCEPT) || "{}") || {}; } catch (e) { /* onleesbaar */ }
+      bewaren.forEach(function (n) {
+        if (!concept[n]) return;
+        [].forEach.call(form.querySelectorAll('[name="' + n + '"]'), function (el) {
+          if (el.type === "radio") { if (el.value === concept[n]) el.checked = true; }
+          else if (el.type !== "hidden" && !el.value) el.value = String(concept[n]).slice(0, 2000);
+        });
+      });
+      form.addEventListener("input", bewaarConcept);
+      form.addEventListener("change", bewaarConcept);
+    }
+
+    /* Foutmelding bij het veld zelf, en ook hoorbaar voor een schermlezer. */
+    var veldNr = 0;
+    function zetFout(el, tekst) {
+      var id = el.dataset.foutId || (el.dataset.foutId = "fout-" + nr + "-" + (++veldNr));
+      var p = document.getElementById(id);
+      var bij = (el.getAttribute("aria-describedby") || "").split(" ").filter(function (x) { return x && x !== id; });
+      if (tekst) {
+        if (!p) {
+          p = document.createElement("span"); p.id = id; p.className = "veldfout";
+          el.insertAdjacentElement("afterend", p);
+        }
+        p.textContent = tekst; bij.unshift(id);
+        el.setAttribute("aria-invalid", "true");
+      } else {
+        if (p) p.remove();
+        el.removeAttribute("aria-invalid");
+      }
+      if (bij.length) el.setAttribute("aria-describedby", bij.join(" ")); else el.removeAttribute("aria-describedby");
+    }
+    var LEEG = { postcode: "Vul je postcode in.", plaats: "Vul je plaats in.", naam: "Vul je naam in.",
+      email: "Vul je e-mailadres in.", telefoon: "Vul je telefoonnummer in." };
+    function keur(el) {
+      var v = el.value.trim();
+      if (!v) return el.required ? LEEG[el.name] || "Vul dit veld in." : "";
+      if (el.type === "email" && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) return "Controleer je e-mailadres, bijvoorbeeld naam@email.nl.";
+      if (el.name === "postcode") {
+        var pc = v.replace(/\s+/g, "").toUpperCase();
+        if (/^[1-9]\d{3}$/.test(pc)) return "De twee letters van je postcode ontbreken nog.";
+        if (!/^[1-9]\d{3}[A-Z]{2}$/.test(pc)) return "Controleer je postcode, bijvoorbeeld 3892 AA.";
+        el.value = pc.slice(0, 4) + " " + pc.slice(4);
+      }
+      if (el.type === "tel" && v.replace(/\D/g, "").length < 9) return "Controleer je telefoonnummer, bijvoorbeeld 06 12345678.";
+      return "";
+    }
+
+    // stil: alleen kijken of het klopt, zonder meldingen te tonen
+    function validate(step, stil) {
+      var eerste = null, keuzeFout = false;
 
       // verplichte radiogroepen
       var groups = {};
       step.querySelectorAll('input[type=radio][data-required], input[type=checkbox][data-required]').forEach(function (r) {
-        groups[r.name] = groups[r.name] || false;
-        if (r.checked) groups[r.name] = true;
+        var g = groups[r.name] || (groups[r.name] = { ok: false, el: r });
+        if (r.checked) g.ok = true;
       });
-      Object.keys(groups).forEach(function (g) {
-        if (!groups[g]) problem = problem || "Maak eerst een keuze om verder te gaan.";
+      Object.keys(groups).forEach(function (n) {
+        var g = groups[n], rij = g.el.closest(".choice");
+        if (!stil && rij) rij.classList.toggle("fout", !g.ok);
+        if (!g.ok) { keuzeFout = true; eerste = eerste || g.el; }
       });
 
-      // verplichte velden
-      step.querySelectorAll("[required]").forEach(function (el) {
+      var fouten = 0;
+      step.querySelectorAll("input[required], textarea[required], select[required], input[type=email], input[type=tel]").forEach(function (el) {
         if (el.type === "radio" || el.type === "checkbox") return;
-        if (!el.value.trim()) {
-          problem = problem || "Vul de gemarkeerde velden in.";
-          el.style.borderColor = "#c0392b";
-        } else {
-          el.style.borderColor = "";
-        }
-        if (el.type === "email" && el.value && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(el.value)) {
-          problem = "Controleer je e-mailadres.";
-          el.style.borderColor = "#c0392b";
-        }
-        if (el.name === "postcode" && el.value) {
-          var pc = el.value.replace(/\s+/g, "").toUpperCase();
-          if (/^[1-9]\d{3}[A-Z]{2}$/.test(pc)) {
-            el.value = pc.slice(0, 4) + " " + pc.slice(4);
-          } else {
-            problem = "Controleer je postcode (bijvoorbeeld 3892 AA).";
-            el.style.borderColor = "#c0392b";
-          }
-        }
-        if (el.type === "tel" && el.value && el.value.replace(/\D/g, "").length < 9) {
-          problem = "Controleer je telefoonnummer.";
-          el.style.borderColor = "#c0392b";
-        }
+        var fout = keur(el);
+        if (!stil) zetFout(el, fout);
+        if (!fout) return;
+        fouten++;
+        if (!eerste || (el.compareDocumentPosition(eerste) & Node.DOCUMENT_POSITION_FOLLOWING)) eerste = el;
       });
 
-      if (msg) { msg.textContent = problem; msg.classList.toggle("show", !!problem); }
-      return !problem;
+      if (stil) return !eerste;
+      var msg = step.querySelector(".err");
+      if (msg) {
+        msg.textContent = !eerste ? "" : fouten ? (fouten === 1 && !keuzeFout ? "Er klopt nog één veld niet." : "Nog niet alles klopt. Kijk bij de rode velden.")
+          : "Maak eerst een keuze om verder te gaan.";
+        msg.classList.toggle("show", !!eerste);
+      }
+      if (eerste) eerste.focus();
+      return !eerste;
     }
 
+    // De melding verdwijnt zodra het veld klopt, niet pas bij de volgende klik.
+    form.addEventListener("input", function (e) {
+      var el = e.target, step = el.closest(".step");
+      if (el.getAttribute("aria-invalid") && !keurStil(el)) zetFout(el, "");
+      var rij = el.closest(".choice");
+      if (rij) rij.classList.remove("fout");
+      var msg = step && step.querySelector(".err");
+      if (msg && !step.querySelector("[aria-invalid], .choice.fout")) msg.classList.remove("show");
+    });
+    function keurStil(el) { var was = el.value, f = keur(el); if (el.value !== was) el.value = was; return f; }
+
+    form.querySelectorAll(".err").forEach(function (m) { m.setAttribute("role", "alert"); });
+
     form.querySelectorAll("[data-next]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        if (validate(steps[idx])) show(idx + 1);
+      b.addEventListener("click", function (e) {
+        if (!e.isTrusted) { if (validate(steps[idx])) show(idx + 1); return; }
+        if (validate(steps[idx])) vooruit();
       });
     });
-    form.querySelectorAll("[data-prev]").forEach(function (b) {
-      b.addEventListener("click", function () { show(idx - 1); });
+    form.querySelectorAll("[data-prev]").forEach(function (b) { b.addEventListener("click", terug); });
+
+    // Een keuze aantikken springt meteen door — scheelt een klik per stap. Alleen met muis of
+    // vinger: wie met de pijltjestoetsen door de keuzes loopt, gaat zelf verder met Volgende.
+    var getikt = 0;
+    form.addEventListener("pointerdown", function () { getikt = Date.now(); }, true);
+    form.addEventListener("keydown", function () { getikt = 0; }, true);
+    form.querySelectorAll(".step .choice input[type=radio]").forEach(function (r) {
+      r.addEventListener("click", function () {
+        var step = r.closest(".step");
+        if (!step || step.dataset.autoadvance !== "1" || Date.now() - getikt > 1500) return;
+        getikt = 0;
+        setTimeout(function () { if (step === steps[idx] && validate(step)) vooruit(); }, 160);
+      });
     });
 
-    // Een keuze aanklikken springt meteen door — scheelt een klik per stap.
-    form.querySelectorAll(".step .choice input[type=radio]").forEach(function (r) {
-      r.addEventListener("change", function () {
-        var step = r.closest(".step");
-        if (step && step.dataset.autoadvance === "1") {
-          setTimeout(function () { if (validate(step)) show(idx + 1); }, 160);
-        }
-      });
-    });
+    var poging = {};
+    function nieuwId() {
+      if (!window.crypto || !crypto.getRandomValues) return "";
+      if (crypto.randomUUID) return crypto.randomUUID();
+      var b = crypto.getRandomValues(new Uint8Array(16));
+      b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+      var h = [].map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join("");
+      return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join("-");
+    }
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!validate(steps[idx])) return;
+      // Enter in een tekstveld verstuurt het formulier, ook op een eerdere stap. Dan eerst verder.
+      if (idx < steps.length - 1) { vooruit(); return; }
+      for (var n = 0; n < steps.length - 1; n++) {
+        if (!validate(steps[n], true)) { show(n); validate(steps[n]); return; }
+      }
 
       var btn = form.querySelector("[data-submit]");
+      if (btn && btn.disabled) return;
       var original = btn ? btn.textContent : "";
       if (btn) { btn.disabled = true; btn.textContent = "Versturen…"; }
 
@@ -914,15 +1060,36 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
 
       var table = form.dataset.table || CFG.LEADS_TABLE;
 
+      // Zelfde antwoorden, zelfde aanvraagnummer. Was de vorige poging toch aangekomen, dan
+      // weigert de database de tweede en ontstaat er geen dubbele aanvraag.
+      var sleutel = JSON.stringify(payload);
+      if (poging.sleutel !== sleutel) poging = { sleutel: sleutel, id: nieuwId(), gemeld: null };
+      var deze = poging;
+      if (deze.id) payload.id = deze.id;
+
+      var traag = setTimeout(function () { if (btn) btn.textContent = "Nog even geduld…"; }, 6000);
+
       postToSupabase(table, payload)
-        .then(function () { teller.verstuurd(); return postToWebhook(table, payload); })
         .then(function () {
+          teller.verstuurd();
+          // Is de noodmelding van een eerdere poging aangekomen, dan heeft iedereen al een mail.
+          var melding = Promise.resolve(deze.gemeld).then(function (u) {
+            return u === "ok" ? u : postToWebhook(table, payload);
+          });
+          // De bezoeker wacht hooguit 4 seconden op de melding; die loopt op de achtergrond door.
+          return Promise.race([melding, new Promise(function (ok) { setTimeout(ok, 4000); })]);
+        })
+        .then(function () {
+          clearTimeout(traag);
           fireConversion(table);
+          wisConcept();
           var card = form.closest(".formcard") || form.parentNode;
           form.style.display = "none";
           var ok = card.querySelector(".success");
           if (ok) {
             ok.classList.add("show");
+            ok.setAttribute("tabindex", "-1");
+            ok.focus({ preventScroll: true });
             ok.scrollIntoView({ behavior: "smooth", block: "center" });
           }
         })
@@ -930,14 +1097,22 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
           console.error(err);
           // Opslaan mislukt: stuur de aanvraag toch naar de webhook, zodat hij
           // niet verloren gaat. Eén keer per formulier, om dubbele mails te voorkomen.
+          clearTimeout(traag);
           if (!form.dataset.noodverstuurd) {
             form.dataset.noodverstuurd = "1";
-            postToWebhook(table, Object.assign({}, payload, { opslag_mislukt: "ja", fout: String(err).slice(0, 300) }));
+            deze.gemeld = postToWebhook(table, Object.assign({}, payload, { opslag_mislukt: "ja", fout: String(err).slice(0, 300) }));
           }
           if (btn) { btn.disabled = false; btn.textContent = original; }
           var msg = steps[idx].querySelector(".err");
           if (msg) {
-            msg.innerHTML = 'Er ging iets mis bij het versturen. Probeer het nog eens, of neem <a href="/contact/">contact</a> met ons op.';
+            msg.innerHTML = 'Er ging iets mis bij het versturen. Je gegevens staan er nog: probeer het nog eens.' +
+              (CFG.EMAIL ? ' Lukt het niet? <a data-mail>Mail ons je gegevens</a>, die staan al klaar.' : ' Lukt het niet? Neem <a href="/contact/">contact</a> op.');
+            var mail = msg.querySelector("[data-mail]");
+            if (mail) {
+              var w = buildWebhookPayload(table, payload);
+              mail.href = "mailto:" + CFG.EMAIL + "?subject=" + encodeURIComponent(w.onderwerp) +
+                "&body=" + encodeURIComponent(w.samenvatting.slice(0, 1500));
+            }
             msg.classList.add("show");
           }
         });
@@ -1026,6 +1201,25 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
     });
     schuif.addEventListener("input", reken);
     reken();
+
+    // Doorklikken naar het formulier op deze pagina: klus en uitkomst gaan mee in de aanvraag.
+    calc.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href="#offerte"]');
+      var form = a && document.querySelector("#offerte form[data-wizard]");
+      if (!form) return;
+      var klus = kies.options[kies.selectedIndex].textContent;
+      [].forEach.call(form.querySelectorAll("input[name=dienst]"), function (x) { x.checked = x.value === klus; });
+      var oms = form.querySelector("[name=omschrijving]");
+      if (!oms) {
+        oms = document.createElement("input");
+        oms.type = "hidden"; oms.name = "omschrijving";
+        form.appendChild(oms);
+      }
+      if (!oms.value || oms.value.indexOf("Prijsindicator:") === 0) {
+        oms.value = "Prijsindicator: " + klus + ", " + aantalUit.textContent + ", indicatie " + bedragUit.textContent;
+      }
+      form.dispatchEvent(new Event("change", { bubbles: true }));
+    });
   }
 
   /* --------------------------------------------- pagina-context voorvullen */
@@ -1081,6 +1275,9 @@ window.TS_CONFIG = {
   // ook naartoe, zodat je meteen een mail krijgt.
   WEBHOOK_URL: "https://hook.eu1.make.com/lg5v26xqlpa34gmkolamf1e0opd2uhy9",
 
+  // Lukt versturen niet, dan kan de bezoeker zijn aanvraag hierheen mailen. Zelfde adres als op /contact/.
+  EMAIL: "@@EMAIL@@",
+
   // Google Ads conversietracking. Vul in zodra je een conversieactie hebt
   // aangemaakt, dan telt elke ingestuurde offerteaanvraag als conversie.
   GOOGLE_ADS_ID: "",           // bv. "AW-123456789"
@@ -1092,7 +1289,7 @@ window.TS_CONFIG = {
   // pixel pas na "Accepteren".
   META_PIXEL_ID: ""            // bv. "123456789012345"
 };
-'''
+'''.replace("@@EMAIL@@", __import__("data").SITE["email"])
 
 FAVICON_SVG = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <rect width="64" height="64" rx="14" fill="#3c290f"/>

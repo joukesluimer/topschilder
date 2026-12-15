@@ -182,7 +182,7 @@ def footer():
     </div>
   </div>
   <div class="footer-bot">
-    <div>© {SITE['oprichting']}–2026 {SITE['naam']} · KvK {SITE['kvk']}</div>
+    <div>© {SITE['jaren']} {SITE['naam']} · KvK {SITE['kvk']}</div>
     <div><a href="/privacy/">Privacy</a> · <a href="/voorwaarden/">Algemene voorwaarden</a> · <a href="/cookies/">Cookies</a> · <button type="button" class="cookie-instellingen">Cookie-instellingen</button> · <a href="/fotoverantwoording/">Fotoverantwoording</a></div>
   </div>
 </div>
@@ -273,8 +273,8 @@ def offerte_form(title="Ontvang gratis tot 3 offertes", sub="Gratis · vrijblijv
   <form data-wizard data-table="leads" novalidate>
 
     <div class="step active" data-autoadvance="1">
-      <div class="field">
-        <label>Wat wil je laten doen?</label>
+      <div class="field" role="radiogroup" aria-labelledby="vraag-1">
+        <span class="vraag" id="vraag-1">Wat wil je laten doen?</span>
         <div class="choice">{dienstkeuze}</div>
       </div>
       <div class="err"></div>
@@ -285,15 +285,15 @@ def offerte_form(title="Ontvang gratis tot 3 offertes", sub="Gratis · vrijblijv
       <div class="row2">
         <div class="field">
           <label for="f-postcode">Postcode</label>
-          <input type="text" id="f-postcode" name="postcode" placeholder="3892 AA" required autocomplete="postal-code">
+          <input type="text" id="f-postcode" name="postcode" placeholder="3892 AA" required autocomplete="postal-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10" enterkeyhint="next">
         </div>
         <div class="field">
           <label for="f-plaats">Plaats</label>
-          <input type="text" id="f-plaats" name="plaats" placeholder="Zeewolde" required autocomplete="address-level2">
+          <input type="text" id="f-plaats" name="plaats" placeholder="Zeewolde" required autocomplete="address-level2" autocapitalize="words" enterkeyhint="next">
         </div>
       </div>
-      <div class="field">
-        <label>Om wat voor pand gaat het?</label>
+      <div class="field" role="radiogroup" aria-labelledby="vraag-2">
+        <span class="vraag" id="vraag-2">Om wat voor pand gaat het?</span>
         <div class="choice">
           <label><input type="radio" name="pandtype" value="Koopwoning" data-required><span>Koopwoning</span></label>
           <label><input type="radio" name="pandtype" value="Huurwoning" data-required><span>Huurwoning</span></label>
@@ -309,8 +309,8 @@ def offerte_form(title="Ontvang gratis tot 3 offertes", sub="Gratis · vrijblijv
     </div>
 
     <div class="step">
-      <div class="field">
-        <label>Hoe groot is de klus ongeveer?</label>
+      <div class="field" role="radiogroup" aria-labelledby="vraag-3">
+        <span class="vraag" id="vraag-3">Hoe groot is de klus ongeveer?</span>
         <div class="choice">
           <label><input type="radio" name="omvang" value="Klein (1 ruimte / paar kozijnen)" data-required><span>Klein</span></label>
           <label><input type="radio" name="omvang" value="Gemiddeld (meerdere ruimtes / halve woning)" data-required><span>Gemiddeld</span></label>
@@ -318,8 +318,8 @@ def offerte_form(title="Ontvang gratis tot 3 offertes", sub="Gratis · vrijblijv
           <label><input type="radio" name="omvang" value="Weet ik niet, graag advies" data-required><span>Weet ik nog niet</span></label>
         </div>
       </div>
-      <div class="field">
-        <label>Wanneer wil je het laten uitvoeren?</label>
+      <div class="field" role="radiogroup" aria-labelledby="vraag-4">
+        <span class="vraag" id="vraag-4">Wanneer wil je het laten uitvoeren?</span>
         <div class="choice">
           <label><input type="radio" name="planning" value="Zo snel mogelijk" data-required><span>Zo snel mogelijk</span></label>
           <label><input type="radio" name="planning" value="Binnen 1-3 maanden" data-required><span>Binnen 1–3 maanden</span></label>
@@ -341,16 +341,16 @@ def offerte_form(title="Ontvang gratis tot 3 offertes", sub="Gratis · vrijblijv
     <div class="step">
       <div class="field">
         <label for="f-naam">Naam</label>
-        <input type="text" id="f-naam" name="naam" required autocomplete="name" placeholder="Voor- en achternaam">
+        <input type="text" id="f-naam" name="naam" required autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Voor- en achternaam">
       </div>
       <div class="row2">
         <div class="field">
           <label for="f-mail">E-mailadres</label>
-          <input type="email" id="f-mail" name="email" required autocomplete="email" placeholder="naam@email.nl">
+          <input type="email" id="f-mail" name="email" required inputmode="email" enterkeyhint="next" autocomplete="email" placeholder="naam@email.nl">
         </div>
         <div class="field">
           <label for="f-tel">Telefoonnummer</label>
-          <input type="tel" id="f-tel" name="telefoon" required autocomplete="tel" placeholder="06 12345678">
+          <input type="tel" id="f-tel" name="telefoon" required inputmode="tel" enterkeyhint="send" autocomplete="tel" placeholder="06 12345678">
         </div>
       </div>
       <div class="err"></div>
@@ -492,6 +492,71 @@ def cta_blok(titel="Klaar om te vergelijken?", tekst=None, knop="Gratis offertes
   </div>
 </div>
 </section>"""
+
+
+
+def kort_formulier(vraag, veld, keuzes, vast="", kop="<h2>Ontvang tot 3 offertes</h2>"):
+    """Aanvraag in 2 stappen: eerst één keuze, dan de gegevens. Zelfde wizard en tabel als offerte_form.
+    veld: naam van de keuze ("dienst" of "omvang"); keuzes: [(waarde, label)]; vast: verborgen velden.
+    Eén per pagina (id="offerte"). Gebruikt op /actie/ en onder de kennisbank en gidsen."""
+    keuze_html = "".join(
+        f'<label><input type="radio" name="{veld}" value="{waarde}" data-required><span>{label}</span></label>'
+        for waarde, label in keuzes)
+    return f"""
+<div class="formcard" id="offerte">
+  {kop}
+  <p class="sub">Gratis · vrijblijvend · 2 korte stappen</p>
+  <div class="steps"><div class="on"></div><div></div></div>
+  <form data-wizard data-table="leads" novalidate>
+    {vast}
+    <div class="step active" data-autoadvance="1">
+      <div class="field" role="radiogroup" aria-labelledby="vraag-21">
+        <span class="vraag" id="vraag-21">{vraag}</span>
+        <div class="choice">{keuze_html}</div>
+      </div>
+      <div class="err"></div>
+      <div class="formnav"><button type="button" class="btn btn-primary" data-next>Volgende</button></div>
+    </div>
+    <div class="step">
+      <div class="row2">
+        <div class="field">
+          <label for="a-postcode">Postcode</label>
+          <input type="text" id="a-postcode" name="postcode" placeholder="3892 AA" required autocomplete="postal-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10" enterkeyhint="next">
+        </div>
+        <div class="field">
+          <label for="a-plaats">Plaats</label>
+          <input type="text" id="a-plaats" name="plaats" placeholder="Zeewolde" required autocomplete="address-level2" autocapitalize="words" enterkeyhint="next">
+        </div>
+      </div>
+      <div class="field">
+        <label for="a-naam">Naam</label>
+        <input type="text" id="a-naam" name="naam" required autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Voor- en achternaam">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="a-mail">E-mailadres</label>
+          <input type="email" id="a-mail" name="email" required inputmode="email" enterkeyhint="next" autocomplete="email" placeholder="naam@email.nl">
+        </div>
+        <div class="field">
+          <label for="a-tel">Telefoonnummer</label>
+          <input type="tel" id="a-tel" name="telefoon" required inputmode="tel" enterkeyhint="send" autocomplete="tel" placeholder="06 12345678">
+        </div>
+      </div>
+      <div class="err"></div>
+      <div class="formnav">
+        <button type="button" class="btn btn-ghost" data-prev>Terug</button>
+        <button type="submit" class="btn btn-primary" data-submit>Verstuur aanvraag</button>
+      </div>
+      <p class="formfoot">Door te versturen ga je akkoord met onze <a href="/voorwaarden/">voorwaarden</a> en <a href="/privacy/">privacyverklaring</a>. Je gegevens gaan naar maximaal 3 schilders uit jouw regio, die ons betalen om je aanvraag te ontvangen. Andere partijen krijgen ze niet.</p>
+    </div>
+  </form>
+  <div class="success">
+    <div class="big">{icon('check', 26)}</div>
+    <h2>Aanvraag ontvangen</h2>
+    <p>We zoeken nu schilders in jouw regio die bij deze klus passen. Je krijgt meteen een bevestiging per mail. Daarna nemen de schilders zelf contact met je op. Houd ook je spambox even in de gaten.</p>
+    <p><a class="btn btn-ghost" href="/prijzen/">Bekijk alvast wat schilderwerk kost</a></p>
+  </div>
+</div>"""
 
 
 def calculator():

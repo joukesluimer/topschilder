@@ -10,6 +10,7 @@ Geen claims over schilders, reviews of aantallen bedrijven.
 import re
 
 from data import lokale_prijs, DIENST_BY_SLUG
+from lokaal_bronnen import PRAKTIJK
 from plaats_cijfers import CIJFERS, META
 from plaats_content import POLDER, POLDER_VAN, monumenten_telling, eigendom, rangorde
 
@@ -151,6 +152,11 @@ def plaats_faq(p, algemeen):
     if not c:
         return algemeen
     vragen = [f(p, c) for f in (vraag_leeftijd, vraag_eerst, vraag_vergunning, vraag_kosten_huis, vraag_zelf_regelen)]
+    x = PRAKTIJK.get(p["slug"])
+    if x:
+        vragen.append((f"Heb ik in {p['naam']} een vergunning nodig voor een steiger?", x["kort"]))
+        if x["subsidie_kort"]:
+            vragen.append((f"Krijg ik in {p['naam']} subsidie voor het schilderen van een monument?", x["subsidie_kort"]))
     return [v for v in vragen if v] + [_algemeen_lokaal(p, c, v) for v in algemeen[:2]]
 
 

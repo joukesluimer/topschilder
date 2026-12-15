@@ -210,3 +210,107 @@ KLEUR = {
         bron='welstand: <a href="https://lokaleregelgeving.overheid.nl/CVDR613553" rel="nofollow noopener" target="_blank">vergunningenbeleid gemeente Dronten</a>',
     ),
 }
+
+
+# Steigerregels en monumentensubsidie per gemeente (seo-uur, 14 december 2026). Zelf gelezen bij de gemeente of in de
+# verordening. Bedragen en termijnen wisselen per jaar: controleer ze bij een volgende ronde opnieuw.
+def _b(url, tekst):
+    return f'<a href="{url}" rel="nofollow noopener" target="_blank">{tekst}</a>'
+
+
+_HIL = "https://hilversum.nl/vergunningen/vergunningen-voor-bouwen-verbouwen/bouwobject-op-straat-plaatsen"
+_HILS = "https://hilversum.nl/subsidies/subsidieregelingen/subsidie-restauratie-gemeentelijke-monumenten"
+_HILR = "https://zoek.officielebekendmakingen.nl/gmb-2025-225151.html"
+_HAR = "https://www.harderwijk.nl/bouwen-en-vergunningen/voorwerpen-plaatsen-in-de-openbare-ruimte"
+_HARS = "https://lokaleregelgeving.overheid.nl/CVDR763762"
+_GM = "https://gooisemeren.nl/bouwen-en-verbouwen/bouwobject-plaatsen/"
+_GMS = "https://gooisemeren.nl/subsidies/subsidies-voor-eigenaren-monumenten/"
+_HUI = "https://lokaleregelgeving.overheid.nl/CVDR683183"
+_HUIM = "https://www.huizen.nl/monumenten"
+_HUIS = "https://lokaleregelgeving.overheid.nl/CVDR121131"
+_LEL = "https://www.gemeentelelystad.nl/4/Lelystad/Verhuizen-en-ver-bouwen/Bouwen-en-verbouwen/Veelgestelde-vragen.html"
+
+# steiger: alinea('s); rijen: tabel (situatie, regel); kort: één zin voor de dienstpagina en de FAQ; subsidie: alinea; subsidie_kort: FAQ
+PRAKTIJK = {
+    "hilversum": dict(
+        steiger="Staat de steiger op de stoep of op straat, dan wil de gemeente Hilversum dat vooraf weten. Zet hem dus "
+                "liefst op je eigen grond; dat vraagt de gemeente ook. Moet hij toch op de openbare weg, dan geldt dit:",
+        rijen=[("Tot 6 m² en hooguit 31 dagen", "Melding"),
+               ("Groter dan 6 m² of langer dan 31 dagen", "Vergunning, met €128,50 aan leges"),
+               ("Gebruik van de gemeentegrond", "€10,80 per m² per maand voor een steiger"),
+               ("Op een betaalde parkeerplaats", "Ontheffing van €17,30 per dag per plek"),
+               ("Hoe lang van tevoren", "Reken op 5 werkdagen tot 8 weken")],
+        na="Een steiger van 6 m² kost zo €64,80 per maand aan gemeentegrond.",
+        kort="Een steiger op straat moet je in Hilversum melden. Is hij groter dan 6 m² of staat hij er langer dan 31 dagen, "
+             "dan heb je een vergunning nodig.",
+        subsidie=f"Voor een gemeentelijk monument betaalt Hilversum mee aan herstel: {_b(_HILS, 'hooguit 30% en maximaal €10.000')}. "
+                 f"Let op: gewoon onderhoudsschilderwerk valt er volgens {_b(_HILR, 'de regeling')} niet onder. Schilderwerk "
+                 "dat hoort bij het herstel van ramen, deuren of lijstwerk kan wel meetellen. Vraag de subsidie aan vóór het werk begint.",
+        subsidie_kort="Voor gewoon onderhoudsschilderwerk niet. Schilderwerk dat hoort bij het herstel van een gemeentelijk monument "
+                      "kan wel meetellen: de gemeente betaalt dan hooguit 30%, tot €10.000. Vraag het aan vóór het werk begint.",
+        bron=f"steiger: {_b(_HIL, 'gemeente Hilversum')}",
+    ),
+    "harderwijk": dict(
+        steiger="Voor een steiger op de stoep of op straat heb je in Harderwijk toestemming van de gemeente nodig. Hoe groter en "
+                "langer, hoe eerder je dat regelt:",
+        rijen=[("1 voorwerp, hooguit 3 dagen en 15 m², op een parkeerplaats buiten de binnenstad", "Melding, 5 werkdagen vooraf"),
+               ("1 of 2 voorwerpen, hooguit 21 dagen en samen 25 m²", "Melding, 2 weken vooraf"),
+               ("22 dagen of langer, of meer dan 25 m²", "Vergunning, 8 weken vooraf, €40,60 leges"),
+               ("Gebruik van de gemeentegrond", "€1,77 per m² per 7 dagen, €4,56 per 30 dagen")],
+        na="In de smalle straten van de binnenstad is er weinig plek op eigen grond. Reken daar dus op minstens twee weken "
+           "voorbereiding, en spreek af wie de melding doet: jij of de schilder.",
+        kort="Voor een steiger op straat heb je in Harderwijk toestemming nodig: een melding van 5 werkdagen of 2 weken vooraf, "
+             "en bij 22 dagen of langer een vergunning.",
+        subsidie="Heb je een gemeentelijk monument, dan is Harderwijk gunstig. De gemeente vergoedt sinds juli 2026 "
+                 f"{_b(_HARS, '25% van het onderhoud')}, tot €6.800 per monument per jaar. Het schilderen van houtwerk staat er met "
+                 "naam in. Voor een rijksmonument kan het alleen als je geen onderhoudssubsidie van het Rijk kunt krijgen. "
+                 "Vraag het aan vóór de schilder begint, met een offerte en een inspectierapport. Op is op: aanvragen gaan op volgorde van binnenkomst.",
+        subsidie_kort="Ja, dat kan. Harderwijk vergoedt 25% van het onderhoud aan een gemeentelijk monument, tot €6.800 per jaar. "
+                      "Het schilderen van houtwerk hoort daarbij. Vraag het aan vóór het werk begint.",
+        bron=f"steiger: {_b(_HAR, 'gemeente Harderwijk')}",
+    ),
+    "bussum": dict(
+        steiger="Een steiger op straat meld je bij de gemeente Gooise Meren. In Bussum is dat meestal genoeg:",
+        rijen=[("Hooguit 12 weken, in de parkeerstrook voor je huis", "Melding, 5 werkdagen vooraf, gratis"),
+               ("Langer dan 12 weken", "Vergunning, €77,80"),
+               ("Bouwplaats van meer dan 2 parkeervakken", "Vergunning"),
+               ("Op 31 december", "Geen steiger op de openbare weg")],
+        na="De steiger mag niet in een bocht, vlak bij een kruispunt of in het plantsoen staan. Voor Naarden-Vesting gelden "
+           "strengere regels: daar heb je altijd een vergunning nodig.",
+        kort="Een steiger op straat meld je in Bussum 5 werkdagen vooraf bij de gemeente. Dat is gratis. Staat hij er langer dan "
+             "12 weken, dan heb je een vergunning nodig.",
+        subsidie="Voor gemeentelijke monumenten heeft Gooise Meren een subsidie voor instandhouding. Het geld voor 2026 is op. "
+                 f"De gemeente {_b(_GMS, 'verwacht dat je in 2027 weer kunt aanvragen')}. Heb je een monument in Het Spiegel of het "
+                 "Brediuskwartier, vraag dan eerst na of schilderwerk meetelt voordat je de klus inplant.",
+        subsidie_kort="Er is een subsidie voor gemeentelijke monumenten, maar het geld voor 2026 is op. De gemeente Gooise Meren "
+                      "verwacht dat je in 2027 weer kunt aanvragen. Vraag na of schilderwerk meetelt.",
+        bron=f"steiger: {_b(_GM, 'gemeente Gooise Meren')}",
+    ),
+    "huizen": dict(
+        steiger="Voor een steiger op de stoep of op straat heb je in Huizen een ontheffing nodig. Die vraag je aan met een melding "
+                f"bij de gemeente. Dit staat er in {_b(_HUI, 'de verordening')}:",
+        rijen=[("Op de stoep", "Minstens 1,5 m breed en 2,2 m hoog vrij"),
+               ("Op de rijbaan", "Minstens 3,5 m breed en 4,2 m hoog vrij"),
+               ("Geen gevaar voor het verkeer", "Dan geldt het verbod niet; vraag het wel na")],
+        na="In het Oude Dorp zijn die maten snel een probleem. Laat de schilder de straat dus eerst bekijken. Soms is een "
+           "ladder of een smalle rolsteiger de oplossing.",
+        kort="Voor een steiger op straat doe je in Huizen een melding bij de gemeente. Op de stoep moet minstens 1,5 meter vrij blijven.",
+        subsidie=f"Huizen telt volgens {_b(_HUIM, 'de gemeente')} 164 gemeentelijke monumenten. Een groot deel van het Oude Dorp is ook "
+                 f"gemeentelijk beschermd dorpsgezicht. Gewoon onderhoudsschilderwerk krijgt {_b(_HUIS, 'geen subsidie')}. Herstel of "
+                 "vervang je kozijnen, ramen of deuren van een gemeentelijk monument, dan vergoedt de gemeente €272 per m², met het "
+                 "schilderwerk erbij. Deze verordening is van 2011 en geldt nog; vraag de bedragen vooraf na.",
+        subsidie_kort="Voor gewoon onderhoudsschilderwerk niet. Herstel je kozijnen, ramen of deuren van een gemeentelijk monument, "
+                      "dan vergoedt de gemeente een vast bedrag per m², met het schilderwerk erbij.",
+        bron=f"steiger: {_b(_HUI, 'Verordening fysieke leefomgeving Huizen')}",
+    ),
+    "lelystad": dict(
+        steiger="Past de steiger op je eigen oprit of in de tuin, dan hoef je niets te melden. Moet er iets op de "
+                f"openbare weg staan, zoals een bouwcontainer of een kraan, dan doe je {_b(_LEL, 'een melding openbare ruimte')} bij de "
+                "gemeente. Een steiger noemt de gemeente daar niet apart. Bel dus even als hij op de stoep komt.",
+        rijen=[], na="",
+        kort="Voor een bouwcontainer of kraan op straat doe je in Lelystad een melding openbare ruimte. Een steiger noemt de gemeente "
+             "niet apart; vraag het na als hij op de stoep moet staan.",
+        subsidie="", subsidie_kort="",
+        bron=f"openbare weg: {_b(_LEL, 'gemeente Lelystad')}",
+    ),
+}

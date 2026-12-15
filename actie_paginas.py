@@ -4,6 +4,8 @@
 - Staan op noindex en niet in de sitemap: ze zijn alleen bedoeld voor advertentieverkeer.
 - Kort formulier (2 stappen) dat via dezelfde wizard en dezelfde tabel ('leads') verstuurt als
   het gewone aanvraagformulier. UTM-tags en fbclid worden door app.js opgeslagen en meegestuurd.
+- ?regio= kent ook plaatsen buiten het werkgebied (NIEUW_PLAATSEN, bijvoorbeeld den-haag of
+  zuid-holland). Daar staat dan bij dat we er net beginnen.
 - ?regio=<plaats-slug of regio> zet de plaatsnaam in de kop (alleen namen uit een vaste lijst)
   en vult bij een plaats ook het veld Plaats alvast in.
 
@@ -15,13 +17,24 @@ import json
 
 from data import PLAATSEN, DIENSTEN
 from foto_data import FOTOS
-from components import page, icon, eur, foto_kader, faq_blok, prijs_balken
+from components import page, icon, eur, foto_kader, faq_blok, prijs_balken, kort_formulier
 
 _DIENST = {d["slug"]: d for d in DIENSTEN}
 
 REGIO_NAMEN = {p["slug"]: p["naam"] for p in PLAATSEN}
 REGIO_GEBIEDEN = {"flevoland": "Flevoland", "gooi": "het Gooi", "veluwe": "de Veluwe",
                   "noordoostpolder": "de Noordoostpolder"}
+# Plaatsen en provincies zonder eigen pagina's op de site. Alleen voor advertentieverkeer: de kop
+# past zich aan en er komt een eerlijke melding bij dat we hier nog niet overal schilders hebben.
+# Zet hier niets neer dat als belofte leest; een plaats in deze lijst is geen werkgebied.
+NIEUW_PLAATSEN = {"den-haag": "Den Haag", "rotterdam": "Rotterdam", "zoetermeer": "Zoetermeer", "delft": "Delft",
+                  "leiden": "Leiden", "dordrecht": "Dordrecht", "sliedrecht": "Sliedrecht", "gouda": "Gouda",
+                  "schiedam": "Schiedam", "vlaardingen": "Vlaardingen", "breda": "Breda", "tilburg": "Tilburg",
+                  "eindhoven": "Eindhoven", "den-bosch": "Den Bosch", "roosendaal": "Roosendaal",
+                  "utrecht": "Utrecht", "amsterdam": "Amsterdam", "arnhem": "Arnhem"}
+NIEUW_GEBIEDEN = {"zuid-holland": "Zuid-Holland", "noord-brabant": "Noord-Brabant", "brabant": "Noord-Brabant"}
+REGIO_ALIAS = {"s-gravenhage": "den-haag", "s-hertogenbosch": "den-bosch", "denhaag": "den-haag"}
+assert not set(NIEUW_PLAATSEN) & set(REGIO_NAMEN), "plaats heeft al een eigen pagina"
 
 KEUKEN_BTW_FAQ = ("Betaal ik 9% of 21% btw?",
                   "Dat hangt af van hoe het werk gebeurt en hoe de schilder het factureert. Vraag de schilder om "
@@ -37,6 +50,27 @@ KOSTEN_FAQ = ("Wat kost het aanvragen?",
               "aanvraag ontvangen.")
 
 ACTIES = [
+    {
+        # Voor zoekwoorden zonder soort klus ("schilder den haag"): hier kiest de bezoeker eerst de klus.
+        "slug": "schilder",
+        "dienst": "buitenschilderwerk",  # alleen voor de foto
+        "kies_dienst": True,
+        "title": "Schilder nodig? Vraag tot 3 offertes aan | Topschilder",
+        "description": "Schilder nodig voor binnen of buiten? Kies je klus en vraag gratis en vrijblijvend tot 3 offertes aan bij schilders uit je regio.",
+        "badge": "Gratis &amp; vrijblijvend",
+        "h1": "Schilder nodig<span data-regio></span>?",
+        "lead": "Kies je klus, laat je gegevens achter en ontvang tot 3 offertes. Daarna vergelijk je rustig en kies je zelf.",
+        "omvang_vraag": "Wat wil je laten doen?",
+        "omvang": [(x["naam"], x["naam"]) for x in DIENSTEN],
+        "prijs_kop": "Wat kost een schilder ongeveer?",
+        "prijzen": [("Kozijn schilderen, per stuk", 90, 190), ("Houtrot, per plek", 50, 275),
+                    ("Buitenkant tussenwoning", 2200, 5500)],
+        "prijs_eenheid": "Richtprijzen inclusief materiaal en btw",
+        "tools": [("/prijzen/", "Bekijk alle richtprijzen", "Per soort klus, binnen en buiten."),
+                  ("/onderhoudscheck/", "Doe de onderhoudscheck", "Is je schilderwerk aan de beurt?"),
+                  ("/offerte-vergelijken/", "Heb je al een offerte?", "Leg de bedragen naast onze richtprijzen.")],
+        "faq": [BTW_FAQ, CONTACT_FAQ, KOSTEN_FAQ],
+    },
     {
         "slug": "buitenschilderwerk",
         "dienst": "buitenschilderwerk",
@@ -147,6 +181,8 @@ CSS = """<style>
 .actie .hero-in{padding-top:44px;padding-bottom:56px}
 .actie h1{font-size:clamp(1.9rem,4.4vw,3rem)}
 .actie .formcard h2{font-size:1.35rem}
+.actie-nieuw{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:rgba(0,0,0,.38);color:#fff;font-size:.95rem;max-width:52ch}
+.actie .hero-tags[hidden],.actie-nieuw[hidden]{display:none}
 .actie-meer{font-size:.9rem;margin:12px 0 0;text-align:center}
 .actie-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
 .actie-tools a{display:block;height:100%;background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px 20px;text-decoration:none;color:var(--body)}
@@ -165,74 +201,28 @@ CSS = """<style>
 
 def _form(a):
     d = _DIENST[a["dienst"]]
-    keuzes = "".join(
-        f'<label><input type="radio" name="omvang" value="{waarde}" data-required><span>{label}</span></label>'
-        for waarde, label in a["omvang"])
-    return f"""
-<div class="formcard" id="offerte">
-  <h2>Ontvang tot 3 offertes</h2>
-  <p class="sub">Gratis · vrijblijvend · 2 korte stappen</p>
-  <div class="steps"><div class="on"></div><div></div></div>
-  <form data-wizard data-table="leads" novalidate>
-    <input type="hidden" name="dienst" value="{d['naam']}">
-    <div class="step active" data-autoadvance="1">
-      <div class="field">
-        <label>{a['omvang_vraag']}</label>
-        <div class="choice">{keuzes}</div>
-      </div>
-      <div class="err"></div>
-      <div class="formnav"><button type="button" class="btn btn-primary" data-next>Volgende</button></div>
-    </div>
-    <div class="step">
-      <div class="row2">
-        <div class="field">
-          <label for="a-postcode">Postcode</label>
-          <input type="text" id="a-postcode" name="postcode" placeholder="3892 AA" required autocomplete="postal-code">
-        </div>
-        <div class="field">
-          <label for="a-plaats">Plaats</label>
-          <input type="text" id="a-plaats" name="plaats" placeholder="Zeewolde" required autocomplete="address-level2">
-        </div>
-      </div>
-      <div class="field">
-        <label for="a-naam">Naam</label>
-        <input type="text" id="a-naam" name="naam" required autocomplete="name" placeholder="Voor- en achternaam">
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label for="a-mail">E-mailadres</label>
-          <input type="email" id="a-mail" name="email" required autocomplete="email" placeholder="naam@email.nl">
-        </div>
-        <div class="field">
-          <label for="a-tel">Telefoonnummer</label>
-          <input type="tel" id="a-tel" name="telefoon" required autocomplete="tel" placeholder="06 12345678">
-        </div>
-      </div>
-      <div class="err"></div>
-      <div class="formnav">
-        <button type="button" class="btn btn-ghost" data-prev>Terug</button>
-        <button type="submit" class="btn btn-primary" data-submit>Verstuur aanvraag</button>
-      </div>
-      <p class="formfoot">Door te versturen ga je akkoord met onze <a href="/voorwaarden/">voorwaarden</a> en <a href="/privacy/">privacyverklaring</a>. Je gegevens gaan naar maximaal 3 schilders uit jouw regio, die ons betalen om je aanvraag te ontvangen. Andere partijen krijgen ze niet.</p>
-    </div>
-  </form>
-  <div class="success">
-    <div class="big">{icon('check', 26)}</div>
-    <h2>Aanvraag ontvangen</h2>
-    <p>We zoeken nu schilders in jouw regio die bij deze klus passen. Je krijgt meteen een bevestiging per mail. Daarna nemen de schilders zelf contact met je op. Houd ook je spambox even in de gaten.</p>
-    <p><a class="btn btn-ghost" href="/prijzen/">Bekijk alvast wat schilderwerk kost</a></p>
-  </div>
-</div>
-<p class="actie-meer"><a href="/offerte-aanvragen/" style="color:#fff">Meer details kwijt? Gebruik het uitgebreide formulier</a></p>"""
+    kies = a.get("kies_dienst")
+    veld = "dienst" if kies else "omvang"
+    vast = "" if kies else f'<input type="hidden" name="dienst" value="{d["naam"]}">'
+    meer = "" if kies else f"?dienst={d['naam'].replace(' ', '%20')}"
+    return kort_formulier(a["omvang_vraag"], veld, a["omvang"], vast) + f"""
+<p class="actie-meer"><a href="/offerte-aanvragen/{meer}" data-uitgebreid style="color:#fff">Meer details kwijt? Gebruik het uitgebreide formulier</a></p>"""
 
 
 def _regio_js():
-    data = json.dumps({"p": REGIO_NAMEN, "g": REGIO_GEBIEDEN}, ensure_ascii=False, separators=(",", ":"))
+    data = json.dumps({"p": REGIO_NAMEN, "g": REGIO_GEBIEDEN, "np": NIEUW_PLAATSEN, "ng": NIEUW_GEBIEDEN,
+                       "a": REGIO_ALIAS}, ensure_ascii=False, separators=(",", ":"))
     # Alleen namen uit deze vaste lijst komen in de pagina; vrije tekst uit de URL nooit.
     return ("<script>(function(){var R=" + data + ";var q='';try{q=(new URLSearchParams(location.search)"
-            ".get('regio')||'').toLowerCase()}catch(e){}var n=R.p[q]||R.g[q];if(!n)return;"
+            ".get('regio')||'').toLowerCase().trim().replace(/\\s+/g,'-').replace(/^'/,'')}catch(e){}"
+            "q=R.a[q]||q;function h(o){return Object.prototype.hasOwnProperty.call(o,q)?o[q]:''}"
+            "var pl=h(R.p)||h(R.np),nw=h(R.np)||h(R.ng),n=pl||h(R.g)||nw;if(!n)return;"
             "document.querySelectorAll('[data-regio]').forEach(function(e){e.textContent=' in '+n});"
-            "var f=document.getElementById('a-plaats');if(R.p[q]&&f&&!f.value)f.value=n;})();</script>")
+            "var f=document.getElementById('a-plaats');if(f&&pl&&!f.value)f.value=pl;"
+            "if(f&&!pl)f.placeholder='';"
+            "var u=document.querySelector('[data-uitgebreid]');if(u&&pl)u.href+=(u.href.indexOf('?')>-1?'&':'?')+'plaats='+encodeURIComponent(pl);"
+            "if(nw){var t=document.querySelector('.actie .hero-tags'),m=document.querySelector('[data-regio-nieuw]');"
+            "if(t)t.hidden=true;if(m){m.querySelector('b').textContent=n;m.hidden=false}}})();</script>")
 
 
 def _body(a):
@@ -257,6 +247,7 @@ def _body(a):
     <p class="lead">{a['lead']}</p>
     <ul class="hero-usps">{usps}</ul>
     <ul class="hero-tags"><li>Flevoland</li><li>Het Gooi</li><li>Veluwe</li><li>Zwolle en Kampen</li><li>Amersfoort</li></ul>
+    <p class="actie-nieuw" data-regio-nieuw hidden>Topschilder is nog nieuw in <b></b>. We zoeken per aanvraag een schilder die bij je klus past. Vinden we er geen, dan laten we je dat weten.</p>
   </div>
   <div>{_form(a)}</div>
 </div>
@@ -265,7 +256,7 @@ def _body(a):
   <div class="grid g2" style="gap:40px;align-items:center">
     <div>
       <span class="badge">Richtprijzen</span>
-      <h2>Wat kost {d['naam'].lower() if a['slug'] != 'keuken-spuiten' else 'keuken spuiten'} ongeveer?</h2>
+      <h2>{a.get('prijs_kop') or f"Wat kost {d['naam'].lower() if a['slug'] != 'keuken-spuiten' else 'keuken spuiten'} ongeveer?"}</h2>
       {prijzen}
     </div>
     <div>{foto_kader(f['hero'], "(max-width:760px) calc(100vw - 40px), 540px")}</div>

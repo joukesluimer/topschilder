@@ -81,6 +81,10 @@ def _alle_fotos():
     fs.update(NIEUW)
     # seo-ronde december: deze galerijfoto hoort bij het artikel over garagedeuren
     fs.update({f["naam"]: f for f in FOTOS_GALERIJ if "garagedeuren" in f["naam"]})
+    # seo-uur 14 december: idem voor antraciet kozijnen, houten vloer, dakpannen en lambrisering
+    fs.update({f["naam"]: f for f in FOTOS_GALERIJ if f["naam"] in (
+        "villa-creme-gevel-hoge-naarderweg-hilversum", "interieur-woonkamer-witte-wanden-visgraatvloer",
+        "jaren30-rij-woningen-oranje-daken-hilversum", "interieur-kamer-en-suite-witte-deuren-leiden")})
     return fs
 
 
@@ -147,6 +151,7 @@ def _artikel(a, write, today):
     stappen = "".join(f"<li><strong>{t}.</strong> {p}</li>" for t, p in a["stappen"])
     bronnen = "".join(f'<li><a href="{htmllib.escape(u)}" rel="nofollow noopener">{htmllib.escape(lab)}</a></li>'
                       for lab, u in a["bronnen"])
+    bronnen = f'<h2>Bronnen</h2>\n  <ul style="font-size:.9rem">{bronnen}</ul>' if bronnen else ""
     extra = "".join(f'<li><a href="{u}">{t}</a></li>' for u, t in a.get("extra_links", []))
     verder = "".join(f"<li>{_link(s)}</li>" for s in a["gerelateerd"]) + extra
     faq_html, faq_ld = faq_blok(a["faq"], "Veelgestelde vragen")
@@ -170,8 +175,7 @@ def _artikel(a, write, today):
   <h2 id="stappen">Stap voor stap</h2>
   <ol>{stappen}</ol>
   {_kosten_blok(a)}
-  <h2>Bronnen</h2>
-  <ul style="font-size:.9rem">{bronnen}</ul>
+  {bronnen}
   <p><small>Technische gegevens verschillen per product en per versie van het technische blad. Volg altijd de aanwijzingen op het blik of in het actuele blad van de verf die je gebruikt.</small></p>
   <h2>Verder lezen</h2>
   <ul>{verder}</ul>
@@ -222,7 +226,7 @@ def _hub(write, today):
   <div class="narrow prose">
     <span class="badge">Kennisbank</span>
     <h1>Kennisbank schilderwerk</h1>
-    <p class="lead">Praktische uitleg over verf, voorbereiding, schade en offertes. Of je nu zelf de kwast oppakt of een schilder inhuurt: hier lees je hoe het hoort, met stappenplannen en bronnen.</p>
+    <p class="lead">Praktische uitleg over verf, voorbereiding, schade en offertes. Of je nu zelf de kwast oppakt of een schilder inhuurt: hier lees je hoe het hoort, met stappenplannen.</p>
     {foto(HUB_FOTO, "(max-width:760px) calc(100vw - 40px), 720px", boven_vouw=True)}
   </div>
   {blokken}

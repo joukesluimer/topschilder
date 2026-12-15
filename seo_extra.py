@@ -126,7 +126,13 @@ _GEKOZEN = {}
 # Anders verschuiven ook de proefpagina's die niet mogen veranderen (zie SEO-RONDE-DEC.md). De nieuwe
 # artikelen krijgen hun links uit gewone tekst. Na de meting kan deze regel leeg.
 _BUITEN_VERDELING = {"/kennisbank/keuken-wrappen-of-spuiten/", "/kennisbank/spachtelputz-verven/",
-                     "/kennisbank/garagedeur-verven/", "/kennisbank/betonlook-verf/"}
+                     "/kennisbank/garagedeur-verven/", "/kennisbank/betonlook-verf/",
+                     "/kennisbank/badkamer-verven/", "/kennisbank/ral-7016-antraciet-kozijnen/",
+                     "/kennisbank/hoogglans-zijdeglans-of-mat/", "/kennisbank/metaal-en-stalen-kozijnen-verven/",
+                     "/kennisbank/mdf-en-plinten-verven/", "/kennisbank/houten-vloer-en-laminaat-verven/",
+                     "/kennisbank/kit-overschilderen/", "/kennisbank/muur-voorstrijken/", "/kennisbank/muur-verven/",
+                     "/kennisbank/kast-en-meubels-verven/", "/kennisbank/dakpannen-coaten/",
+                     "/kennisbank/lambrisering-en-schroten-verven/", "/kennisbank/verfvlekken-verwijderen/"}
 
 
 def gerelateerd(pad, html, n=6):

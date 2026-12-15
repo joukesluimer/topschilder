@@ -15,7 +15,7 @@ Verzin hier geen feiten. Wat niet te onderbouwen is, laat je weg.
 
 from data import DIENSTEN, PRIJSINDEX, lokale_prijs
 from plaats_cijfers import CIJFERS, META
-from lokaal_bronnen import KLEUR, TIJDVAKKEN, TIJDVAK_BRONNEN
+from lokaal_bronnen import KLEUR, PRAKTIJK, TIJDVAKKEN, TIJDVAK_BRONNEN
 
 # slug -> zoekvolume 'schilder <plaats>' (Semrush nl, november 2026)
 VOLUME = {"amersfoort": 1300, "almere": 720, "zwolle": 590, "lelystad": 320, "hilversum": 320,
@@ -352,6 +352,22 @@ def kleur_blok(p, kort=False):
   <p>{monument_zin(p, mon, gez)}</p>"""
 
 
+def praktijk_blok(p):
+    """Steigerregels en monumentensubsidie van de gemeente (seo-uur). Alleen waar we de bron zelf gelezen hebben."""
+    x = PRAKTIJK.get(p["slug"])
+    if not x:
+        return ""
+    rijen = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td></tr>' for a, b in x["rijen"])
+    tabel = f'<div class="tablewrap"><table class="lt-klimaat"><tbody>{rijen}</tbody></table></div>' if rijen else ""
+    na = f'<p style="margin-top:18px">{x["na"]}</p>' if x["na"] else ""
+    sub = f"<h3>Subsidie voor je monument in {p['naam']}</h3><p>{x['subsidie']}</p>" if x["subsidie"] else ""
+    return f"""<h3>Een steiger op straat in {p['naam']}</h3>
+  <p>{x['steiger']}</p>
+  {tabel}
+  {na}
+  {sub}"""
+
+
 def prijs_blok(p):
     idx = PRIJSINDEX.get(p["provincie"], 1.0)
     rijen = []
@@ -382,6 +398,8 @@ def bronnen_top(p):
     ]
     if k.get("bron"):
         delen.append(k["bron"])
+    if p["slug"] in PRAKTIJK:
+        delen.append(PRAKTIJK[p["slug"]]["bron"] + ", gelezen op 14 december 2026")
     delen.append("kozijnen per bouwperiode: " + TIJDVAK_BRONNEN)
     delen.append("afstanden hemelsbreed zijn afgeronde schattingen; prijzen: landelijke richtprijs van Topschilder maal regiofactor")
     selectie = ("Zoekvolume en selectie: Semrush, november 2026." if p["slug"] in VOLUME else
@@ -401,6 +419,7 @@ def lokaal_sectie(p):
   {wijk_tabel_top(p)}
   {klimaat_blok(p)}
   {kleur_blok(p)}
+  {praktijk_blok(p)}
   {prijs_blok(p)}
   {bronnen_top(p)}
 </div></section>"""
@@ -429,6 +448,8 @@ def lokaal_dienst_blok(d, p):
             kb = kleur_blok(p, kort=True)
             if kb:
                 zinnen.append(kb)
+            if p["slug"] in PRAKTIJK:
+                zinnen.append(PRAKTIJK[p["slug"]]["kort"])
         else:
             zinnen.append("Houtrot begint waar water blijft staan: onderdorpels, kozijnhoeken en de onderkant van deuren. "
                           "Met zoveel regendagen loont het om die plekken elk voorjaar even te prikken.")

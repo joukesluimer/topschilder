@@ -25,6 +25,8 @@ import json
 import os
 import re
 
+import meetproef
+from components import kort_formulier
 from data import DIENSTEN, PLAATSEN
 from kosten_data import KOSTEN
 
@@ -35,7 +37,29 @@ KOSTEN_BY = {k["slug"]: k for k in KOSTEN}
 
 STAPNAMEN = ["Je klus", "Adres en pand", "Omvang en planning", "Je gegevens"]
 
-TELLER = {"form": 0, "kosten": 0}
+# Pagina's waar het formulier ver onderaan staat. Daar komt op desktop een balk onderin, en de
+# dienst wordt vast gekozen als die uit het onderwerp volgt (None = laat de bezoeker kiezen).
+# Waarde: (dienst-slug of None, kop van de balk).
+ROUTE = {
+    "/kleuradvies/": (None, "Kleur gekozen? Vraag tot 3 offertes aan"),
+    "/kleuradvies/kozijnen/": ("buitenschilderwerk", "Tot 3 offertes voor je kozijnen"),
+    "/kleuradvies/voordeur/": ("buitenschilderwerk", "Tot 3 offertes voor je voordeur"),
+    "/kleuradvies/keuken-en-hal/": (None, "Tot 3 offertes voor je keuken of hal"),
+    "/kleuradvies/kleurcombinaties/": (None, "Kleuren gekozen? Vraag tot 3 offertes aan"),
+    "/kleuradvies/kleurtrends/": ("binnenschilderwerk", "Tot 3 offertes voor je nieuwe kleur"),
+    "/onderhoudscheck/": ("buitenschilderwerk", "Tot 3 offertes voor je buitenwerk"),
+    "/onderhoudskalender/": ("buitenschilderwerk", "Tot 3 offertes voor je buitenwerk"),
+    "/schilderweer/": ("buitenschilderwerk", "Tot 3 offertes voor je buitenwerk"),
+    "/verfcalculator/": ("binnenschilderwerk", "Liever laten doen? Vraag tot 3 offertes aan"),
+    "/kleuren-kiezen/": ("buitenschilderwerk", "Tot 3 offertes voor deze kleuren"),
+    "/tools/gevelkleur/": ("buitenschilderwerk", "Tot 3 offertes voor je gevel"),
+}
+# Deze pagina's veranderen tot de meting in januari 2027 niet, dus ook geen balk of formulier.
+MEETPROEF = set(meetproef.PAGINAS)
+assert not MEETPROEF & set(ROUTE), "pagina uit de meetproef krijgt een balk"
+
+TELLER = {"form": 0, "kosten": 0, "artikel": 0}
+ROUTE_GEZIEN = set()
 
 
 def _esc(s):
@@ -72,11 +96,11 @@ def context(path):
 # ---------------------------------------------------------------------------
 
 HULP = [
-    ('autocomplete="postal-code">',
-     'autocomplete="postal-code" aria-describedby="cv-h-pc">'
+    ('autocomplete="postal-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10" enterkeyhint="next">',
+     'autocomplete="postal-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10" enterkeyhint="next" aria-describedby="cv-h-pc">'
      '<small class="cv-hulp" id="cv-h-pc">Alleen om schilders in jouw buurt te vinden.</small>'),
-    ('<label>Hoe groot is de klus ongeveer?</label>',
-     '<label>Hoe groot is de klus ongeveer?</label>'
+    ('>Hoe groot is de klus ongeveer?</span>',
+     '>Hoe groot is de klus ongeveer?</span>'
      '<small class="cv-hulp">Een schatting is genoeg. De schilder vraagt zelf naar de details.</small>'),
     ('autocomplete="email" placeholder="naam@email.nl">',
      'autocomplete="email" placeholder="naam@email.nl" aria-describedby="cv-h-mail">'
@@ -118,6 +142,71 @@ def _formulier(html, open_na):
                             + NA_AANVRAAG.format(open=" open" if open_na else ""), 1)
         TELLER["form"] += 1
     return html
+
+
+# ---------------------------------------------------------------------------
+# Kennisbank en gidsen: kort formulier in plaats van alleen een knop
+# ---------------------------------------------------------------------------
+
+CTA_EINDE = re.compile(
+    r'<section class="section">\s*<div class="wrap">\s*<div class="cta">\s*<h2>(.*?)</h2>\s*<p>(.*?)</p>\s*'
+    r'<a class="btn btn-primary btn-lg" href="/offerte-aanvragen/">.*?</a>\s*</div>\s*</div>\s*</section>', re.S)
+# Welke klus staat bovenaan in de lijst? Alles wat hier niet staat: binnenschilderwerk.
+EERST = {
+    "buitenschilderwerk": {"garagedeur-verven", "hoe-vaak-buitenschilderwerk", "kozijnen-schuren-en-voorbereiden",
+                           "oude-verf-verwijderen", "sikkens-sigma-of-histor", "verf-bladdert-af", "voordeur-schilderen",
+                           "welke-verf-voor-kozijnen", "wanneer-buiten-schilderen", "verfschade-en-garantie",
+                           "grondverf-of-voorlak"},
+    "houtrot-reparatie": {"houtrot-herkennen-en-herstellen"},
+    "spuitwerk": {"keuken-wrappen-of-spuiten"},
+    "behangen": {"behang-verven", "behang-verwijderen", "renovlies-of-glasvlies"},
+}
+
+# Overzichten met prijzen of diensten: wie hier is, zoekt vaak al een schilder.
+OVERZICHT = {"/prijzen/": "Weten wat het bij jou kost? Vraag tot 3 offertes aan",
+             "/kosten/": "Weten wat het bij jou kost? Vraag tot 3 offertes aan",
+             "/schilderwerk/": "Klus gekozen? Vraag tot 3 offertes aan"}
+
+
+def _artikel(path, html):
+    """(html, balk). Vervangt het slotblok van een artikel door een formulier van 2 stappen."""
+    delen = path.strip("/").split("/")
+    artikel = len(delen) == 2 and delen[0] in ("kennisbank", "gids")
+    if (not artikel and path not in OVERZICHT) or path in MEETPROEF:
+        return html, ""
+    if delen[-1] == "schilderwerk-vve":  # een bestuur heeft meer te vertellen dan het korte formulier vraagt
+        html, n = CTA_EINDE.subn(
+            lambda m: m.group(0).replace(m.group(1), "Offertes voor jullie VvE?", 1).replace(
+                m.group(2), "Er is een apart formulier voor besturen, met ruimte voor het aantal appartementen en wat er moet gebeuren.", 1
+            ).replace('href="/offerte-aanvragen/"', 'href="/schilder-voor-vve-en-verhuur/?voor=vve"', 1), html, count=1)
+        assert n == 1, f"slotblok niet gevonden op {path}"
+        return html, ""
+    eerst = next((d for d, s in EERST.items() if delen[-1] in s), "binnenschilderwerk")
+    namen = [DIENST_NAAM[eerst]] + [n for s, n in DIENST_NAAM.items() if s != eerst]
+    form = kort_formulier("Wat wil je laten doen?", "dienst", [(n, n) for n in namen],
+                          kop='<p class="cv-kort-kop">Ontvang tot 3 offertes</p>')
+
+    def blok(m):
+        return f"""<section class="section soft cv-kort">
+<div class="wrap"><div class="grid g2">
+  <div>
+    <h2>{m.group(1)}</h2>
+    <p>{m.group(2)}</p>
+    <ul class="checklist">
+      <li>Gratis en vrijblijvend</li>
+      <li>Maximaal drie schilders krijgen je gegevens</li>
+      <li>Jij kiest zelf, en je mag alles afwijzen</li>
+    </ul>
+  </div>
+  <div>{form}
+    <p class="cv-kort-meer"><a href="/offerte-aanvragen/" data-uitgebreid>Meer details kwijt? Gebruik het uitgebreide formulier</a></p>
+  </div>
+</div></div>
+</section>"""
+    html, n = CTA_EINDE.subn(blok, html, count=1)
+    assert n == 1, f"slotblok niet gevonden op {path}"
+    TELLER["artikel"] += 1
+    return html, OVERZICHT.get(path, "Liever laten doen? Vraag tot 3 offertes aan")
 
 
 # ---------------------------------------------------------------------------
@@ -179,7 +268,12 @@ def verrijk(path, html):
         return html
     soort, dienst, plaats, kosten_slug = context(path)
 
-    attrs = f' data-cv="{soort}"'
+    html, balk = _artikel(path, html)
+    attrs = f' data-cv="{soort}"' + (f' data-balk="{balk}"' if balk else "")
+    if path in ROUTE and 'id="offerte"' in html:
+        dienst, balk = ROUTE[path]
+        attrs += f' data-balk="{_esc(balk)}"'
+        ROUTE_GEZIEN.add(path)
     if dienst and "data-dienst=" not in html[:html.find("<body") + 400]:
         attrs += f' data-dienst="{_esc(DIENST_NAAM[dienst])}" data-dienst-kort="{_esc(DIENST_KORT[dienst])}"'
     if plaats:
@@ -198,19 +292,21 @@ def verrijk(path, html):
 
 
 def schrijf_js(out):
+    assert ROUTE_GEZIEN == set(ROUTE), f"geen formulier op: {set(ROUTE) - ROUTE_GEZIEN}"
     for sub, naam, inhoud in (("js", "conversie.js", JS), ("css", "conversie.css", CSS)):
         d = os.path.join(out, "assets", sub)
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, naam), "w", encoding="utf-8") as f:
             f.write(inhoud)
     print(f"  conversie: {TELLER['form']} formulieren met hulpteksten, "
-          f"{TELLER['kosten']} kostenpagina's met tussenstap")
+          f"{TELLER['kosten']} kostenpagina's met tussenstap, "
+          f"{TELLER['artikel']} pagina's met kort formulier onderaan")
 
 
 CSS = r"""/* Conversie-sessie: voortgang, hulpteksten, na-aanvraag, kosten-tussenstap, sticky */
 .cv-stap{margin:-14px 0 16px;font-size:.84rem;font-weight:600;color:var(--muted,#6b5d4d)}
 .cv-hulp{display:block;margin-top:5px;font-size:.8rem;line-height:1.35;color:var(--muted,#6b5d4d)}
-.field > label + .cv-hulp{margin:-4px 0 8px}
+.field > .vraag + .cv-hulp,.field > label + .cv-hulp{margin:-4px 0 8px}
 .cv-klus{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.35;margin:0 0 14px;padding:9px 12px;border-radius:10px;background:var(--accent-soft,#fff1e0);font-size:.9rem}
 .cv-klus button{background:none;border:0;padding:0;color:var(--accent-dark,#a04f00);text-decoration:underline;font:inherit;cursor:pointer}
 .cv-na{margin-top:14px;background:#fff;border:1px solid var(--line,#eadfce);border-radius:var(--radius-lg,16px);padding:14px 18px;color:var(--body,#3b3024);font-size:.92rem}
@@ -233,6 +329,19 @@ CSS = r"""/* Conversie-sessie: voortgang, hulpteksten, na-aanvraag, kosten-tusse
 .cv-exit p{margin:0 0 12px;font-size:.92rem}
 .cv-exit p strong{display:block;font-size:1.02rem;margin-bottom:4px;color:var(--ink,#22180e)}
 .cv-exit .x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:1.3rem;line-height:1;cursor:pointer;color:var(--muted,#6b5d4d);padding:4px}
+.cv-kort-kop{font-size:1.32rem;line-height:1.25;font-weight:800;color:var(--ink,#22180e);margin:0 0 .25em}
+.cv-kort .g2{align-items:start}
+.cv-kort-meer{margin:12px 0 0;font-size:.9rem;text-align:center}
+@media(max-width:980px){.cv-kort .checklist{display:none}.cv-kort .g2{gap:8px}}
+.cv-balk{display:none}
+@media(min-width:981px){
+  .cv-balk{display:flex;align-items:center;gap:18px;position:fixed;left:50%;bottom:20px;z-index:55;max-width:calc(100vw - 48px);padding:12px 12px 12px 20px;background:#fff;border:1px solid var(--line,#eadfce);border-radius:14px;box-shadow:0 14px 44px rgba(40,25,5,.22);transform:translate(-50%,140%);opacity:0;visibility:hidden;transition:transform .3s ease,opacity .3s ease,visibility .3s}
+  .cv-balk.in{transform:translate(-50%,0);opacity:1;visibility:visible}
+}
+.cv-balk p{margin:0;font-size:.88rem;line-height:1.35;color:var(--muted,#6b5d4d)}
+.cv-balk strong{display:block;font-size:1rem;color:var(--ink,#22180e)}
+.cv-balk .btn{white-space:nowrap}
+.cv-balk .x{background:none;border:0;font-size:1.3rem;line-height:1;cursor:pointer;color:var(--muted,#6b5d4d);padding:8px}
 .sticky-cta.cv-weg{transform:translateY(120%);opacity:0;pointer-events:none}
 @media(max-width:980px){
   .cv-offerte .g2 > div:first-child{display:contents}
@@ -243,7 +352,7 @@ CSS = r"""/* Conversie-sessie: voortgang, hulpteksten, na-aanvraag, kosten-tusse
   .cv-offerte .g2 > div:last-child{order:2}
   .cv-offerte .g2 > div:first-child > h1,.cv-offerte .g2 > div:first-child > .lead{margin-bottom:0}
 }
-@media(prefers-reduced-motion:reduce){.cv-exit{transition:none}}
+@media(prefers-reduced-motion:reduce){.cv-exit,.cv-balk{transition:none}}
 """
 
 
@@ -276,7 +385,7 @@ JS = r"""/* Conversie-sessie: context vasthouden, slimmer voorvullen, voortgang,
     return "/offerte-aanvragen/?" + q.toString();
   }
   [].forEach.call(document.querySelectorAll('a[href="/offerte-aanvragen/"]'), function (a) {
-    if (a.hasAttribute("data-cv-door")) return;
+    if (a.hasAttribute("data-cv-door") || a.hasAttribute("data-uitgebreid")) return;
     // Staat er een formulier op deze pagina, dan blijf je hier: geen nieuwe pagina, geen context kwijt.
     a.href = heeftForm ? "#offerte" : offerteUrl();
   });
@@ -354,13 +463,96 @@ JS = r"""/* Conversie-sessie: context vasthouden, slimmer voorvullen, voortgang,
           if (terug) terug.click();
         });
         stappen[1].insertBefore(chip, stappen[1].firstChild);
-        form.querySelectorAll("input[name=dienst]").forEach(function (r) {
-          r.addEventListener("change", function () { chip.querySelector("strong").textContent = r.value; });
-        });
+        var chipBij = function () {
+          var k = form.querySelector("input[name=dienst]:checked");
+          if (k) chip.querySelector("strong").textContent = k.value;
+        };
+        form.addEventListener("change", chipBij);
+        form.addEventListener("cv:ingevuld", chipBij);
       }
     }
     bijwerken();
   });
+
+  /* ---------- tools en kleuradvies: keuzes meenemen, balk op desktop ---------- */
+  var offerte = document.getElementById("offerte");
+  var toolKnop = function () {
+    return [].filter.call(document.querySelectorAll('[data-act="offerte"], .ohc-naar-offerte, [data-offerte]'),
+      function (b) { return b.offsetWidth > 0 && !b.closest("#offerte"); })[0] || null;
+  };
+  if (offerte && ds.balk) {
+    var formulier = offerte.querySelector("form[data-wizard]");
+    // Een gedeeld ontwerp staat achter het hekje. Tools zetten bij het laden ook zelf een hekje in
+    // de adresbalk, dus kijk naar het adres waarmee de pagina is geopend.
+    var nav = window.performance && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+    var gebruikt = ((nav && nav.name || "").split("#")[1] || "").length > 12;
+    var begonnen = false;
+    var buiten = "header, footer, .cv-balk, .sticky-cta, .faq, #offerte";
+    var meet = function (e) {
+      if (!e.isTrusted || !e.target.closest) return;
+      if (e.target.closest("#offerte")) { if (e.type !== "click") begonnen = true; return; }
+      if (e.target.closest(buiten) || !e.target.closest("button, input, select, label, svg")) return;
+      gebruikt = true; tekstBij();
+    };
+    ["click", "input", "change"].forEach(function (t) { document.addEventListener(t, meet, true); });
+
+    var balk = document.createElement("div");
+    balk.className = "cv-balk"; balk.setAttribute("role", "region"); balk.setAttribute("aria-label", "Offertes aanvragen");
+    balk.innerHTML = '<p><strong></strong><span></span></p><a class="btn btn-primary" href="#offerte">Start je aanvraag</a>' +
+      '<button type="button" class="x" aria-label="Balk sluiten">×</button>';
+    balk.querySelector("strong").textContent = ds.balk;
+    var tekstBij = function () {
+      balk.querySelector("span").textContent = gebruikt && !begonnen && toolKnop()
+        ? "Je keuzes nemen we mee in het formulier." : "Gratis en vrijblijvend.";
+    };
+    tekstBij();
+
+    // Elke knop naar het formulier neemt de uitkomst van de tool mee. Wie al aan het invullen is,
+    // houdt wat er staat.
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href="#offerte"]');
+      var knop = toolKnop();
+      if (a && a !== knop && gebruikt && !begonnen && knop) { e.preventDefault(); knop.click(); }
+      setTimeout(function () { if (formulier) formulier.dispatchEvent(new Event("cv:ingevuld")); }, 0);
+    });
+
+    if (!lees("cv_balk_weg") && "IntersectionObserver" in window) {
+      document.body.appendChild(balk);
+      var bezet = new Set(), weg = false;
+      var toon = function () {
+        var aan = !weg && !bezet.size && window.scrollY > 500;
+        if (aan) tekstBij();
+        balk.classList.toggle("in", aan);
+      };
+      var kijk = new IntersectionObserver(function (es) {
+        es.forEach(function (x) { if (x.isIntersecting) bezet.add(x.target); else bezet.delete(x.target); });
+        toon();
+      });
+      [].forEach.call(document.querySelectorAll('#offerte, .cta, .footer, [data-act="offerte"], .ohc-naar-offerte, [data-offerte]'),
+        function (el) { kijk.observe(el); });
+      window.addEventListener("scroll", toon, { passive: true });
+      balk.querySelector(".x").addEventListener("click", function () { weg = true; bewaar("cv_balk_weg", "1"); toon(); });
+    }
+  }
+
+  /* ---------- offertecheck: wie ook offertes wil, kan die meteen aanvragen ----------
+     De check zelf heeft geen telefoonnummer, postcode of klus. Daar kan geen schilder mee verder. */
+  var check = document.querySelector('form[data-table="offerte_checks"]');
+  var klaar = check && (check.closest(".formcard") || check.parentNode).querySelector(".success");
+  if (klaar && window.MutationObserver) {
+    new MutationObserver(function () {
+      var ja = check.querySelector('input[name=ook_offertes]:checked');
+      if (!klaar.classList.contains("show") || !ja || ja.value.indexOf("Ja") !== 0 || klaar.querySelector(".cv-ook")) return;
+      var pl2 = check.querySelector("input[name=plaats]");
+      var blok = document.createElement("div");
+      blok.className = "cv-ook";
+      blok.innerHTML = "<p><strong>Je wilt ook offertes vergelijken.</strong> Daarvoor hebben de schilders nog je klus en telefoonnummer nodig. Dat duurt ongeveer een minuut.</p>" +
+        '<p><a class="btn btn-primary">Vraag tot 3 offertes aan</a></p>';
+      blok.querySelector("a").href = "/offerte-aanvragen/?via=offertecheck" +
+        (pl2 && pl2.value ? "&plaats=" + encodeURIComponent(pl2.value.trim().slice(0, 60)) : "");
+      klaar.appendChild(blok);
+    }).observe(klaar, { attributes: true, attributeFilter: ["class"] });
+  }
 
   /* ---------- kostenpagina: tussenstap ---------- */
   var bj = document.getElementById("bij-jou");

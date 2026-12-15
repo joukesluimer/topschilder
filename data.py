@@ -4,6 +4,8 @@ Contentmodel voor Topschilder.nl
 Alles wat je aanpast in dit bestand rolt automatisch door de hele site.
 """
 
+import datetime
+
 SITE = {
     "naam": "Topschilder",
     "domein": "topschilder.nl",
@@ -17,6 +19,9 @@ SITE = {
     "provincie_hq": "Flevoland",
     "oprichting": "2026",
 }
+# Jaartal in de footer: "2026", en vanaf het volgende jaar "2026–2027".
+_JAAR = str(datetime.date.today().year)
+SITE["jaren"] = SITE["oprichting"] if _JAAR == SITE["oprichting"] else f"{SITE['oprichting']}–{_JAAR}"
 
 # ---------------------------------------------------------------------------
 # DIENSTEN

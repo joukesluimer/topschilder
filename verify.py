@@ -168,6 +168,15 @@ for u in indexeerbaar:
     if '"FAQPage"' in h and "<details" not in h:
         problems.append(f"{u}: FAQPage-schema maar geen zichtbare vragen")
 
+# 7. meetproef: deze pagina's blijven tot de meting in januari 2027 gelijk (zie meetproef.py)
+import datetime, meetproef
+anders = meetproef.controleer(pages)
+print(f"\n--- Meetproef ---\n  {len(meetproef.PAGINAS) - len(anders)} van {len(meetproef.PAGINAS)} pagina's ongewijzigd")
+for u in anders:
+    if datetime.date.today().isoformat() <= meetproef.TOT:
+        problems.append(f"{u}: gewijzigd tijdens de meetproef")
+        print(f"  {u} is gewijzigd. Bewust? Zie meetproef.py")
+
 # sitemap-check
 sm = open(os.path.join(SITE, "sitemap.xml"), encoding="utf-8").read()
 locs = re.findall(r"<loc>https://topschilder\.nl(.*?)</loc>", sm)
