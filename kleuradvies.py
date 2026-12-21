@@ -16,6 +16,7 @@ niet hoeft te veranderen. Gekozen onderwerpen en zoekvolumes: zie het docstring 
 kleuradvies_teksten.py.
 """
 
+from meetproef import PAGINAS as MEETPROEF  # tot 20-01-2027 de oude formulierversie
 import os
 import re
 
@@ -143,7 +144,7 @@ def _cta(p):
         <li><strong>Vraag om een proefvlak.</strong> Een goede schilder zet de kleur eerst op een klein stuk, zodat je hem in je eigen licht ziet.</li>
       </ul>
     </div>
-    <div>{offerte_form(p.get('form_kop', 'Offerte voor je nieuwe kleur'), "Gratis · vrijblijvend · maximaal 3 schilders")}</div>
+    <div>{offerte_form(p.get('form_kop', 'Offerte voor je nieuwe kleur'), "Gratis · vrijblijvend · maximaal 3 schilders", stappen=4 if f"{PAD}{p.get('slug')}/" in MEETPROEF else 3)}</div>
   </div>
 </div></section>"""
 

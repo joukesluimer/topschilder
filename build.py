@@ -1148,16 +1148,16 @@ def aanmeld_formulier(tarieven="/voor-schilders/#tarieven"):
             </div>
             <div class="field">
               <label>Welk werk doe je? <span class="hint">— meerdere mogelijk</span></label>
-              <div class="choice">{dienstopties}</div>
+              <div class="choice klein">{dienstopties}</div>
             </div>
             <div class="row2">
               <div class="field">
                 <label for="s-contact">Je naam</label>
-                <input type="text" id="s-contact" name="contactpersoon" required autocomplete="name">
+                <input type="text" id="s-contact" name="contactpersoon" required autocomplete="name" autocapitalize="words" enterkeyhint="next">
               </div>
               <div class="field">
                 <label for="s-tel">Telefoonnummer</label>
-                <input type="tel" id="s-tel" name="telefoon" required autocomplete="tel">
+                <input type="tel" id="s-tel" name="telefoon" required autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="06 12345678">
               </div>
             </div>
             <div class="err"></div>
@@ -1166,21 +1166,21 @@ def aanmeld_formulier(tarieven="/voor-schilders/#tarieven"):
           <div class="step">
             <div class="field">
               <label for="s-bedrijf">Bedrijfsnaam</label>
-              <input type="text" id="s-bedrijf" name="bedrijfsnaam" required autocomplete="organization">
+              <input type="text" id="s-bedrijf" name="bedrijfsnaam" required autocomplete="organization" autocapitalize="words" enterkeyhint="next">
             </div>
             <div class="row2">
               <div class="field">
                 <label for="s-mail">E-mailadres</label>
-                <input type="email" id="s-mail" name="email" required autocomplete="email">
+                <input type="email" id="s-mail" name="email" required autocomplete="email" inputmode="email" enterkeyhint="next" placeholder="naam@bedrijf.nl">
               </div>
               <div class="field">
                 <label for="s-kvk">KvK-nummer <span class="hint">— mag later</span></label>
-                <input type="text" id="s-kvk" name="kvk" inputmode="numeric">
+                <input type="text" id="s-kvk" name="kvk" inputmode="numeric" maxlength="12" enterkeyhint="done" placeholder="8 cijfers">
               </div>
             </div>
             <div class="field">
               <label>Hoeveel aanvragen wil je maximaal per maand?</label>
-              <div class="choice">
+              <div class="choice klein">
                 <label><input type="radio" name="leads_per_maand" value="1-3" data-required><span>1 – 3</span></label>
                 <label><input type="radio" name="leads_per_maand" value="4-8" data-required><span>4 – 8</span></label>
                 <label><input type="radio" name="leads_per_maand" value="Meer, als het er is" data-required><span>Meer, als het er is</span></label>
@@ -2191,6 +2191,12 @@ def build_static_pages():
     <li><strong>Van:</strong> Topschilder</li>
     <li><strong>Waarvoor:</strong> Onthoudt wat je in het aanvraagformulier hebt gekozen (klus, postcode, plaats, soort pand, omvang, planning en omschrijving), zodat je niet opnieuw begint als je even een andere pagina bekijkt. Je naam, e-mailadres en telefoonnummer bewaren we hier niet. De gegevens blijven in je eigen browser tot je de aanvraag verstuurt.</li>
     <li><strong>Hoelang:</strong> Tot je het tabblad sluit. Na het versturen wissen we de antwoorden meteen; alleen je plaats blijft tot je het tabblad sluit</li>
+  </ul>
+  <h3>ts_postvak <small style="font-weight:400">(lokale opslag)</small></h3>
+  <ul>
+    <li><strong>Van:</strong> Topschilder</li>
+    <li><strong>Waarvoor:</strong> Als je een aanvraag, aanmelding of bericht verstuurt, bewaren we die even in je eigen browser, tot hij bij ons is opgeslagen en wij er een mail van hebben gekregen. Valt je verbinding weg of sluit je de pagina te vroeg, dan stuurt de site hem bij je volgende bezoek alsnog. Hierin staan dus ook de gegevens die je invulde, zoals je naam, e-mailadres en telefoonnummer. Ze gaan alleen naar ons, niet naar anderen.</li>
+    <li><strong>Hoelang:</strong> Meestal een paar seconden: we wissen het zodra alles is aangekomen. Hooguit drie dagen</li>
   </ul>
   <h3>_fbp <small style="font-weight:400">(cookie)</small></h3>
   <ul>

@@ -260,7 +260,118 @@ def crumbs(items):
 # Offerteformulier (multi-step)
 # ---------------------------------------------------------------------------
 
-def offerte_form(title="Ontvang gratis tot 3 offertes", sub="Gratis · vrijblijvend · maximaal 3 schilders"):
+def offerte_form(title="Ontvang gratis tot 3 offertes", sub="Gratis · vrijblijvend · maximaal 3 schilders", stappen=3):
+    """Aanvraag in 3 stappen: klus, wat en wanneer, gegevens. Is de klus al bekend, dan begint iemand bij stap 2.
+    stappen=4: de oude versie, alleen voor de meetproefpagina's (tot 20-01-2027)."""
+    if stappen == 4:
+        return _offerte_form_4(title, sub)
+    dienstkeuze = "".join(
+        f'<label><input type="radio" name="dienst" value="{d["naam"]}" data-required><span>{d["naam"]}</span></label>'
+        for d in DIENSTEN
+    )
+    return f"""
+<div class="formcard" id="offerte">
+  <h2>{title}</h2>
+  <p class="sub">{sub}</p>
+  <div class="steps"><div class="on"></div><div></div><div></div></div>
+
+  <form data-wizard data-table="leads" novalidate>
+
+    <div class="step active" data-autoadvance="1">
+      <div class="field" role="radiogroup" aria-labelledby="vraag-1">
+        <span class="vraag" id="vraag-1">Wat wil je laten doen?</span>
+        <div class="choice">{dienstkeuze}</div>
+      </div>
+      <div class="err"></div>
+      <div class="formnav"><button type="button" class="btn btn-primary" data-next>Volgende</button></div>
+    </div>
+
+    <div class="step">
+      <div class="field" role="radiogroup" aria-labelledby="vraag-3">
+        <span class="vraag" id="vraag-3">Hoe groot is de klus ongeveer?</span>
+        <div class="choice klein">
+          <label><input type="radio" name="omvang" value="Klein (1 ruimte / paar kozijnen)" data-required><span>Klein</span></label>
+          <label><input type="radio" name="omvang" value="Gemiddeld (meerdere ruimtes / halve woning)" data-required><span>Gemiddeld</span></label>
+          <label><input type="radio" name="omvang" value="Groot (hele woning)" data-required><span>Groot</span></label>
+          <label><input type="radio" name="omvang" value="Weet ik niet, graag advies" data-required><span>Weet ik nog niet</span></label>
+        </div>
+      </div>
+      <div class="field" role="radiogroup" aria-labelledby="vraag-4">
+        <span class="vraag" id="vraag-4">Wanneer wil je het laten uitvoeren?</span>
+        <div class="choice klein">
+          <label><input type="radio" name="planning" value="Zo snel mogelijk" data-required><span>Zo snel mogelijk</span></label>
+          <label><input type="radio" name="planning" value="Binnen 1-3 maanden" data-required><span>Binnen 1–3 maanden</span></label>
+          <label><input type="radio" name="planning" value="Over 3-6 maanden" data-required><span>Over 3–6 maanden</span></label>
+          <label><input type="radio" name="planning" value="Nog aan het oriënteren" data-required><span>Ik oriënteer me</span></label>
+        </div>
+      </div>
+      <div class="field" role="radiogroup" aria-labelledby="vraag-2">
+        <span class="vraag" id="vraag-2">Om wat voor pand gaat het?</span>
+        <div class="choice klein">
+          <label><input type="radio" name="pandtype" value="Koopwoning" data-required><span>Koopwoning</span></label>
+          <label><input type="radio" name="pandtype" value="Huurwoning" data-required><span>Huurwoning</span></label>
+          <label><input type="radio" name="pandtype" value="Appartement / VvE" data-required><span>Appartement / VvE</span></label>
+          <label><input type="radio" name="pandtype" value="Bedrijfspand" data-required><span>Bedrijfspand</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-oms">Korte omschrijving <span class="hint">— optioneel, maar het levert je scherpere offertes op</span></label>
+        <textarea id="f-oms" name="omschrijving" rows="3" placeholder="Bijvoorbeeld: 8 kozijnen aan de voorzijde, laatste keer geschilderd in 2018, bij twee dorpels zit houtrot."></textarea>
+      </div>
+      <div class="err"></div>
+      <div class="formnav">
+        <button type="button" class="btn btn-ghost" data-prev>Terug</button>
+        <button type="button" class="btn btn-primary" data-next>Volgende</button>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="row2 pc-rij">
+        <div class="field">
+          <label for="f-postcode">Postcode</label>
+          <input type="text" id="f-postcode" name="postcode" placeholder="3892 AA" required autocomplete="postal-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10" enterkeyhint="next">
+        </div>
+        <div class="field">
+          <label for="f-plaats">Plaats</label>
+          <input type="text" id="f-plaats" name="plaats" placeholder="Zeewolde" required autocomplete="address-level2" autocapitalize="words" enterkeyhint="next">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-naam">Naam</label>
+        <input type="text" id="f-naam" name="naam" required autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Voor- en achternaam">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f-mail">E-mailadres</label>
+          <input type="email" id="f-mail" name="email" required inputmode="email" enterkeyhint="next" autocomplete="email" placeholder="naam@email.nl">
+        </div>
+        <div class="field">
+          <label for="f-tel">Telefoonnummer</label>
+          <input type="tel" id="f-tel" name="telefoon" required inputmode="tel" enterkeyhint="send" autocomplete="tel" placeholder="06 12345678">
+        </div>
+      </div>
+      <div class="err"></div>
+      <div class="formnav">
+        <button type="button" class="btn btn-ghost" data-prev>Terug</button>
+        <button type="submit" class="btn btn-primary" data-submit>Verstuur aanvraag</button>
+      </div>
+      <p class="formfoot">Door te versturen ga je akkoord met onze <a href="/voorwaarden/">voorwaarden</a> en <a href="/privacy/">privacyverklaring</a>. Je gegevens gaan naar maximaal 3 schilders uit jouw regio, die ons betalen om je aanvraag te ontvangen. Andere partijen krijgen ze niet.</p>
+    </div>
+  </form>
+
+  <div class="success">
+    <div class="big">{icon('check', 26)}</div>
+    <h2>Aanvraag ontvangen</h2>
+    <p>We zoeken nu schilders in jouw regio die bij deze klus passen. Je krijgt een bevestiging per mail. Daarna nemen de schilders zelf contact met je op. Houd ook je spambox even in de gaten.</p>
+    <p><a class="btn btn-ghost" href="/prijzen/">Bekijk alvast wat schilderwerk kost</a></p>
+  </div>
+</div>"""
+
+
+
+
+def _offerte_form_4(title, sub):
+    """De oude versie in 4 stappen. Alleen voor de kleuradviespagina's in de meetproef (tot 20-01-2027)."""
     dienstkeuze = "".join(
         f'<label><input type="radio" name="dienst" value="{d["naam"]}" data-required><span>{d["naam"]}</span></label>'
         for d in DIENSTEN
@@ -519,7 +630,7 @@ def kort_formulier(vraag, veld, keuzes, vast="", kop="<h2>Ontvang tot 3 offertes
       <div class="formnav"><button type="button" class="btn btn-primary" data-next>Volgende</button></div>
     </div>
     <div class="step">
-      <div class="row2">
+      <div class="row2 pc-rij">
         <div class="field">
           <label for="a-postcode">Postcode</label>
           <input type="text" id="a-postcode" name="postcode" placeholder="3892 AA" required autocomplete="postal-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10" enterkeyhint="next">
@@ -554,7 +665,7 @@ def kort_formulier(vraag, veld, keuzes, vast="", kop="<h2>Ontvang tot 3 offertes
   <div class="success">
     <div class="big">{icon('check', 26)}</div>
     <h2>Aanvraag ontvangen</h2>
-    <p>We zoeken nu schilders in jouw regio die bij deze klus passen. Je krijgt meteen een bevestiging per mail. Daarna nemen de schilders zelf contact met je op. Houd ook je spambox even in de gaten.</p>
+    <p>We zoeken nu schilders in jouw regio die bij deze klus passen. Je krijgt een bevestiging per mail. Daarna nemen de schilders zelf contact met je op. Houd ook je spambox even in de gaten.</p>
     <p><a class="btn btn-ghost" href="/prijzen/">Bekijk alvast wat schilderwerk kost</a></p>
   </div>
 </div>"""

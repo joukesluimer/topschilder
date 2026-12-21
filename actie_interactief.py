@@ -115,7 +115,7 @@ HUIS_JS = r"""<script>
       if(g.tagName==="BUTTON")g.setAttribute("aria-pressed",aan);else{g.classList.toggle("aan",aan);g.querySelector(".t").textContent=aan?"✓":"+";g.querySelectorAll(".v").forEach(function(v){v.setAttribute("fill",aan?v.dataset.n:v.dataset.o)})}});
     oms.value=namen.length?"Aangeklikt: "+regels.join(", ")+". Richtprijs "+eur(van)+" tot "+eur(tot)+".":"";
     var hoofd=Object.keys(per).sort(function(a,b){return per[b]-per[a]})[0];
-    if(!raakt&&hoofd)form.querySelectorAll("[name=dienst]").forEach(function(r){r.checked=r.value===hoofd});
+    if(!raakt&&hoofd){form.querySelectorAll("[name=dienst]").forEach(function(r){r.checked=r.value===hoofd});form.dispatchEvent(new Event("cv:ingevuld"))}
   }
   vak.querySelectorAll("[data-d]").forEach(function(g){g.addEventListener("click",function(){wissel(g.dataset.d)})});
   vak.querySelectorAll("[data-tab]").forEach(function(b){b.addEventListener("click",function(){kant(b.dataset.tab)})});

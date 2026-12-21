@@ -180,6 +180,9 @@ Goed om te weten:
   drie keer als paginabezoek. `binnenkomers` telt alleen bezoek dat van buiten de site komt.
 - Staat de klus al vast via de link, dan begint iemand bij stap 2.
 - Op de actiepagina's, onder de artikelen en op de prijspagina's heeft het formulier twee stappen. Die staan apart (`kort_stap_2`).
+- Sinds de leadsronde van december heeft het lange formulier drie stappen in plaats van vier (alleen de vier
+  kleuradviespagina's uit de meetproef houden tot 20 januari 2027 de oude versie). De kolommen `lang_stap_2` t/m
+  `lang_stap_4` tellen alleen de oude versie. `gestart` en `verstuurd` tellen gewoon alles. Zie `LEADS-RONDE-DEC.md`.
   Welke pagina het was, zie je in `trechter_per_pagina`.
 - Wie een adblocker gebruikt of heeft ingesteld dat hij niet gevolgd wil worden, kan ontbreken.
 - De tabel `leads` blijft leidend voor het aantal aanvragen.
@@ -188,7 +191,8 @@ Goed om te weten:
 
 | Wat er gebeurt | Wat de aanvrager ziet | Wat jij merkt |
 |---|---|---|
-| Opslaan lukt, Make bevestigt de melding niet | Gewoon "Aanvraag ontvangen" | Misschien geen mail. De aanvraag staat in `leads`. Het aantal staat in `trechter_per_week` onder `melding_mislukt` |
+| Opslaan lukt, Make bevestigt de melding niet | "Aanvraag ontvangen", met de zin dat de bevestigingsmail later kan komen of kan ontbreken | Misschien geen mail. De aanvraag staat in `leads`. Het aantal staat in `trechter_per_week` onder `melding_mislukt`. Komt de aanvrager binnen drie dagen terug op de site, dan gaat de melding alsnog: onderwerp eindigt op "(nagezonden)" |
+| Aanvrager sluit de pagina of wisselt van app terwijl het opslaan nog loopt | Niets meer | Een mail die begint met "Controleer in Supabase:". Staat de aanvraag niet in `leads`, zet hem dan over uit de mail |
 | Opslaan mislukt | Een melding, met een knop om de gegevens te mailen | Een mail met "LET OP, niet opgeslagen". Kijk eerst in `leads` of de aanvraag er toch staat |
 | Aanvrager verstuurt dezelfde aanvraag opnieuw | "Aanvraag ontvangen" | Eén regel in `leads` en geen tweede mail als de eerste is aangekomen |
 | Aanvrager past iets aan en verstuurt opnieuw | "Aanvraag ontvangen" | Soms twee mails: de laatste telt |

@@ -35,7 +35,8 @@ DIENST_KORT = {d["slug"]: d.get("naam_kort", d["naam"]) for d in DIENSTEN}
 PLAATS_NAAM = {p["slug"]: p["naam"] for p in PLAATSEN}
 KOSTEN_BY = {k["slug"]: k for k in KOSTEN}
 
-STAPNAMEN = ["Je klus", "Adres en pand", "Omvang en planning", "Je gegevens"]
+STAPNAMEN = ["Je klus", "Adres en pand", "Omvang en planning", "Je gegevens"]  # oude versie (meetproef)
+STAPNAMEN_3 = ["Je klus", "Wat en wanneer", "Je gegevens"]
 
 # Pagina's waar het formulier ver onderaan staat. Daar komt op desktop een balk onderin, en de
 # dienst wordt vast gekozen als die uit het onderwerp volgt (None = laat de bezoeker kiezen).
@@ -125,6 +126,7 @@ FORM_EINDE = ('<p><a class="btn btn-ghost" href="/prijzen/">Bekijk alvast wat sc
               '  </div>\n</div>')
 
 STEPS_DIV = '<div class="steps"><div class="on"></div><div></div><div></div><div></div></div>'
+STEPS_DIV_3 = '<div class="steps"><div class="on"></div><div></div><div></div></div>'
 
 
 def _formulier(html, open_na):
@@ -132,11 +134,12 @@ def _formulier(html, open_na):
         return html
     for oud, nieuw in HULP:
         html = html.replace(oud, nieuw)
-    html = html.replace(
-        STEPS_DIV,
-        STEPS_DIV.replace('<div class="steps">', '<div class="steps" aria-hidden="true">')
-        + f'<p class="cv-stap" aria-live="polite" data-namen="{_esc(json.dumps(STAPNAMEN))}">'
-          f'Stap 1 van 4 · {STAPNAMEN[0]}</p>')
+    for div, namen in ((STEPS_DIV, STAPNAMEN), (STEPS_DIV_3, STAPNAMEN_3)):
+        html = html.replace(
+            div,
+            div.replace('<div class="steps">', '<div class="steps" aria-hidden="true">')
+            + f'<p class="cv-stap" aria-live="polite" data-namen="{_esc(json.dumps(namen))}">'
+              f'Stap 1 van {len(namen)} · {namen[0]}</p>')
     if FORM_EINDE in html:
         html = html.replace(FORM_EINDE, FORM_EINDE + "\n"
                             + NA_AANVRAAG.format(open=" open" if open_na else ""), 1)
@@ -448,11 +451,17 @@ JS = r"""/* Conversie-sessie: context vasthouden, slimmer voorvullen, voortgang,
     var pl = form.querySelector("input[name=plaats]");
     if (pl && !pl.value && plaats) pl.value = plaats.slice(0, 60);
 
-    // Dienst al bekend (pagina of link)? Sla stap 1 over en laat zien wat er gekozen is.
+    // Dienst al bekend (pagina, link of wat iemand op de pagina aantikte)? Sla stap 1 over en laat
+    // zien wat er gekozen is. Ook later: zodra het formulier in beeld komt, als niemand er nog aan zat.
+    var aangeraakt = false, overgeslagen = false;
+    form.addEventListener("pointerdown", function () { aangeraakt = true; }, true);
+    form.addEventListener("keydown", function () { aangeraakt = true; }, true);
+    function slaOver() {
     var gekozen = form.querySelector("input[name=dienst]:checked");
-    if (gekozen && stappen[0] && stappen[0].classList.contains("active")) {
+    if (!overgeslagen && !aangeraakt && gekozen && stappen[0] && stappen[0].classList.contains("active")) {
       var volgende = stappen[0].querySelector("[data-next]");
       if (volgende) {
+        overgeslagen = true;
         volgende.click();
         var chip = document.createElement("p");
         chip.className = "cv-klus";
@@ -470,6 +479,16 @@ JS = r"""/* Conversie-sessie: context vasthouden, slimmer voorvullen, voortgang,
         form.addEventListener("change", chipBij);
         form.addEventListener("cv:ingevuld", chipBij);
       }
+    }
+    }
+    slaOver();
+    form.addEventListener("cv:ingevuld", slaOver);
+    if (!overgeslagen && "IntersectionObserver" in window) {
+      var oog = new IntersectionObserver(function (es) {
+        if (es.some(function (e) { return e.isIntersecting; })) slaOver();
+        if (overgeslagen || aangeraakt) oog.disconnect();
+      }, { rootMargin: "0px 0px -20% 0px" });
+      oog.observe(form);
     }
     bijwerken();
   });

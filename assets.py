@@ -146,6 +146,15 @@ textarea{min-height:110px;resize:vertical}
 
 .choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:4px}
 @media(max-width:560px){.choice{grid-template-columns:1fr}}
+/* Korte keuzes (omvang, planning, pand) blijven op de telefoon naast elkaar: scheelt de helft scrollen. */
+@media(max-width:560px){
+  .choice.klein{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .choice.klein label{padding:11px 10px;font-size:.9rem;gap:8px;min-height:48px}
+  .choice.klein label span{min-width:0;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+  .row2.pc-rij{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px}
+  .formcard{padding:22px 18px}
+  .formnav{position:sticky;bottom:0;background:#fff;padding:10px 0 4px;margin-top:14px;z-index:2}
+}
 .choice label{
   display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;
   padding:13px 14px;cursor:pointer;font-weight:600;font-size:.95rem;margin:0;transition:all .12s;background:#fff
@@ -160,11 +169,13 @@ textarea{min-height:110px;resize:vertical}
 .err.show{display:block}
 .vraag{display:block;font-weight:650;color:var(--ink);font-size:.93rem;margin-bottom:6px}
 .veldfout{display:block;color:#b3261e;font-size:.84rem;font-weight:600;margin-top:5px}
+.veldfout.keuze{margin:-2px 0 8px}
 input[aria-invalid=true],textarea[aria-invalid=true],.choice.fout label{border-color:#c0392b}
 .choice label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
 .step:focus{outline:none}
 .formfoot{font-size:.8rem;color:var(--muted);text-align:center;margin:14px 0 0;line-height:1.5}
 .success{display:none;text-align:center;padding:24px 6px}
+.success .geen-mail{font-size:.9rem;color:var(--muted,#6b5a45);margin-top:10px}
 .oc-stap{font-size:1rem;margin:20px 0 8px}
 .oc-stap:first-of-type{margin-top:4px}
 .oc-plak{margin:0 0 12px;font-size:.93rem}
@@ -658,9 +669,13 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
         : soort + " — " + (d.naam || "");
 
     if (d.opslag_mislukt) titel = "LET OP, niet opgeslagen: " + titel;
+    else if (d.opslag_onzeker) titel = "Controleer in Supabase: " + titel;
+    if (d.nagezonden) titel += " (nagezonden)";
 
     var regels = [
       d.opslag_mislukt ? "LET OP: deze aanvraag is NIET in Supabase opgeslagen (" + (d.fout || "onbekende fout") + "). Kijk eerst in Supabase of hij er toch staat. Zo niet, zet hem dan handmatig over.\n" : "",
+      d.opslag_onzeker && !d.opslag_mislukt ? "LET OP: de aanvrager verliet de pagina voordat het opslaan bevestigd was. Kijk in Supabase of deze aanvraag er staat (aanvraagnummer " + (d.id || "onbekend") + "). Zo niet, zet hem dan handmatig over.\n" : "",
+      d.nagezonden ? "Deze melding ging eerder niet door en is nagezonden bij een volgend bezoek van de aanvrager. Heb je hem al? Dan is dit een dubbele.\n" : "",
       soort,
       "",
       d.dienst      ? "Klus:        " + d.dienst : "",
@@ -695,29 +710,127 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
     return plat;
   }
 
+  // Dezelfde velden als formulier in plaats van JSON. Zo'n bericht heeft geen CORS-voorcontrole
+  // nodig en kan met sendBeacon mee als de pagina sluit. Make leest beide vormen.
+  function alsFormulier(obj) {
+    var f = new URLSearchParams();
+    Object.keys(obj).forEach(function (k) {
+      if (obj[k] != null && obj[k] !== "") f.append(k, String(obj[k]).slice(0, 8000));
+    });
+    return f;
+  }
+
+  function wacht(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+
+  // Uitkomst: "ok", een statuscode van Make of "onzeker" (geen antwoord: netwerk weg, adblocker,
+  // pagina dicht). Bij "onzeker" kan het bericht toch zijn aangekomen.
   function postToWebhook(table, data) {
-    if (!CFG.WEBHOOK_URL) return Promise.resolve();
+    if (CFG.DEMO_MODE || !CFG.WEBHOOK_URL) {
+      if (CFG.DEMO_MODE) console.log("[Topschilder] DEMO_MODE — dit zou naar Make gaan:", table, data);
+      return Promise.resolve("ok");
+    }
     var inhoud = JSON.stringify(buildWebhookPayload(table, data));
     // keepalive: de melding gaat ook door als iemand de pagina meteen sluit (tot 64 kB).
-    function stuur() {
-      return fetch(CFG.WEBHOOK_URL, {
+    function stuur(url, extraKoppen) {
+      return fetch(url, {
         method: "POST",
         keepalive: inhoud.length < 30000,
-        headers: { "Content-Type": "application/json" },
+        headers: Object.assign({ "Content-Type": "application/json" }, extraKoppen || {}),
         body: inhoud
       }).then(function (r) { return r.ok ? "ok" : r.status; }, function () { return "onzeker"; });
     }
-    // Nog een keer proberen mag alleen als Make zelf zei dat het bericht is geweigerd (429 of 503).
-    // Bij een weggevallen verbinding of een andere fout kan het toch zijn aangekomen: dan niet,
-    // anders krijgen jij en de aanvrager elke mail dubbel. De aanvraag staat al in Supabase.
-    return stuur().then(function (u) {
-      if (u !== 429 && u !== 503) return u;
-      return new Promise(function (ok) { setTimeout(ok, 1500); }).then(stuur);
+    // Opnieuw proberen alleen als Make zelf zei dat het bericht niet is aangenomen (429, 5xx).
+    // Bij geen antwoord kan het toch zijn aangekomen: dan niet meteen, anders komt elke mail dubbel.
+    var pogingen = 0;
+    function direct() {
+      return stuur(CFG.WEBHOOK_URL).then(function (u) {
+        if ((u === 429 || u >= 500) && ++pogingen < 3) return wacht(pogingen * 2000).then(direct);
+        return u;
+      });
+    }
+    return direct().then(function (u) {
+      // Geen antwoord van Make (vaak een adblocker of filter die make.com tegenhoudt): via onze
+      // eigen Supabase-functie, op een ander adres. Werkt pas als MELDING_URL is ingevuld.
+      if (u !== "onzeker" || !CFG.MELDING_URL) return u;
+      return stuur(CFG.MELDING_URL, { "apikey": CFG.SUPABASE_ANON_KEY }).then(function (v) { return v === "ok" ? v : u; });
     }).then(function (u) {
-      if (u !== "ok") tel("melding_mislukt", table);
+      if (u !== "ok") tel("melding_mislukt", table, u === "onzeker" ? 1 : 2);
       return u;
     });
   }
+
+  /* ------------------------------------------- postvak: geen aanvraag kwijt */
+  // Elke aanvraag staat hier tot Supabase én Make hem hebben. Sluit iemand de pagina te vroeg, valt
+  // het netwerk weg of hapert Make, dan gaat hij bij een volgend bezoek aan de site alsnog. Hetzelfde
+  // aanvraagnummer voorkomt een dubbele regel in Supabase. Alleen in de browser van de aanvrager,
+  // hooguit drie dagen, en weg zodra alles is aangekomen.
+  var POSTVAK = "ts_postvak";
+  function postvak() {
+    try {
+      var l = JSON.parse(localStorage.getItem(POSTVAK) || "[]");
+      return Array.isArray(l) ? l.filter(function (x) { return x && x.id && x.data && Date.now() - x.t < 3 * 864e5; }) : [];
+    } catch (e) { return []; }
+  }
+  // wijzig = null: eruit. Anders bijwerken, of toevoegen als hij er nog niet in staat.
+  function postvakZet(id, wijzig) {
+    if (!id) return;
+    try {
+      var l = postvak().filter(function (x) { return wijzig || x.id !== id; });
+      var x = l.filter(function (y) { return y.id === id; })[0];
+      if (wijzig && x) Object.assign(x, wijzig);
+      else if (wijzig && wijzig.data) l.push(Object.assign({ id: id, t: Date.now() }, wijzig));
+      if (l.length) localStorage.setItem(POSTVAK, JSON.stringify(l)); else localStorage.removeItem(POSTVAK);
+    } catch (e) { /* geen opslag: dan zonder vangnet */ }
+  }
+
+  function naZenden() {
+    // Ouder dan drie dagen: weg, ook als hij nooit is aangekomen.
+    try {
+      var l = postvak();
+      if (l.length) localStorage.setItem(POSTVAK, JSON.stringify(l)); else localStorage.removeItem(POSTVAK);
+    } catch (e) { /* geen opslag */ }
+    postvak().forEach(function (x) {
+      // Een ander tabblad (of deze pagina zelf) is er nog mee bezig, of het lukt echt niet.
+      if ((x.bezig && Date.now() - x.bezig < 60000) || (x.pogingen || 0) >= 6) return;
+      postvakZet(x.id, { bezig: Date.now(), pogingen: (x.pogingen || 0) + 1 });
+      var data = Object.assign({}, x.data, { id: x.id }), fout = "";
+      var opslaan = x.opgeslagen ? Promise.resolve() : postToSupabase(x.tabel, data).then(function () {
+        postvakZet(x.id, { opgeslagen: true });
+      });
+      opslaan.then(function () { return true; }, function (err) { fout = String(err).slice(0, 300); return false; })
+        .then(function (bewaard) {
+          if (x.gemeld) return bewaard;
+          var extra = bewaard ? { nagezonden: "ja" } : { nagezonden: "ja", opslag_mislukt: "ja", fout: fout };
+          return postToWebhook(x.tabel, Object.assign({}, data, extra)).then(function (u) {
+            if (u === "ok") postvakZet(x.id, { gemeld: true });
+            return bewaard && u === "ok";
+          });
+        })
+        .then(function (klaar) { postvakZet(x.id, klaar ? null : { bezig: 0 }); });
+    });
+  }
+
+  // Aanvragen van deze pagina waarvan de melding aan Make nog niet is vertrokken.
+  var lopend = [];
+  function bijVertrek() {
+    if (!navigator.sendBeacon || CFG.DEMO_MODE || !CFG.WEBHOOK_URL) return;
+    lopend.forEach(function (d) {
+      // Alleen als het opslaan nog loopt: is de melding al onderweg of klaar, dan niet nog een.
+      if (d.gemeld != null || d.meldingBezig || !d.payload) return;
+      var extra = { verzonden_via: "beacon" };
+      if (!d.opgeslagen) extra.opslag_onzeker = "ja";
+      var ok = false;
+      try { ok = navigator.sendBeacon(CFG.WEBHOOK_URL, alsFormulier(buildWebhookPayload(d.table, Object.assign({}, d.payload, extra)))); } catch (e) { /* dan niet */ }
+      if (ok) { d.gemeld = "ok"; postvakZet(d.id, { gemeld: true }); }
+    });
+  }
+  window.addEventListener("pagehide", bijVertrek);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") bijVertrek();
+    else naZenden();
+  });
+  window.addEventListener("online", naZenden);
+  setTimeout(naZenden, 2500);
 
   function fireConversion(table) {
     // Meta: alleen het feit dat er een aanvraag is verstuurd, zonder gegevens.
@@ -917,7 +1030,9 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
       if (bij.length) el.setAttribute("aria-describedby", bij.join(" ")); else el.removeAttribute("aria-describedby");
     }
     var LEEG = { postcode: "Vul je postcode in.", plaats: "Vul je plaats in.", naam: "Vul je naam in.",
-      email: "Vul je e-mailadres in.", telefoon: "Vul je telefoonnummer in." };
+      email: "Vul je e-mailadres in.", telefoon: "Vul je telefoonnummer in.",
+      werkgebied: "Noem minstens één plaats waar je werkt.", contactpersoon: "Vul je naam in.",
+      bedrijfsnaam: "Vul je bedrijfsnaam in.", bericht: "Schrijf je bericht." };
     function keur(el) {
       var v = el.value.trim();
       if (!v) return el.required ? LEEG[el.name] || "Vul dit veld in." : "";
@@ -929,7 +1044,19 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
         el.value = pc.slice(0, 4) + " " + pc.slice(4);
       }
       if (el.type === "tel" && v.replace(/\D/g, "").length < 9) return "Controleer je telefoonnummer, bijvoorbeeld 06 12345678.";
+      if (el.name === "kvk" && !/^\d{8}$/.test(v.replace(/[\s.]/g, ""))) return "Een KvK-nummer heeft 8 cijfers. Weet je het niet zeker? Laat het leeg.";
       return "";
+    }
+
+    // Bij een keuzevraag zonder antwoord: de melding staat bij de vraag zelf, niet alleen onderaan.
+    function keuzeMelding(rij, aan) {
+      var veld = rij.closest(".field") || rij.parentNode, m = veld.querySelector(".veldfout.keuze");
+      if (!aan) { if (m) m.remove(); return; }
+      if (m) return;
+      m = document.createElement("span");
+      m.className = "veldfout keuze";
+      m.textContent = rij.querySelector("input[type=checkbox]") ? "Kies er minstens één." : "Kies een antwoord.";
+      rij.insertAdjacentElement("beforebegin", m);
     }
 
     // stil: alleen kijken of het klopt, zonder meldingen te tonen
@@ -944,12 +1071,12 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
       });
       Object.keys(groups).forEach(function (n) {
         var g = groups[n], rij = g.el.closest(".choice");
-        if (!stil && rij) rij.classList.toggle("fout", !g.ok);
+        if (!stil && rij) { rij.classList.toggle("fout", !g.ok); keuzeMelding(rij, !g.ok); }
         if (!g.ok) { keuzeFout = true; eerste = eerste || g.el; }
       });
 
       var fouten = 0;
-      step.querySelectorAll("input[required], textarea[required], select[required], input[type=email], input[type=tel]").forEach(function (el) {
+      step.querySelectorAll("input[required], textarea[required], select[required], input[type=email], input[type=tel], input[name=kvk]").forEach(function (el) {
         if (el.type === "radio" || el.type === "checkbox") return;
         var fout = keur(el);
         if (!stil) zetFout(el, fout);
@@ -974,7 +1101,7 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
       var el = e.target, step = el.closest(".step");
       if (el.getAttribute("aria-invalid") && !keurStil(el)) zetFout(el, "");
       var rij = el.closest(".choice");
-      if (rij) rij.classList.remove("fout");
+      if (rij) { rij.classList.remove("fout"); keuzeMelding(rij, false); }
       var msg = step && step.querySelector(".err");
       if (msg && !step.querySelector("[aria-invalid], .choice.fout")) msg.classList.remove("show");
     });
@@ -1063,23 +1190,44 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
       // Zelfde antwoorden, zelfde aanvraagnummer. Was de vorige poging toch aangekomen, dan
       // weigert de database de tweede en ontstaat er geen dubbele aanvraag.
       var sleutel = JSON.stringify(payload);
-      if (poging.sleutel !== sleutel) poging = { sleutel: sleutel, id: nieuwId(), gemeld: null };
+      if (poging.sleutel !== sleutel) {
+        // Iets aangepast: de vorige versie hoeft niet meer nagestuurd te worden als hij niet is opgeslagen.
+        if (poging.id && !poging.opgeslagen) postvakZet(poging.id, null);
+        poging = { sleutel: sleutel, id: nieuwId(), gemeld: null, table: table };
+      }
       var deze = poging;
       if (deze.id) payload.id = deze.id;
+      deze.payload = payload;
+      if (lopend.indexOf(deze) < 0) lopend.push(deze);
+      postvakZet(deze.id, { tabel: table, data: payload, opgeslagen: !!deze.opgeslagen, gemeld: deze.gemeld === "ok", bezig: Date.now() });
 
       var traag = setTimeout(function () { if (btn) btn.textContent = "Nog even geduld…"; }, 6000);
 
-      postToSupabase(table, payload)
+      function meldingKlaar(u) {
+        deze.meldingBezig = false;
+        if (u === "ok") deze.gemeld = "ok";
+        else if (deze.gemeld !== "ok") deze.gemeld = u;
+        postvakZet(deze.id, u === "ok" && deze.opgeslagen ? null : { gemeld: deze.gemeld === "ok", bezig: 0 });
+        return u;
+      }
+
+      (deze.opgeslagen ? Promise.resolve() : postToSupabase(table, payload))
         .then(function () {
-          teller.verstuurd();
-          // Is de noodmelding van een eerdere poging aangekomen, dan heeft iedereen al een mail.
+          if (!deze.opgeslagen) teller.verstuurd();
+          deze.opgeslagen = true;
+          postvakZet(deze.id, { opgeslagen: true });
+          // Is er al een melding aangekomen (noodmelding of beacon), dan heeft iedereen al een mail.
           var melding = Promise.resolve(deze.gemeld).then(function (u) {
-            return u === "ok" ? u : postToWebhook(table, payload);
+            if (u === "ok") return meldingKlaar("ok");
+            deze.meldingBezig = true;
+            return postToWebhook(table, payload).then(meldingKlaar);
           });
           // De bezoeker wacht hooguit 4 seconden op de melding; die loopt op de achtergrond door.
-          return Promise.race([melding, new Promise(function (ok) { setTimeout(ok, 4000); })]);
+          // (In een object, anders wacht de volgende stap toch op de hele melding.)
+          return Promise.race([melding, wacht(4000)]).then(function () { return { melding: melding }; });
         })
-        .then(function () {
+        .then(function (r) {
+          var melding = r.melding;
           clearTimeout(traag);
           fireConversion(table);
           wisConcept();
@@ -1091,6 +1239,18 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
             ok.setAttribute("tabindex", "-1");
             ok.focus({ preventScroll: true });
             ok.scrollIntoView({ behavior: "smooth", block: "center" });
+            // Kwam de melding aan Make niet door, beloof dan geen mail die misschien niet komt.
+            Promise.resolve(melding).then(function (u) {
+              if (u === "ok" || ok.querySelector(".geen-mail")) return;
+              [].forEach.call(ok.querySelectorAll("p"), function (q) {
+                if (!q.children.length && /meteen een bevestiging per mail/.test(q.textContent)) q.textContent = q.textContent.replace(/ ?Je krijgt meteen een bevestiging per mail\./, "").trim();
+              });
+              var p = document.createElement("p");
+              p.className = "geen-mail";
+              p.textContent = "Je gegevens zijn goed opgeslagen. De bevestiging per mail kan wat later komen of soms ontbreken. Dat verandert niets aan je " + (table === "schilders" ? "aanmelding." : "aanvraag.");
+              var na = ok.querySelector("p");
+              if (na) na.insertAdjacentElement("afterend", p); else ok.appendChild(p);
+            });
           }
         })
         .catch(function (err) {
@@ -1098,14 +1258,19 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
           // Opslaan mislukt: stuur de aanvraag toch naar de webhook, zodat hij
           // niet verloren gaat. Eén keer per formulier, om dubbele mails te voorkomen.
           clearTimeout(traag);
-          if (!form.dataset.noodverstuurd) {
+          if (!form.dataset.noodverstuurd && deze.gemeld !== "ok") {
             form.dataset.noodverstuurd = "1";
-            deze.gemeld = postToWebhook(table, Object.assign({}, payload, { opslag_mislukt: "ja", fout: String(err).slice(0, 300) }));
+            deze.meldingBezig = true;
+            deze.gemeld = postToWebhook(table, Object.assign({}, payload, { opslag_mislukt: "ja", fout: String(err).slice(0, 300) })).then(meldingKlaar);
+          } else {
+            postvakZet(deze.id, { bezig: 0 });
           }
           if (btn) { btn.disabled = false; btn.textContent = original; }
           var msg = steps[idx].querySelector(".err");
           if (msg) {
-            msg.innerHTML = 'Er ging iets mis bij het versturen. Je gegevens staan er nog: probeer het nog eens.' +
+            var offline = navigator.onLine === false;
+            msg.innerHTML = (offline ? 'Je bent offline, dus versturen lukte niet. Je gegevens staan er nog: probeer het opnieuw zodra je weer verbinding hebt.'
+                : 'Er ging iets mis bij het versturen. Je gegevens staan er nog: probeer het nog eens.') +
               (CFG.EMAIL ? ' Lukt het niet? <a data-mail>Mail ons je gegevens</a>, die staan al klaar.' : ' Lukt het niet? Neem <a href="/contact/">contact</a> op.');
             var mail = msg.querySelector("[data-mail]");
             if (mail) {
@@ -1114,6 +1279,7 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
                 "&body=" + encodeURIComponent(w.samenvatting.slice(0, 1500));
             }
             msg.classList.add("show");
+            msg.scrollIntoView({ behavior: "smooth", block: "center" });
           }
         });
     });
@@ -1274,6 +1440,11 @@ window.TS_CONFIG = {
   // Make.com-scenario "Topschilder - nieuwe lead". Elke aanvraag gaat hier
   // ook naartoe, zodat je meteen een mail krijgt.
   WEBHOOK_URL: "https://hook.eu1.make.com/lg5v26xqlpa34gmkolamf1e0opd2uhy9",
+
+  // Reserveroute voor de melding als make.com niet bereikbaar is (vaak een adblocker).
+  // Supabase-functie "melding", geplaatst op 21-12-2026; zie supabase/functions/melding/LEESMIJ.md.
+  // Leegmaken zet de reserveroute uit.
+  MELDING_URL: "https://dijcpmqlzetxmnzonytw.supabase.co/functions/v1/melding",
 
   // Lukt versturen niet, dan kan de bezoeker zijn aanvraag hierheen mailen. Zelfde adres als op /contact/.
   EMAIL: "@@EMAIL@@",
