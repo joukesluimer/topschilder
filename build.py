@@ -65,10 +65,12 @@ URLS = []  # (pad, prioriteit, changefreq)
 
 def write(path, html, prio=0.6, freq="monthly", index=True):
     html = seo_extra.verrijk(path, html)  # features-sessie
-    if index:
-        html = lastmod.zet_datums(path, html, TODAY)  # seo-ronde 5: echte datum in "bijgewerkt" en dateModified
     html = conversie.verrijk(path, html)  # conversie-sessie
     html = visie.verrijk(path, html)  # visie-sessie
+    if index:
+        # seo-ronde 5: echte datum in "bijgewerkt" en dateModified. Pas na conversie en visie, anders
+        # klopt de vingerafdruk nooit met lastmod.txt en krijgt elke pagina de datum van vandaag.
+        html = lastmod.zet_datums(path, html, TODAY)
     full = os.path.join(OUT, path.strip("/"), "index.html") if path != "/" else os.path.join(OUT, "index.html")
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:
@@ -415,12 +417,15 @@ def lokaal_seo(d, p, p_van, p_tot):
     n = p["naam"]
     if d["slug"] == "spuitwerk":
         kv, kt = keuken_lokaal(p)
+        zinnen = [f"Keuken laten schilderen of spuiten in {n}?",
+                  f"Richtprijs {eur(kv)}–{eur(kt)} per front en {eur(p_van)}–{eur(p_tot)} per deur."]
+        d_lang = desc(*zinnen, "Vergelijk gratis offertes van maximaal 3 schilders.")
+        # seo-ronde december 2: bij een lange plaatsnaam valt de laatste zin weg; dan een kortere
         return (title(f"Keuken of deuren laten spuiten in {n}"),
-                desc(f"Keuken laten schilderen of spuiten in {n}?",
-                     f"Richtprijs {eur(kv)}–{eur(kt)} per front en {eur(p_van)}–{eur(p_tot)} per deur.",
-                     "Vergelijk gratis offertes van maximaal 3 schilders."))
+                d_lang if len(d_lang) >= 120 else desc(*zinnen, "Vergelijk gratis 3 offertes."))
     if d["slug"] == "buitenschilderwerk":
-        return (title(f"Buitenschilderwerk {n}: kozijnen schilderen"),
+        t = f"Buitenschilderwerk {n}: kozijnen schilderen"
+        return (title(t if len(t) <= 60 else f"Buitenschilderwerk {n}: kozijnen"),
                 desc(f"Kozijnen schilderen in {n}?",
                      f"Richtprijs {eur(p_van)}–{eur(p_tot)} {d['prijs_eenheid']}.",
                      "Vergelijk gratis offertes voor buitenschilderwerk van maximaal 3 schilders."))
@@ -479,6 +484,9 @@ def build_dienst_pages():
                 "priceCurrency": "EUR",
                 "lowPrice": d["prijs_van"],
                 "highPrice": d["prijs_tot"],
+                "priceSpecification": {"@type": "UnitPriceSpecification", "priceCurrency": "EUR",
+                                       "minPrice": d["prijs_van"], "maxPrice": d["prijs_tot"],
+                                       "unitText": d["prijs_eenheid"]},
             },
         }
 
@@ -535,6 +543,7 @@ def build_werkgebied():
   {foto(FOTOS_PAGINA["werkgebied"], "(max-width:760px) calc(100vw - 40px), 720px")}
   <h2>Hoe we bepalen wie er bij jou langskomt</h2>
   <p>Je vult je plaats en de klus in. Wij zoeken daarna maximaal drie schilders die in jouw regio werken en dit type werk doen. Staat jouw plaats niet op de kaart, dan kun je alsnog een aanvraag doen. We laten je weten of er een schilder beschikbaar is.</p>
+  <p>Ben je schilder? Op <a href="/voor-schilders/plaatsen/">de kaart voor schilders</a> kies je zelf in welke van deze plaatsen je aanvragen wilt krijgen.</p>
 </div></section>
 {cta_blok()}"""
     write("/werkgebied/", page(
@@ -671,6 +680,8 @@ def build_plaats_pages():
         # --- einde PLAATSDATA ---
         body = (cr + hero + diensten_sec + hoe_werkt_het(p["naam"]) + prijs_sec + wijk_sec
                 + faq_html + buren_sec
+                + f'<section class="section-sm"><div class="wrap narrow"><p><small>Ben je zelf schilder in of rond {p["naam"]}? '
+                  f'<a href="/voor-schilders/plaatsen/">Kies op de kaart in welke plaatsen je aanvragen wilt krijgen</a>.</small></p></div></section>'
                 + cta_blok(f"Schilder zoeken in {p['naam']}?",
                            f"Vul het formulier in en ontvang vrijblijvend offertes van maximaal drie schildersbedrijven die in {p['naam']} werken."))
         body = varieer_plaats(p, body)  # ronde plaatsen 2
@@ -845,7 +856,10 @@ def build_plaats_dienst_pages():
                 "areaServed": {"@type": "City", "name": p["naam"]},
                 "description": f"{d['kort']} in {p['naam']}. Vergelijk gratis offertes van lokale schilders.",
                 "offers": {"@type": "AggregateOffer", "priceCurrency": "EUR",
-                           "lowPrice": p_van, "highPrice": p_tot},
+                           "lowPrice": p_van, "highPrice": p_tot,
+                           "priceSpecification": {"@type": "UnitPriceSpecification", "priceCurrency": "EUR",
+                                                  "minPrice": p_van, "maxPrice": p_tot,
+                                                  "unitText": d["prijs_eenheid"]}},
             }
 
             body = (cr + body_top + lokaal + faq_html + andere

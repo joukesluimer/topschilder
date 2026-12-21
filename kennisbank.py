@@ -15,6 +15,13 @@ from components import page, crumbs, faq_blok, cta_blok, foto, title, eur
 from kennis_artikelen import ARTIKELEN
 
 GEPUBLICEERD = "2026-11-22"
+# Eerste commit waarin het artikel voorkomt (git log -S). Artikelen die hier niet staan: GEPUBLICEERD.
+_LATER = {
+    "2026-11-27": ['ral-9010-of-ral-9001', 'voordeur-schilderen', 'binnendeuren-verven', 'glaslatten-vervangen', 'muur-plamuren', 'oude-verf-verwijderen', 'beits-of-verf', 'schilderwerk-vve', 'behang-verven', 'renovlies-of-glasvlies', 'radiator-verven', 'keukenkastjes-verven', 'buitenmuur-verven', 'gevel-impregneren', 'vochtige-muur', 'scheuren-in-muur-en-plafond', 'vlekken-overschilderen', 'kalkverf-of-krijtverf'],
+    "2026-12-14": ['keuken-wrappen-of-spuiten', 'spachtelputz-verven', 'garagedeur-verven', 'betonlook-verf'],
+    "2026-12-15": ['badkamer-verven', 'ral-7016-antraciet-kozijnen', 'hoogglans-zijdeglans-of-mat', 'metaal-en-stalen-kozijnen-verven', 'mdf-en-plinten-verven', 'houten-vloer-en-laminaat-verven', 'kit-overschilderen', 'muur-voorstrijken', 'muur-verven', 'kast-en-meubels-verven', 'dakpannen-coaten', 'lambrisering-en-schroten-verven', 'verfvlekken-verwijderen'],
+}
+GEPUBLICEERD_PER = {s: d for d, slugs in _LATER.items() for s in slugs}
 
 # Bestaande gidsen die in de hub meedoen (niet dupliceren: we linken ernaar).
 GIDSEN_IN_HUB = [
@@ -187,7 +194,7 @@ def _artikel(a, write, today):
         "@context": "https://schema.org", "@type": "Article",
         "headline": a["titel"], "description": a["description"],
         "image": SITE["url"] + f"/assets/fotos/{f['naam']}-1600.webp",
-        "inLanguage": "nl-NL", "datePublished": GEPUBLICEERD, "dateModified": today,
+        "inLanguage": "nl-NL", "datePublished": GEPUBLICEERD_PER.get(a["slug"], GEPUBLICEERD), "dateModified": today,
         "author": {"@id": SITE["url"] + "/#organization"},
         "publisher": {"@id": SITE["url"] + "/#organization"},
         "mainEntityOfPage": SITE["url"] + url,

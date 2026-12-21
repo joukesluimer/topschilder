@@ -171,6 +171,7 @@ def footer():
       <h2 class="fh" style="margin-top:22px">Schilders</h2>
       <ul>
         <li><a href="/voor-schilders/">Aanmelden als schilder</a></li>
+        <li><a href="/voor-schilders/plaatsen/">Plaatsen kiezen op de kaart</a></li>
         <li><a href="/voor-schilders/#tarieven">Wat kost een lead?</a></li>
         <li><a href="/voor-schilders/#exclusief">Exclusieve leads</a></li>
       </ul>

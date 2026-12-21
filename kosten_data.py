@@ -762,3 +762,15 @@ for _slug, _u in UITBREIDING_R5.items():
             _k[_veld] = _u[_veld]
     _k["verdieping"] = list(_k.get("verdieping", [])) + _u.get("verdieping", [])
     _k["faq"] = list(_k["faq"]) + _u.get("faq_extra", [])
+
+
+# --- seo-ronde december 2: verdieping van kanspagina's (inhoud in seo_dec2.py) ---
+from seo_dec2 import KOSTEN_DEC2  # noqa: E402
+
+for _slug, _u in KOSTEN_DEC2.items():
+    _k = KOSTEN_BY_SLUG[_slug]
+    for _veld in ("title", "description", "direct", "prijstabel"):
+        if _veld in _u:
+            _k[_veld] = _u[_veld]
+    _k["verdieping"] = list(_k.get("verdieping", [])) + _u.get("verdieping", [])
+    _k["faq"] = list(_k["faq"]) + _u.get("faq_extra", [])

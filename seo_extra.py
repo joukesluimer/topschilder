@@ -263,7 +263,11 @@ def _service(pad):
             "areaServed": {"@type": "Country", "name": "Nederland"},
             "description": f"Richtprijs {k['kort']}. Vergelijk offertes van maximaal drie schilders.",
             "offers": {"@type": "AggregateOffer", "priceCurrency": "EUR",
-                       "lowPrice": k["van"], "highPrice": k["tot"]}}
+                       "lowPrice": k["van"], "highPrice": k["tot"],
+                       # seo-ronde december 2: zonder eenheid lijkt "12" de prijs van de hele klus
+                       "priceSpecification": {"@type": "UnitPriceSpecification", "priceCurrency": "EUR",
+                                              "minPrice": k["van"], "maxPrice": k["tot"],
+                                              "unitText": k["eenheid"]}}}
 
 
 # ---------------------------------------------------------------------------
@@ -273,7 +277,8 @@ _ORG = {"@type": "Organization", "@id": SITE["url"] + "/#organization", "name": 
         "url": SITE["url"] + "/", "logo": {"@type": "ImageObject", "url": SITE["url"] + "/assets/merk/icon-512.png",
                                           "width": 512, "height": 512}}
 # Eerste publicatie volgens git (eerste commit waarin de pagina voorkomt)
-_GEPUBLICEERD = {"/gids/": "2026-11-10", "/inspiratie/": "2026-11-22", "/kennisbank/": "2026-11-22"}
+_GEPUBLICEERD = {"/gids/": "2026-11-10", "/inspiratie/": "2026-11-22", "/kennisbank/": "2026-11-22",
+                 "/kleuradvies/": "2026-11-27"}
 _VANDAAG = __import__("datetime").date.today().isoformat()
 _LD = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 

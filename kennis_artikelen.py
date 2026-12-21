@@ -708,3 +708,45 @@ _LINK_R9 = {
 }
 for _a in ARTIKELEN:
     _a["gerelateerd"] = list(_a["gerelateerd"]) + _LINK_R9.get(_a["slug"], [])
+
+# --- seo-ronde december 2 (21 december): meer links naar de artikelen met de minste inkomende links.
+# Alleen naar artikelen in seo_extra._BUITEN_VERDELING en alleen vanaf artikelen buiten de meetproef,
+# zodat "Ook handig" en de proefpagina's niet verschuiven.
+_LINK_DEC2 = {
+    "mdf-en-plinten-verven": ["houten-vloer-en-laminaat-verven", "kast-en-meubels-verven"],
+    "hoogglans-zijdeglans-of-mat": ["houten-vloer-en-laminaat-verven", "kast-en-meubels-verven"],
+    "muur-verven": ["betonlook-verf", "spachtelputz-verven", "verfvlekken-verwijderen"],
+    "betonvloer-verven": ["betonlook-verf"],
+    "goede-offerte-schilderwerk": ["dakpannen-coaten"],
+    "plafond-schilderen-zonder-strepen": ["lambrisering-en-schroten-verven", "verfvlekken-verwijderen"],
+    "metaal-en-stalen-kozijnen-verven": ["ral-7016-antraciet-kozijnen"],
+    "garagedeur-verven": ["ral-7016-antraciet-kozijnen"],
+    "ral-7016-antraciet-kozijnen": ["garagedeur-verven", "metaal-en-stalen-kozijnen-verven"],
+    "kit-overschilderen": ["badkamer-verven"],
+    "latex-of-muurverf": ["badkamer-verven", "spachtelputz-verven"],
+    "nieuw-stucwerk-schilderen": ["spachtelputz-verven"],
+}
+for _a in ARTIKELEN:
+    _a["gerelateerd"] = list(_a["gerelateerd"]) + [s for s in _LINK_DEC2.get(_a["slug"], []) if s not in _a["gerelateerd"]]
+for _a in ARTIKELEN:
+    if _a["slug"] == "schilderwerk-vve":
+        _a["extra_links"] = list(_a.get("extra_links", [])) + [
+            ("/schilder-voor-vve-en-verhuur/", "Offertes aanvragen als VvE of verhuurder")]
+
+# --- seo-ronde december 2: extra secties en FAQ's (inhoud in seo_dec2.py) ---
+from seo_dec2 import KENNIS_DEC2  # noqa: E402
+
+for _a in ARTIKELEN:
+    _u = KENNIS_DEC2.get(_a["slug"])
+    if not _u:
+        continue
+    _secties = [(_u.get("kop_hernoemen", {}).get(t, t), h) for t, h in _a["secties"]]
+    if "secties_na" in _u:
+        _na, _nieuw = _u["secties_na"]
+        _i = next(i for i, (t, _) in enumerate(_secties) if t == _na) + 1
+        _secties = _secties[:_i] + _nieuw + _secties[_i:]
+    _a["secties"] = _secties
+    for _veld in ("seo_titel", "description"):
+        if _veld in _u:
+            _a[_veld] = _u[_veld]
+    _a["faq"] = [(q, _u.get("faq_vervangen", {}).get(q, a)) for q, a in _a["faq"]] + _u.get("faq_extra", [])
