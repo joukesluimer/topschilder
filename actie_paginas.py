@@ -17,6 +17,7 @@ import json
 
 from data import PLAATSEN, DIENSTEN
 from foto_data import FOTOS
+from plaatsen_geo import PLAATSEN_GEO
 from components import page, icon, eur, foto_kader, faq_blok, prijs_balken, kort_formulier
 
 _DIENST = {d["slug"]: d for d in DIENSTEN}
@@ -32,6 +33,9 @@ NIEUW_PLAATSEN = {"den-haag": "Den Haag", "rotterdam": "Rotterdam", "zoetermeer"
                   "schiedam": "Schiedam", "vlaardingen": "Vlaardingen", "breda": "Breda", "tilburg": "Tilburg",
                   "eindhoven": "Eindhoven", "den-bosch": "Den Bosch", "roosendaal": "Roosendaal",
                   "utrecht": "Utrecht", "amsterdam": "Amsterdam", "arnhem": "Arnhem"}
+for _s, _v in PLAATSEN_GEO.items():  # plaatsen op de kaart voor schilders en in de campagnebouwer van het CRM
+    if not _v[6]:
+        NIEUW_PLAATSEN.setdefault(_s, _v[0])
 NIEUW_GEBIEDEN = {"zuid-holland": "Zuid-Holland", "noord-brabant": "Noord-Brabant", "brabant": "Noord-Brabant"}
 REGIO_ALIAS = {"s-gravenhage": "den-haag", "s-hertogenbosch": "den-bosch", "denhaag": "den-haag"}
 assert not set(NIEUW_PLAATSEN) & set(REGIO_NAMEN), "plaats heeft al een eigen pagina"

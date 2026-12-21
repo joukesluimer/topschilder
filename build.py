@@ -39,6 +39,8 @@ from foto_extra import KOSTEN_FOTOS, KOSTEN_SECTIE, DIENST_EXTRA
 # --- einde kennisbank-sessie ---
 from schilderweer import build_schilderweer, schilderweer_blok, schilderweer_gids
 from actie_paginas import build_actie_paginas  # social-ads-sessie: /actie/-landingspagina's (noindex)
+from schilder_kaart import build_schilder_kaart, vaste_knop
+from actie_interactief import build_klik_je_huis, build_met_de_buren
 from components import feiten_blok, stappen_blok, foto_kader, prijs_balken, dienst_icoon  # ronde 3
 from components import (
     page, crumbs, offerte_form, hoe_werkt_het, waarom_blok, dienst_cards,
@@ -1113,59 +1115,13 @@ AANMELD_JS = r"""<script>
 </script>"""
 
 
-def build_voor_schilders():
-    cr, cr_ld = crumbs([("Home", "/"), ("Voor schilders", None)])
+def aanmeld_formulier(tarieven="/voor-schilders/#tarieven"):
+    """Ook gebruikt op de kaartpagina en de wervingspagina (schilder_kaart.py). Eén per pagina, in een blok met id="aanmelden"."""
     dienstopties = "".join(
         f'<label><input type="checkbox" name="diensten" value="{d["naam"]}" data-required><span>{d["naam"]}</span></label>'
         for d in DIENSTEN
     )
-    faqs = [
-        ("Hoeveel aanvragen kan ik verwachten?",
-         "Dat kunnen we nu niet beloven. We zijn net begonnen en het verschilt per plaats. Je betaalt alleen voor wat je krijgt, dus een stille maand kost je niets."),
-        ("Ga ik na de drie gratis aanvragen vanzelf betalen?",
-         "Nee. Je krijgt eerst bericht van ons. Pas als je ja zegt, sturen we betaalde aanvragen. Zeg je niets, dan stopt het."),
-        ("Zit ik vast aan een contract?",
-         "Nee. Je betaalt per lead, niet per maand. Zit je agenda vol en wil je een tijdje geen aanvragen, dan laat je het ons weten en pauzeren we tot je weer ruimte hebt."),
-        ("Wat als een lead niet deugt?",
-         "Klopt het nummer of e-mailadres niet, is de aanvraag dubbel of ligt de klus buiten je werkgebied? Meld het binnen vijf werkdagen, dan crediteren we hem. Dan betaal je er dus niet voor."),
-        ("Moet ik betalen als de klant niet opneemt?",
-         "Ja. Je betaalt voor de aanvraag, niet voor de opdracht. Ook als de klant een andere schilder kiest. Daarom zijn de eerste drie gratis: dan zie je zelf wat een aanvraag je oplevert."),
-        ("Krijg ik de klus dan zeker?",
-         "Nee. Je krijgt de kans om een offerte te maken. Bij een gedeelde aanvraag kunnen nog twee andere schilders dat ook doen."),
-        ("Hoeveel schilders krijgen dezelfde lead?",
-         "Maximaal drie, inclusief jij. Bij een exclusieve lead ben jij de enige."),
-        ("Kan ik mijn werkgebied begrenzen?",
-         "Ja. Je geeft door in welke plaatsen je werkt en hoeveel aanvragen je per maand maximaal wilt. Daar houden we ons aan, zodat je niet overspoeld wordt."),
-        ("Ik heb nu genoeg werk. Heeft aanmelden dan zin?",
-         "Dat kan. We zetten je op pauze en sturen niets, tot je zelf laat weten dat je weer ruimte hebt. Pauzeren kost niets."),
-        ("Kan ik me als zzp'er aanmelden?",
-         "Ja. Je maakt je eigen offerte, bepaalt je eigen prijs en stuurt de klant zelf de rekening. Zoek je werk als onderaannemer bij een schildersbedrijf? Dat bemiddelen we niet."),
-        ("Moet ik een KvK-nummer en verzekering hebben?",
-         "Ja. Je hebt een geldige KvK-inschrijving en een aansprakelijkheidsverzekering voor je bedrijf nodig. Wij controleren dat niet voor de klant, dus klanten kunnen er zelf naar vragen."),
-        ("Hoe snel krijg ik een lead binnen?",
-         "Per e-mail. We bekijken elke aanvraag eerst kort op echtheid en sturen hem dan door, op werkdagen meestal dezelfde dag. Daarna is het aan jou. Snel bellen helpt, want de klant vergelijkt."),
-    ]
-    faq_html, faq_ld = faq_blok(faqs, "Vragen van schilders")
-
-    body = f"""{cr}
-<section class="section-sm"><div class="wrap">
-  <div class="grid g2" style="gap:48px;align-items:start">
-    <div>
-      <span class="badge">Voor schildersbedrijven</span>
-      <h1>Opdrachten vinden als schilder in je eigen regio. De eerste 3 aanvragen zijn gratis</h1>
-      <p class="lead">Je krijgt aanvragen van mensen die een schilder zoeken. Jij maakt de offerte. Na de 3 gratis aanvragen betaal je per aanvraag: van € 22 voor binnenwerk tot € 55 voor zakelijk werk, excl. btw. Geen abonnement.</p>
-      <ul class="checklist">
-        <li>Jij kiest de plaatsen, het soort werk en je maximum per maand</li>
-        <li>Maximaal drie schilders per aanvraag, of alleen jij als je dat wilt</li>
-        <li>Elke aanvraag eerst gecontroleerd, daarna per e-mail naar jou</li>
-        <li>Klopt het nummer niet of is hij dubbel? Dan betaal je niet</li>
-        <li>Opzeggen of pauzeren kan per direct</li>
-      </ul>
-      <p><a class="btn btn-primary btn-lg" href="#aanmelden">Vrijblijvend aanmelden</a></p>
-      <p>Eerst kijken? <a href="#voorbeeld">Zo ziet een aanvraag eruit</a> en <a href="#rekenvoorbeeld">dit kost een klus je</a>. Of <a href="/contact/">stel een vraag</a>.</p>
-    </div>
-    <div id="aanmelden" style="scroll-margin-top:90px">
-      <div class="formcard">
+    return f"""      <div class="formcard">
         <h2>Meld je bedrijf aan</h2>
         <p class="sub">We bellen je binnen één werkdag om je werkgebied door te nemen</p>
         <div class="steps"><div class="on"></div><div></div></div>
@@ -1235,10 +1191,61 @@ def build_voor_schilders():
             <li>Hoeveel aanvragen per maand wil je hooguit?</li>
             <li>Wat is je KvK-nummer?</li>
           </ul>
-          <p>Tot dat gesprek krijg je nog geen aanvragen. Je zit nergens aan vast. Bekijk vast <a href="#tarieven">de prijzen</a> of <a href="/voorwaarden/">de voorwaarden</a>.</p>
+          <p>Tot dat gesprek krijg je nog geen aanvragen. Je zit nergens aan vast. Bekijk vast <a href="{tarieven}">de prijzen</a> of <a href="/voorwaarden/">de voorwaarden</a>.</p>
         </div>
       </div>
-      {AANMELD_JS}
+      {AANMELD_JS}"""
+
+
+def build_voor_schilders():
+    cr, cr_ld = crumbs([("Home", "/"), ("Voor schilders", None)])
+    faqs = [
+        ("Hoeveel aanvragen kan ik verwachten?",
+         "Dat kunnen we nu niet beloven. We zijn net begonnen en het verschilt per plaats. Je betaalt alleen voor wat je krijgt, dus een stille maand kost je niets."),
+        ("Ga ik na de drie gratis aanvragen vanzelf betalen?",
+         "Nee. Je krijgt eerst bericht van ons. Pas als je ja zegt, sturen we betaalde aanvragen. Zeg je niets, dan stopt het."),
+        ("Zit ik vast aan een contract?",
+         "Nee. Je betaalt per lead, niet per maand. Zit je agenda vol en wil je een tijdje geen aanvragen, dan laat je het ons weten en pauzeren we tot je weer ruimte hebt."),
+        ("Wat als een lead niet deugt?",
+         "Klopt het nummer of e-mailadres niet, is de aanvraag dubbel of ligt de klus buiten je werkgebied? Meld het binnen vijf werkdagen, dan crediteren we hem. Dan betaal je er dus niet voor."),
+        ("Moet ik betalen als de klant niet opneemt?",
+         "Ja. Je betaalt voor de aanvraag, niet voor de opdracht. Ook als de klant een andere schilder kiest. Daarom zijn de eerste drie gratis: dan zie je zelf wat een aanvraag je oplevert."),
+        ("Krijg ik de klus dan zeker?",
+         "Nee. Je krijgt de kans om een offerte te maken. Bij een gedeelde aanvraag kunnen nog twee andere schilders dat ook doen."),
+        ("Hoeveel schilders krijgen dezelfde lead?",
+         "Maximaal drie, inclusief jij. Bij een exclusieve lead ben jij de enige."),
+        ("Kan ik mijn werkgebied begrenzen?",
+         "Ja. Je geeft door in welke plaatsen je werkt en hoeveel aanvragen je per maand maximaal wilt. Daar houden we ons aan, zodat je niet overspoeld wordt."),
+        ("Ik heb nu genoeg werk. Heeft aanmelden dan zin?",
+         "Dat kan. We zetten je op pauze en sturen niets, tot je zelf laat weten dat je weer ruimte hebt. Pauzeren kost niets."),
+        ("Kan ik me als zzp'er aanmelden?",
+         "Ja. Je maakt je eigen offerte, bepaalt je eigen prijs en stuurt de klant zelf de rekening. Zoek je werk als onderaannemer bij een schildersbedrijf? Dat bemiddelen we niet."),
+        ("Moet ik een KvK-nummer en verzekering hebben?",
+         "Ja. Je hebt een geldige KvK-inschrijving en een aansprakelijkheidsverzekering voor je bedrijf nodig. Wij controleren dat niet voor de klant, dus klanten kunnen er zelf naar vragen."),
+        ("Hoe snel krijg ik een lead binnen?",
+         "Per e-mail. We bekijken elke aanvraag eerst kort op echtheid en sturen hem dan door, op werkdagen meestal dezelfde dag. Daarna is het aan jou. Snel bellen helpt, want de klant vergelijkt."),
+    ]
+    faq_html, faq_ld = faq_blok(faqs, "Vragen van schilders")
+
+    body = f"""{cr}
+<section class="section-sm"><div class="wrap">
+  <div class="grid g2" style="gap:48px;align-items:start">
+    <div>
+      <span class="badge">Voor schildersbedrijven</span>
+      <h1>Opdrachten vinden als schilder in je eigen regio. De eerste 3 aanvragen zijn gratis</h1>
+      <p class="lead">Je krijgt aanvragen van mensen die een schilder zoeken. Jij maakt de offerte. Na de 3 gratis aanvragen betaal je per aanvraag: van € 22 voor binnenwerk tot € 55 voor zakelijk werk, excl. btw. Geen abonnement.</p>
+      <ul class="checklist">
+        <li>Jij kiest de plaatsen, het soort werk en je maximum per maand</li>
+        <li>Maximaal drie schilders per aanvraag, of alleen jij als je dat wilt</li>
+        <li>Elke aanvraag eerst gecontroleerd, daarna per e-mail naar jou</li>
+        <li>Klopt het nummer niet of is hij dubbel? Dan betaal je niet</li>
+        <li>Opzeggen of pauzeren kan per direct</li>
+      </ul>
+      <p><a class="btn btn-primary btn-lg" href="#aanmelden">Vrijblijvend aanmelden</a></p>
+      <p>Eerst kijken? <a href="#voorbeeld">Zo ziet een aanvraag eruit</a> en <a href="#rekenvoorbeeld">dit kost een klus je</a>. Of <a href="/voor-schilders/plaatsen/">kies je plaatsen op de kaart</a>.</p>
+    </div>
+    <div id="aanmelden" style="scroll-margin-top:90px">
+{aanmeld_formulier("#tarieven")}
     </div>
   </div>
 </div></section>
@@ -1357,11 +1364,7 @@ def build_voor_schilders():
         title("Schilder leads en opdrachten: eerste 3 aanvragen gratis"),
         "Zoek je opdrachten als schilder? Krijg aanvragen uit je eigen regio. De eerste 3 zijn gratis, daarna vanaf € 22 per aanvraag. Geen abonnement.",
         "/voor-schilders/", body, [cr_ld, faq_ld])
-    # Vaste knop op mobiel: hier meldt een schilder zich aan, dus niet naar het offerteformulier.
-    html, n = re.subn(r'<div class="sticky-cta">.*?</div>',
-                      '<div class="sticky-cta"><a class="btn btn-primary btn-block" href="#aanmelden">Meld je bedrijf aan'
-                      '<span class="pijl" aria-hidden="true">→</span></a></div>', html, flags=re.S)
-    assert n == 1, "sticky-cta niet gevonden op /voor-schilders/"
+    html = vaste_knop(html)
     write("/voor-schilders/", html, prio=0.8)
 
 
@@ -2373,6 +2376,9 @@ def main():
     build_tools_pagina(write, beschikbare_tools(globals()))
     build_zakelijk_pagina(write)  # leads-sessie
     build_actie_paginas(write)  # social-ads-sessie
+    build_schilder_kaart(write, aanmeld_formulier())
+    build_klik_je_huis(write)
+    build_met_de_buren(write)
     build_static_pages()
     build_assets()
     conversie.schrijf_js(OUT)  # conversie-sessie

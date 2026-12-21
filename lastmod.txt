@@ -305,6 +305,7 @@
 /tools/	d07a149f0945	2026-11-29
 /tools/gevelkleur/	52b86ec1b000	2026-12-14
 /verfcalculator/	db44745984b8	2026-12-14
-/voor-schilders/	862a03a2df0a	2026-12-15
+/voor-schilders/	118eff5bed23	2026-12-16
+/voor-schilders/plaatsen/	d77c9cdabaa7	2026-12-16
 /voorwaarden/	d947f47f82a0	2026-12-14
 /werkgebied/	e0cc98fe6751	2026-11-27
