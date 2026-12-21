@@ -978,7 +978,8 @@ KLEUREN_JS = r'''/* Kleurenkiezer — staat in de URL-hash, zodat elk ontwerp ee
   var standaard = { type: "rij", kozijn: "cremewit", raam: "dennengroen", deur: "dennengroen", boei: "cremewit", gevel: "rood" };
   var SLEUTELS = ["type", "kozijn", "raam", "deur", "boei", "gevel"];
   var alias = D.alias || {};
-  function kleurId(v) { v = alias[v] || v; return kleurById[v] ? v : null; }
+  function eigen(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function kleurId(v) { if (eigen(alias, v)) v = alias[v]; return eigen(kleurById, v) ? v : null; }
   var staat = lees() || Object.assign({}, standaard);
   var actief = "kozijn";
   var melding = document.querySelector(".kk-melding");
@@ -994,9 +995,9 @@ KLEUREN_JS = r'''/* Kleurenkiezer — staat in de URL-hash, zodat elk ontwerp ee
     var q = params(location.hash.slice(1)) || params(location.search.slice(1));
     if (!q) return null;
     var s = Object.assign({}, standaard);
-    if (typeNaam[q.get("type")]) s.type = q.get("type");
+    if (eigen(typeNaam, q.get("type"))) s.type = q.get("type");
     ["kozijn", "raam", "deur", "boei"].forEach(function (d) { var k = kleurId(q.get(d)); if (k) s[d] = k; });
-    if (steenById[q.get("gevel")]) s.gevel = q.get("gevel");
+    if (eigen(steenById, q.get("gevel"))) s.gevel = q.get("gevel");
     return s;
   }
   // Zoekdeel zonder de kiezer-sleutels (andere parameters, zoals utm, blijven staan).

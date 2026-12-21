@@ -28,6 +28,7 @@ _WEG = [
     re.compile(r"<script\b.*?</script>", re.S),
     re.compile(r"<header\b.*?</header>", re.S),
     re.compile(r"<footer\b.*?</footer>", re.S),
+    re.compile(r'<main id="inhoud"[^>]*>|</main>'),  # kwaliteit-dec: alleen een landmark, geen nieuwe inhoud
     re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{2}-\d{2}-\d{4}\b|\b\d{4}/\d{2}\b"),
 ]
 

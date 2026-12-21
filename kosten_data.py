@@ -192,7 +192,7 @@ KOSTEN += [
         ],
         "extra": [
             ("Materiaal (verf, kit, plamuur)", "apart gerekend, of verwerkt in een vaste prijs"),
-            ("Voorrijkosten bij een kleine klus", "€35 – €75 per keer"),
+            ("Voorrijkosten bij een kleine klus", "€0 – €50 per keer; binnen hun eigen gebied rekenen veel schilders niets"),
             ("Steiger of hoogwerker", "€300 – €900 per gevel"),
         ],
         "prijsfactoren": [
@@ -557,7 +557,7 @@ PRIJSBANDEN = {
     "trap": {"naam": "Trap", "van": 350, "tot": 950, "eenheid": "per trap"},
     "houtrot_plek": {"naam": "Houtrotreparatie", "van": 50, "tot": 275, "eenheid": "per plek"},
     "behang_m2": {"naam": "Behangen", "van": 9, "tot": 24, "eenheid": "per m²"},
-    "uurloon": {"naam": "Uurloon", "van": 45, "tot": 68, "eenheid": "per uur", "excl_btw": True},
+    "uurloon": {"naam": "Uurloon", "van": 45, "tot": 65, "eenheid": "per uur", "excl_btw": True},
     "steiger": {"naam": "Steiger of hoogwerker", "van": 300, "tot": 900, "eenheid": "per gevel"},
 }
 

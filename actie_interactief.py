@@ -11,39 +11,30 @@ het huis gaat mee, en pas als iemand zelf een aanvraag verstuurt.
 import json
 
 from actie_paginas import CSS as ACTIE_CSS, BTW_FAQ, CONTACT_FAQ, KOSTEN_FAQ, _regio_js
-from components import page, faq_blok, kort_formulier
+from components import page, faq_blok, kort_formulier, eur
 from data import DIENSTEN
-from kosten_data import KOSTEN_BY_SLUG as K, PRIJSBANDEN as B
+import prijsmodel as PM
 
 _BUITEN, _BINNEN, _SPUIT, _ROT = "Buitenschilderwerk", "Binnenschilderwerk", "Spuitwerk", "Houtrot reparatie"
 
 
-def _k(slug):
-    return K[slug]["van"], K[slug]["tot"]
-
-
-def _b(sleutel):
-    return B[sleutel]["van"], B[sleutel]["tot"]
-
-
-# sleutel: (kant, naam, dienst, (van, tot), eenheid enkelvoud, meervoud, beginaantal, stap, maximum)
+# sleutel: (kant, naam, dienst, klus in prijsmodel.py, eenheid enkelvoud, meervoud, beginaantal, stap, maximum)
+# De bedragen komen uit prijsmodel.py, dus uit dezelfde kostenpagina's als de andere tools.
 DELEN = {
-    "kozijnen": ("buiten", "Kozijnen", _BUITEN, _k("kozijnen-schilderen"), "kozijn", "kozijnen", 6, 1, 40),
-    "voordeur": ("buiten", "Voordeur", _BUITEN, _b("buitendeur"), "deur", "deuren", 1, 1, 6),
-    "dakkapel": ("buiten", "Dakkapel", _BUITEN, _k("dakkapel-schilderen"), "dakkapel", "dakkapellen", 1, 1, 4),
-    "boeidelen": ("buiten", "Boeidelen", _BUITEN, _k("boeidelen-schilderen"), "meter", "meter", 12, 1, 80),
-    "gevel": ("buiten", "Gevel", _BUITEN, _k("gevel-schilderen"), "m²", "m²", 40, 5, 300),
-    "schutting": ("buiten", "Schutting", _BUITEN, _k("schutting-beitsen"), "m²", "m²", 20, 2, 120),
-    "houtrot": ("buiten", "Houtrot", _ROT, _b("houtrot_plek"), "plek", "plekken", 1, 1, 20),
-    "muren": ("binnen", "Muren", _BINNEN, _k("schilderen-per-m2"), "m²", "m²", 40, 5, 400),
-    "plafond": ("binnen", "Plafond", _BINNEN, _k("plafond-schilderen"), "m²", "m²", 20, 5, 200),
-    "trap": ("binnen", "Trap", _BINNEN, _k("trap-schilderen"), "trap", "trappen", 1, 1, 4),
-    "binnendeuren": ("binnen", "Binnendeuren", _BINNEN, (65, 140), "deur", "deuren", 4, 1, 20),
-    "radiatoren": ("binnen", "Radiatoren", _SPUIT, _k("radiatoren-schilderen"), "radiator", "radiatoren", 2, 1, 15),
-    "keuken": ("binnen", "Keukenkastjes", _SPUIT, _k("keuken-spuiten"), "front", "fronten", 16, 1, 50),
+    "kozijnen": ("buiten", "Kozijnen", _BUITEN, "buitenkozijn", "kozijn", "kozijnen", 6, 1, 40),
+    "voordeur": ("buiten", "Voordeur", _BUITEN, "buitendeur", "deur", "deuren", 1, 1, 6),
+    "dakkapel": ("buiten", "Dakkapel", _BUITEN, "dakkapel", "dakkapel", "dakkapellen", 1, 1, 4),
+    "boeidelen": ("buiten", "Boeidelen", _BUITEN, "boeidelen_m", "meter", "meter", 12, 1, 80),
+    "gevel": ("buiten", "Gevel", _BUITEN, "gevel_m2", "m²", "m²", 40, 5, 300),
+    "schutting": ("buiten", "Schutting", _BUITEN, "schutting_m2", "m²", "m²", 20, 2, 120),
+    "houtrot": ("buiten", "Houtrot", _ROT, "houtrot", "plek", "plekken", 1, 1, 20),
+    "muren": ("binnen", "Muren", _BINNEN, "muren_m2", "m²", "m²", 40, 5, 400),
+    "plafond": ("binnen", "Plafond", _BINNEN, "plafond_m2", "m²", "m²", 20, 5, 200),
+    "trap": ("binnen", "Trap", _BINNEN, "trap", "trap", "trappen", 1, 1, 4),
+    "binnendeuren": ("binnen", "Binnendeuren", _BINNEN, "binnendeur", "deur", "deuren", 4, 1, 20),
+    "radiatoren": ("binnen", "Radiatoren", _SPUIT, "radiator", "radiator", "radiatoren", 2, 1, 15),
+    "keuken": ("binnen", "Keukenkastjes", _SPUIT, "keukenfront", "front", "fronten", 16, 1, 50),
 }
-# De prijs voor een binnendeur met de kwast staat op /kosten/deuren-spuiten/. Verandert die, dan valt de build hier om.
-assert "€65 tot €140" in K["deuren-spuiten"]["description"]
 
 HUIS_CSS = """<style>
 .kj{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
@@ -60,6 +51,7 @@ HUIS_CSS = """<style>
 .kj-lijst li small{color:var(--muted);display:block}
 .kj-tel{display:flex;align-items:center;gap:6px}.kj-tel button{width:40px;height:40px;border-radius:10px;border:1px solid #d9c8a8;background:#fff;font-size:1.2rem;cursor:pointer;color:#3c290f}
 .kj-tel button:hover{border-color:#f4820b}.kj-tel span{min-width:3.2em;text-align:center;font-weight:700}
+.kj-staat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0;font-size:.9rem}.kj-staat span{font-weight:700;margin-right:4px}
 .kj-totaal{font-size:1.7rem;font-weight:800;color:var(--navy);margin:14px 0 2px;line-height:1.2}
 .kj-noot{font-size:.87rem;color:var(--muted);margin:0 0 14px}
 @media(max-width:900px){.kj{grid-template-columns:minmax(0,1fr)}}
@@ -93,7 +85,7 @@ BINNEN_SVG = """<svg viewBox="0 0 800 520" data-kant="binnen" aria-hidden="true"
 HUIS_JS = r"""<script>
 (function(){
   var D=__DATA__,vak=document.querySelector("[data-kj]");if(!vak)return;
-  var keuze={},form=document.querySelector("#offerte form"),oms=form.querySelector("[name=omschrijving]"),raakt=false;
+  var keuze={},form=document.querySelector("#offerte form"),oms=form.querySelector("[name=omschrijving]"),raakt=false,staat="";
   function eur(n){return"€ "+Math.round(n).toLocaleString("nl-NL")}
   function kant(k){vak.querySelectorAll("[data-kant]").forEach(function(e){if(e.dataset.kant===k)e.removeAttribute("hidden");else e.setAttribute("hidden","")});
     vak.querySelectorAll("[data-tab]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.tab===k)})}
@@ -103,14 +95,17 @@ HUIS_JS = r"""<script>
   function teken(focus,kantje){
     var van=0,tot=0,per={},regels=[],ul=vak.querySelector(".kj-lijst ul"),namen=Object.keys(D).filter(function(s){return keuze[s]});
     ul.textContent="";
-    namen.forEach(function(s){var x=D[s],n=keuze[s],a=x.p[0]*n,b=x.p[1]*n,een=n===1?x.e[0]:x.e[1];van+=a;tot+=b;per[x.d]=(per[x.d]||0)+b;regels.push(x.naam+" ("+n+" "+een+")");
+    var rs=[];namen.forEach(function(s){var x=D[s],n=keuze[s],r=TSPrijs.regel(x.k,n,{staat:staat}),a=r[0],b=r[1],een=n===1?x.e[0]:x.e[1];rs.push(r);per[x.d]=(per[x.d]||0)+b;regels.push(x.naam+" ("+n+" "+een+")");
       var li=document.createElement("li"),t=document.createElement("div"),st=document.createElement("strong"),sm=document.createElement("small"),c=document.createElement("div"),sp=document.createElement("span");
       st.textContent=x.naam;sm.textContent=eur(a)+" tot "+eur(b);t.appendChild(st);t.appendChild(sm);c.className="kj-tel";sp.textContent=n+" "+een;
       var min=knop("−",x.naam+": minder",function(){stel(s,-1)}),plus=knop("+",x.naam+": meer",function(){stel(s,1)});
       c.appendChild(min);c.appendChild(sp);c.appendChild(plus);li.appendChild(t);li.appendChild(c);ul.appendChild(li);
       if(focus===s)(kantje<0?min:plus).focus({preventScroll:true})});
     vak.querySelector("[data-leeg]").hidden=!!namen.length;vak.querySelector("[data-vol]").hidden=!namen.length;
+    var tt=TSPrijs.totaal(rs);van=tt[0];tot=tt[1];
     vak.querySelector(".kj-totaal").textContent=eur(van)+" tot "+eur(tot);
+    vak.querySelector("[data-klein]").hidden=!tt[2];
+    vak.querySelectorAll("[data-staat]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.staat===staat)});
     vak.querySelectorAll("[data-d]").forEach(function(g){var aan=!!keuze[g.dataset.d];
       if(g.tagName==="BUTTON")g.setAttribute("aria-pressed",aan);else{g.classList.toggle("aan",aan);g.querySelector(".t").textContent=aan?"✓":"+";g.querySelectorAll(".v").forEach(function(v){v.setAttribute("fill",aan?v.dataset.n:v.dataset.o)})}});
     oms.value=namen.length?"Aangeklikt: "+regels.join(", ")+". Richtprijs "+eur(van)+" tot "+eur(tot)+".":"";
@@ -119,6 +114,7 @@ HUIS_JS = r"""<script>
   }
   vak.querySelectorAll("[data-d]").forEach(function(g){g.addEventListener("click",function(){wissel(g.dataset.d)})});
   vak.querySelectorAll("[data-tab]").forEach(function(b){b.addEventListener("click",function(){kant(b.dataset.tab)})});
+  vak.querySelectorAll("[data-staat]").forEach(function(b){b.addEventListener("click",function(){staat=staat===b.dataset.staat?"":b.dataset.staat;teken()})});
   form.addEventListener("change",function(e){if(e.target.name==="dienst"&&e.isTrusted)raakt=true});
   oms.value="";teken();
 })();
@@ -136,8 +132,8 @@ NIEUW = ('<ul class="hero-tags" hidden></ul><p class="actie-nieuw" data-regio-ni
 
 
 def build_klik_je_huis(write):
-    data = {s: {"naam": n, "d": d, "p": p, "e": [e1, e2], "n": b, "st": st, "mx": mx}
-            for s, (_, n, d, p, e1, e2, b, st, mx) in DELEN.items()}
+    data = {s: {"naam": n, "d": d, "k": k, "p": list(PM.KLUSSEN[k]["band"]), "e": [e1, e2], "n": b, "st": st, "mx": mx}
+            for s, (_, n, d, k, e1, e2, b, st, mx) in DELEN.items()}
     chips = "".join(
         f'<div class="kj-delen" data-kant="{kant}"{"" if kant == "buiten" else " hidden"} role="group" aria-label="Onderdelen {kant}">'
         + "".join(f'<button type="button" class="chip-k" data-d="{s}" aria-pressed="false">{v[1]}</button>' for s, v in DELEN.items() if v[0] == kant)
@@ -159,8 +155,10 @@ def build_klik_je_huis(write):
       <p data-leeg>Nog leeg. Tik op een onderdeel van het huis of op een knop eronder.</p>
       <ul></ul>
       <div data-vol hidden aria-live="polite">
+        <div class="kj-staat" role="group" aria-label="Staat van het schilderwerk"><span>Hoe ziet het er nu uit?</span>{"".join(f'<button type="button" class="chip-k" data-staat="{k}" aria-pressed="false" title="{v["uitleg"]}">{v["naam"]}</button>' for k, v in PM.STAAT.items())}</div>
         <p class="kj-totaal"></p>
-        <p class="kj-noot">Richtprijzen bij elkaar opgeteld, inclusief materiaal en btw. Een steiger of hoogwerker zit er niet bij. De offerte van de schilder is leidend.</p>
+        <p class="kj-noot" data-klein hidden>Kleine klus: een schilder rekent minstens een halve dag plus voorrijkosten, ongeveer {eur(PM.MINIMUM[0])} tot {eur(PM.MINIMUM[1])}.</p>
+        <p class="kj-noot">Zo komt de prijs tot stand: aantal keer de richtprijs van onze kostenpagina's, inclusief materiaal en 9% btw. Kies je hoe het er nu uitziet, dan rekenen we met dat deel van de bandbreedte (goed: onderkant, slecht: bovenkant). Een steiger of hoogwerker zit er niet bij. De offerte van de schilder is leidend.</p>
         <a class="btn btn-primary btn-block" href="#offerte">Vraag offertes aan met dit lijstje</a>
       </div>
     </div>
@@ -179,7 +177,7 @@ def build_klik_je_huis(write):
 {faq_blok([("Waarom zit er zoveel verschil tussen het laagste en het hoogste bedrag?",
             "Dat komt vooral door de staat van het hout en de muren. Moet er veel geschuurd of gerepareerd worden, dan kost het meer tijd. Ook de hoogte en de bereikbaarheid tellen mee."),
            BTW_FAQ, CONTACT_FAQ, KOSTEN_FAQ])[0]}
-{HUIS_JS.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",", ":")))}
+{PM.script()}{HUIS_JS.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",", ":")))}
 {_regio_js()}"""
     write("/actie/klik-je-huis/", _vast(page(
         "Wat kost jouw schilderwerk? Tik het aan | Topschilder",

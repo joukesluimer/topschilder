@@ -751,7 +751,8 @@ PAGE_JS = r"""<script>
     var naald = uitslag.querySelector(".ohc-naald");
     naald.style.transform = "rotate(-80deg)";
     naarBoven(card);
-    setTimeout(function () { naald.style.transform = "rotate(" + res.hoek.toFixed(1) + "deg)"; }, 250);
+    var hoek = res.hoek;
+    setTimeout(function () { naald.style.transform = "rotate(" + hoek.toFixed(1) + "deg)"; }, 250);
     uitslag.querySelector(".ohc-niveau").setAttribute("tabindex", "-1");
     uitslag.querySelector(".ohc-niveau").focus({ preventScroll: true });
   }

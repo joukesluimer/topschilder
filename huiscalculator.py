@@ -18,6 +18,7 @@ import json
 from data import DIENSTEN, PLAATSEN, PRIJSINDEX
 from kosten_data import PRIJSBANDEN, KOSTEN_BY_SLUG
 from components import page, crumbs, offerte_form, faq_blok, eur, title, icon
+import prijsmodel as PM
 
 PAD = "/kosten/calculator/"
 
@@ -62,26 +63,29 @@ DEUR_TUSSEN = _voorbeeld("deuren-spuiten", 0)[1]         # 7
 DEUR_VRIJ = _voorbeeld("deuren-spuiten", 1)[1]           # 11
 M2_WONING = int(re.search(r"(\d+) m²", _voorbeeld("huis-schilderen", 3)[2]).group(1))  # 250
 FRONTEN = _voorbeeld("keuken-spuiten", 1)[1]             # 16
+BOEI_TUSSEN = _voorbeeld("boeidelen-schilderen", 0)[1]   # 12
+BOEI_HOEK = _voorbeeld("boeidelen-schilderen", 1)[1]     # 22
+BOEI_VRIJ = _voorbeeld("boeidelen-schilderen", 2)[1]     # 40
 
 WONINGTYPES = [
     {"key": "appartement", "naam": "Appartement",
-     "std": {"kozijnen": 4, "buitendeuren": 1, "dakkapel": 1, "steiger": 1, "houtrot": 2,
+     "std": {"kozijnen": 4, "buitendeuren": 1, "boeidelen": 6, "dakkapel": 1, "steiger": 1, "houtrot": 2,
              "muren": 150, "binnendeuren": 5, "binnenkozijnen": 5, "trap": 1, "keuken": FRONTEN},
      "bench": None},
     {"key": "tussenwoning", "naam": "Tussenwoning",
-     "std": {"kozijnen": KOZ_TUSSEN, "buitendeuren": 2, "dakkapel": 1, "steiger": 1, "houtrot": 2,
+     "std": {"kozijnen": KOZ_TUSSEN, "buitendeuren": 2, "boeidelen": BOEI_TUSSEN, "dakkapel": 1, "steiger": 1, "houtrot": 2,
              "muren": M2_WONING, "binnendeuren": DEUR_TUSSEN, "binnenkozijnen": DEUR_TUSSEN, "trap": 1, "keuken": FRONTEN},
      "bench": 0},
     {"key": "hoekwoning", "naam": "Hoekwoning",
-     "std": {"kozijnen": KOZ_HOEK, "buitendeuren": 2, "dakkapel": 1, "steiger": 2, "houtrot": 2,
+     "std": {"kozijnen": KOZ_HOEK, "buitendeuren": 2, "boeidelen": BOEI_HOEK, "dakkapel": 1, "steiger": 2, "houtrot": 2,
              "muren": 270, "binnendeuren": 8, "binnenkozijnen": 8, "trap": 1, "keuken": FRONTEN},
      "bench": 1},
     {"key": "twee-onder-een-kap", "naam": "Twee-onder-een-kap",
-     "std": {"kozijnen": KOZ_HOEK, "buitendeuren": 2, "dakkapel": 1, "steiger": 2, "houtrot": 2,
+     "std": {"kozijnen": KOZ_HOEK, "buitendeuren": 2, "boeidelen": BOEI_HOEK, "dakkapel": 1, "steiger": 2, "houtrot": 2,
              "muren": 290, "binnendeuren": 9, "binnenkozijnen": 9, "trap": 1, "keuken": FRONTEN},
      "bench": 1},
     {"key": "vrijstaand", "naam": "Vrijstaand",
-     "std": {"kozijnen": KOZ_VRIJ, "buitendeuren": 2, "dakkapel": 1, "steiger": 3, "houtrot": 3,
+     "std": {"kozijnen": KOZ_VRIJ, "buitendeuren": 2, "boeidelen": BOEI_VRIJ, "dakkapel": 1, "steiger": 3, "houtrot": 3,
              "muren": 350, "binnendeuren": DEUR_VRIJ, "binnenkozijnen": DEUR_VRIJ, "trap": 1, "keuken": FRONTEN},
      "bench": 2},
 ]
@@ -100,7 +104,7 @@ BOUWPERIODES = [
 ]
 
 # Prijzen zijn inclusief 9% btw. Voor een woning jonger dan twee jaar geldt 21%.
-BTW_NIEUWBOUW = round(1.21 / 1.09, 4)
+BTW_NIEUWBOUW = PM.BTW_NIEUWBOUW
 
 
 # ---------------------------------------------------------------------------
@@ -164,29 +168,23 @@ UITLEG = {
 VOORBEELDEN = [
     {"type": "tussenwoning", "bouw": "1975-1999", "titel": "Tussenwoning uit 1985, buitenkant",
      "situatie": "Een rijtjeswoning met acht kozijnen, een voor- en achterdeur en boeidelen. Achter is een steiger nodig voor de bovenramen. Bij de opname vindt de schilder twee kleine plekken houtrot in de onderdorpels.",
-     "klus": [("kozijnen", 8), ("buitendeuren", 2), ("boeidelen", None), ("steiger", 1), ("houtrot", 2)]},
+     "klus": [("kozijnen", 8), ("buitendeuren", 2), ("boeidelen", 12), ("steiger", 1), ("houtrot", 2)]},
     {"type": "hoekwoning", "bouw": "1945-1974", "titel": "Hoekwoning uit 1965, buitenkant",
      "situatie": "Een hoekwoning met een extra zijgevel: twaalf kozijnen, twee deuren en lange boeidelen. Steiger aan de zij- en achterkant. Het houtwerk is lang niet geschilderd, dus er zijn drie plekken houtrot.",
-     "klus": [("kozijnen", 12), ("buitendeuren", 2), ("boeidelen", None), ("steiger", 2), ("houtrot", 3)]},
+     "klus": [("kozijnen", 12), ("buitendeuren", 2), ("boeidelen", 22), ("steiger", 2), ("houtrot", 3)]},
     {"type": "twee-onder-een-kap", "bouw": "2000-nu", "titel": "Twee-onder-een-kap uit 2005, binnen",
      "situatie": "Alles binnen opnieuw: zo'n 290 m² muren en plafonds, negen binnendeuren gespoten met de kozijnen erbij, en een dichte rechte trap.",
      "klus": [("muren", 290), ("binnendeuren", 9, "s"), ("binnenkozijnen", 9), ("trap", 1, "d")]},
     {"type": "vrijstaand", "bouw": "voor-1945", "titel": "Vrijstaande woning uit 1930, buitenkant",
      "situatie": "Houtwerk rondom: achttien kozijnen, twee deuren, een dakkapel en boeidelen. Steiger op drie gevels en vier plekken houtrot, zoals bij een oudere woning vaak voorkomt.",
-     "klus": [("kozijnen", 18), ("buitendeuren", 2), ("dakkapel", 1), ("boeidelen", None), ("steiger", 3), ("houtrot", 4)]},
+     "klus": [("kozijnen", 18), ("buitendeuren", 2), ("dakkapel", 1), ("boeidelen", 40), ("steiger", 3), ("houtrot", 4)]},
 ]
 
 
-def _rond(x, op):
-    """Zelfde afronding als Math.round in de JS (halven omhoog)."""
-    import math
-    return int(math.floor(x / op + 0.5)) * op
-
-
-def bereken_voorbeeld(vb, index=1.0):
-    """Regels en totaal zoals de calculator ze toont (landelijk: index 1)."""
+def bereken_voorbeeld(vb, index=1.0, staat=None):
+    """Regels en totaal zoals de calculator ze toont (landelijk: index 1). Rekent met prijsmodel.py."""
     ond = {o["key"]: o for o in onderdelen()}
-    regels, van, tot = [], 0, 0
+    regels, rs = [], []
     for item in vb["klus"]:
         key, n = item[0], item[1]
         var = item[2] if len(item) > 2 else None
@@ -194,16 +192,16 @@ def bereken_voorbeeld(vb, index=1.0):
         if not o["prijs"]:
             regels.append({"naam": o["naam"], "aantal": "", "van": None, "tot": None})
             continue
-        prijs, naam = o["prijs"], o["naam"]
+        prijs, naam, klus, tv = o["prijs"], o["naam"], o["klus"], None
         if o.get("varianten"):
             v = next(x for x in o["varianten"] if x["key"] == (var or o["varianten"][0]["key"]))
-            prijs, naam = v["prijs"], f'{o["naam"]} ({v["naam"].lower()})'
-        rv, rt = _rond(prijs[0] * n * index, 5), _rond(prijs[1] * n * index, 5)
-        van += rv
-        tot += rt
+            prijs, naam, klus, tv = v["prijs"], f'{o["naam"]} ({v["naam"].lower()})', v["klus"], v.get("tv")
+        rv, rt = PM.regel(klus, n, staat=staat, variant=tv, index=index)
+        rs.append((rv, rt))
         regels.append({"naam": naam, "aantal": f'{n} {o["een"] if n == 1 else o["mv"]}',
                        "stuk": prijs, "van": rv, "tot": rt})
-    return regels, _rond(van, 10), _rond(tot, 10)
+    van, tot, _ = PM.totaal(rs, index=index)
+    return regels, van, tot
 
 
 def voorbeeld_url(vb):
@@ -270,6 +268,8 @@ VERANTWOORDING = [
     ("kozijnen", "€50 – €100 per kozijn buiten, inclusief arbeid en materiaal. Hun eigen voorbeeld (alle buitenkozijnen van een rijtjes- of hoekwoning: ongeveer €1.800) komt wel neer op zo'n €150 tot €225 per kozijn.", ("tr-koz", "hd-koz"),
      "We nemen €90 – €190: het losse kozijnbedrag van de prijssites is een ondergrens zonder veel voorwerk; hun complete voorbeelden zitten aan de bovenkant."),
     ("buitendeuren", "€100 – €185 per buitendeur.", ("tr-koz",), "We nemen dit over."),
+    ("boeidelen", "Prijssites noemen vooral vervangen (Slimster: €50 – €75 per meter hout, €95 – €135 kunststof, incl. montage). Voor schilderen houden we onze kostenpagina aan.", (),
+     "€25 – €55 per strekkende meter, zoals op <a href=\"/kosten/boeidelen-schilderen/\">boeidelen schilderen</a>. Tot december 2026 rekende de calculator boeidelen niet mee."),
     ("binnendeuren:k", "€80 – €150 per binnendeur.", ("tr-koz",), "We houden €65 – €140 aan: een vlakke deur in goede staat kan onder de €80."),
     ("binnendeuren:s", "Geen losse prijs per gespoten deur gevonden.", (), "Eigen bandbreedte €95 – €185: hoger dan met de kwast, omdat de deur naar de werkplaats gaat en meer lagen krijgt. Vraag het na in de offerte."),
     ("binnenkozijnen", "€35 – €75 per binnenkozijn.", ("tr-koz", "hd-koz"), "We nemen dit over (tot november 2026 rekenden we met €45 – €95)."),
@@ -293,51 +293,53 @@ def onderdelen():
     trap_vb = KOSTEN_BY_SLUG["trap-schilderen"]["voorbeelden"]
     return [
         # ---- buiten
-        {"key": "kozijnen", "groep": "buiten", "naam": "Buitenkozijnen", "prijs": _band("buitenkozijn"),
+        {"key": "kozijnen", "groep": "buiten", "naam": "Buitenkozijnen", "prijs": _band("buitenkozijn"), "klus": "buitenkozijn",
          "een": "kozijn", "mv": "kozijnen", "max": 40,
          "tip": f"Ongeveer {KOZ_TUSSEN} bij een tussenwoning, {KOZ_HOEK} bij een hoekwoning of twee-onder-een-kap en {KOZ_VRIJ} bij een vrijstaande woning. Ramen en draaiende delen horen erbij.",
          "link": "/kosten/kozijnen-schilderen/"},
-        {"key": "buitendeuren", "groep": "buiten", "naam": "Buitendeuren", "prijs": _band("buitendeur"),
+        {"key": "buitendeuren", "groep": "buiten", "naam": "Buitendeuren", "prijs": _band("buitendeur"), "klus": "buitendeur",
          "een": "deur", "mv": "deuren", "max": 6,
          "tip": "Voordeur, achterdeur en eventueel de deur van de schuur of garage."},
-        {"key": "boeidelen", "groep": "buiten", "naam": "Boeidelen en windveren", "prijs": None,
-         "tip": "De planken langs de dakrand. Schilders nemen ze mee in de prijs voor het houtwerk buiten; er is geen losse richtprijs. Ze komen wel in je aanvraag te staan."},
-        {"key": "dakkapel", "groep": "buiten", "naam": "Dakkapel", "prijs": (dakkapel["van"], dakkapel["tot"]),
+        {"key": "boeidelen", "groep": "buiten", "naam": "Boeidelen en windveren", "prijs": PM.KLUSSEN["boeidelen_m"]["band"], "klus": "boeidelen_m",
+         "een": "meter", "mv": "meter", "max": 80,
+         "tip": f"De planken langs de dakrand, in strekkende meters. Ongeveer {BOEI_TUSSEN} meter bij een tussenwoning, {BOEI_HOEK} bij een hoekwoning met windveren en {BOEI_VRIJ} bij een vrijstaande woning.",
+         "link": "/kosten/boeidelen-schilderen/"},
+        {"key": "dakkapel", "groep": "buiten", "naam": "Dakkapel", "prijs": (dakkapel["van"], dakkapel["tot"]), "klus": "dakkapel",
          "een": "dakkapel", "mv": "dakkapellen", "max": 4,
          "tip": "De prijs hangt af van de breedte en hoe goed hij bereikbaar is. Vaak zit de steiger er al bij.",
          "link": "/kosten/dakkapel-schilderen/"},
-        {"key": "steiger", "groep": "buiten", "naam": "Steiger of hoogwerker", "prijs": _band("steiger"),
+        {"key": "steiger", "groep": "buiten", "naam": "Steiger of hoogwerker", "prijs": _band("steiger"), "klus": "steiger",
          "een": "gevel", "mv": "gevels", "max": 4,
          "tip": "Bijna altijd nodig voor de bovenverdieping. Tel de gevels waar de schilder hoog moet werken."},
-        {"key": "houtrot", "groep": "buiten", "naam": "Houtrot repareren", "prijs": _band("houtrot_plek"),
+        {"key": "houtrot", "groep": "buiten", "naam": "Houtrot repareren", "prijs": _band("houtrot_plek"), "klus": "houtrot",
          "een": "plek", "mv": "plekken", "max": 15,
          "tip": "Plekken waar het hout zacht is als je er met een schroevendraaier in prikt. Weet je het niet, laat de schilder het dan bekijken."},
         # ---- binnen
-        {"key": "muren", "groep": "binnen", "naam": "Muren en plafonds", "prijs": _band("muren_plafonds_m2"),
+        {"key": "muren", "groep": "binnen", "naam": "Muren en plafonds", "prijs": _band("muren_plafonds_m2"), "klus": "muren_m2",
          "een": "m²", "mv": "m²", "max": 600, "min": 10, "stap": 10, "schuif": True,
          "tip": f"Een slaapkamer is zo'n {_voorbeeld('schilderen-per-m2', 0)[1]} m² muur en plafond, een woonkamer zo'n {_voorbeeld('schilderen-per-m2', 1)[1]} m². Een hele woning zit rond de {M2_WONING} m².",
          "link": "/kosten/schilderen-per-m2/"},
-        {"key": "binnendeuren", "groep": "binnen", "naam": "Binnendeuren", "prijs": kwast,
+        {"key": "binnendeuren", "groep": "binnen", "naam": "Binnendeuren", "prijs": kwast, "klus": "binnendeur",
          "een": "deur", "mv": "deuren", "max": 20,
          "varianten": [
-             {"key": "k", "naam": "Met de kwast", "prijs": kwast},
-             {"key": "s", "naam": "Gespoten", "prijs": (spuit["van"], spuit["tot"])},
+             {"key": "k", "naam": "Met de kwast", "prijs": kwast, "klus": "binnendeur"},
+             {"key": "s", "naam": "Gespoten", "prijs": (spuit["van"], spuit["tot"]), "klus": "deur_spuiten"},
          ],
          "tip": "Spuiten geeft een gladde laag zonder kwaststreken. Met de kwast is goedkoper.",
          "link": "/kosten/deuren-spuiten/"},
-        {"key": "binnenkozijnen", "groep": "binnen", "naam": "Binnenkozijnen", "prijs": _band("binnenkozijn"),
+        {"key": "binnenkozijnen", "groep": "binnen", "naam": "Binnenkozijnen", "prijs": _band("binnenkozijn"), "klus": "binnenkozijn",
          "een": "kozijn", "mv": "kozijnen", "max": 20,
          "tip": "De kozijnen rond je binnendeuren. Meestal net zoveel als je deuren hebt."},
-        {"key": "trap", "groep": "binnen", "naam": "Trap", "prijs": _band("trap"),
+        {"key": "trap", "groep": "binnen", "naam": "Trap", "prijs": _band("trap"), "klus": "trap",
          "een": "trap", "mv": "trappen", "max": 3,
          "varianten": [
-             {"key": "d", "naam": "Dichte rechte trap", "prijs": _bereik(trap_vb[0][2])},
-             {"key": "k", "naam": "Met een draai", "prijs": _bereik(trap_vb[1][2])},
-             {"key": "o", "naam": "Open met spijlen", "prijs": _bereik(trap_vb[2][2])},
+             {"key": "d", "naam": "Dichte rechte trap", "prijs": _bereik(trap_vb[0][2]), "klus": "trap", "tv": "dicht"},
+             {"key": "k", "naam": "Met een draai", "prijs": _bereik(trap_vb[1][2]), "klus": "trap", "tv": "draai"},
+             {"key": "o", "naam": "Open met spijlen", "prijs": _bereik(trap_vb[2][2]), "klus": "trap", "tv": "open"},
          ],
          "tip": "Per trap van één verdieping. Het trapgat komt er soms apart bij.",
          "link": "/kosten/trap-schilderen/"},
-        {"key": "keuken", "groep": "binnen", "naam": "Keukenfronten spuiten", "prijs": _band("keukenfront"),
+        {"key": "keuken", "groep": "binnen", "naam": "Keukenfronten spuiten", "prijs": _band("keukenfront"), "klus": "keukenfront",
          "een": "front", "mv": "fronten", "max": 40,
          "tip": f"Elke deur en la telt als front. Een gemiddelde keuken heeft er zo'n {FRONTEN}.",
          "link": "/kosten/keuken-spuiten/"},
@@ -373,6 +375,8 @@ def _data_json():
         "onderdelen": [{k: v for k, v in o.items() if k not in ("tip", "uitleg")} for o in onderdelen()],
         "types": WONINGTYPES,
         "periodes": BOUWPERIODES,
+        "staat": {k: {"naam": v["naam"], "uitleg": v["uitleg"]} for k, v in PM.STAAT.items()},
+        "minimum": list(PM.MINIMUM),
         "btwNieuwbouw": BTW_NIEUWBOUW,
         "plaatsen": plaatsen,
         "benchBuiten": buiten,
@@ -402,6 +406,14 @@ def _type_keuzes():
                 f'<span class="hc-type-kaart"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">{TYPE_ICON[t["key"]]}</svg>'
                 f'<span>{t["naam"]}</span></span></label>')
     return out
+
+
+def _staat_keuzes():
+    keuzes = [("", "Weet ik niet", "We laten de hele bandbreedte zien.")] + [
+        (k, v["naam"], v["uitleg"]) for k, v in PM.STAAT.items()]
+    return "".join(
+        f'<label class="hc-chip" title="{u}"><input type="radio" name="hc-staat" value="{k}"{" checked" if not k else ""}><span>{n}</span></label>'
+        for k, n, u in keuzes)
 
 
 def _periode_keuzes():
@@ -531,6 +543,10 @@ def huiscalculator_html():
           <div class="hc-chips">{_periode_keuzes()}</div>
         </fieldset>
         <p class="hc-periodetip" hidden></p>
+        <fieldset class="hc-fs"><legend class="hc-legend">Hoe is het schilderwerk nu? <span class="hint">— de grootste prijsbepaler</span></legend>
+          <div class="hc-chips">{_staat_keuzes()}</div>
+        </fieldset>
+        <p class="hc-staattip" data-staattip>Goed: de oude laag zit vast en is alleen dof. Normaal: hier en daar bijwerken. Slecht: bladderende verf, kaal hout of veel gaten.</p>
         <p class="hc-fout" role="alert"></p>
         <div class="hc-knoppen"><button type="button" class="btn btn-primary" data-volgende>Volgende: buiten</button></div>
       </section>
@@ -627,8 +643,10 @@ def _uitleg_tabel():
 FAQ = [
     ("Hoe nauwkeurig is de huiscalculator?",
      "De calculator geeft een bandbreedte, geen offerte. Hij rekent met dezelfde richtprijzen als onze kostenpagina's, prijspeil 2026, en past die aan op je regio. Die richtprijzen hebben we in november 2026 naast openbare prijspagina's gelegd; per onderdeel zie je onder 'Zo rekenen we' welke bron wat noemt. De echte prijs hangt af van de staat van het schilderwerk, houtrot en de bereikbaarheid."),
-    ("Waarom staat er geen prijs bij de boeidelen?",
-     "Schilders rekenen boeidelen en windveren bijna altijd mee in de prijs voor het houtwerk buiten. Een losse richtprijs per meter hebben we niet gevonden, dus die verzinnen we ook niet. Kies je ze aan, dan staan ze wel in je aanvraag, zodat de schilder ze meeneemt."),
+    ("Wat doet de keuze voor de staat van het schilderwerk?",
+     "Elke richtprijs loopt van schilderwerk in goede staat (onderkant) tot werk met veel voorwerk (bovenkant). Kies je 'goed', dan rekenen we met de onderste helft van die bandbreedte, bij 'normaal' met het middelste deel en bij 'slecht' met de bovenste helft. Zo blijft de uitkomst binnen de prijzen van onze kostenpagina's. Twijfel je, kies dan 'weet ik niet': dan zie je de hele bandbreedte."),
+    ("Waarom is het totaal bij een kleine klus hoger dan de som?",
+     "Een schilder komt niet voor een uurtje. Voor een kleine klus rekent hij meestal minstens een halve werkdag plus voorrijkosten. Dat komt neer op ongeveer " + eur(PM.MINIMUM[0]) + " tot " + eur(PM.MINIMUM[1]) + " inclusief btw, landelijk. Valt je berekening daaronder, dan laat de calculator dat minimum zien. Combineer je klussen, dan valt dat weg."),
     ("Zit de btw in de bedragen?",
      "Ja. De bedragen zijn inclusief materiaal en 9% btw. Volgens de Belastingdienst valt het schilderen van een woning ouder dan 2 jaar onder 9%, inclusief de gebruikte materialen. Is je woning jonger dan twee jaar, kies dan bij de bouwperiode 'jonger dan 2 jaar': dan rekent de calculator met 21%. Ook een nieuw stuk hout in een kozijn valt onder 21%."),
     ("Waarom verschilt de prijs per plaats?",
@@ -721,7 +739,11 @@ def build_huiscalculator(write, out):
 
 <section class="section soft" id="zo-rekenen-we"><div class="wrap narrow prose">
   <h2>Zo rekenen we</h2>
-  <p>Per onderdeel vermenigvuldigen we het aantal met een richtprijs. Dat zijn dezelfde prijzen als op onze <a href="/kosten/">kostenpagina's</a>. Daarna corrigeren we voor je provincie. Elke regel ronden we af op €5, het totaal op €10.</p>
+  <p>Per onderdeel vermenigvuldigen we het aantal met een richtprijs. Dat zijn dezelfde prijzen als op onze <a href="/kosten/">kostenpagina's</a>, en dezelfde rekenregel als in de <a href="/verfcalculator/">verfcalculator</a> en de <a href="/offerte-vergelijken/">offertecheck</a>. Daarna corrigeren we voor je provincie. Elke regel ronden we af op €5, het totaal op €10.</p>
+  <ul>
+    <li><strong>Staat van het schilderwerk.</strong> Elke richtprijs is een bandbreedte. Goed onderhouden werk zit in de onderste helft, werk dat normaal bijgewerkt moet worden in het middelste deel, slecht werk (bladderen, kaal hout, veel gaten) in de bovenste helft. Steiger en houtrot tellen los en veranderen niet mee.</li>
+    <li><strong>Minimum per klus.</strong> Een kleine klus kost minstens ongeveer een halve werkdag plus voorrijkosten: {eur(PM.MINIMUM[0])} – {eur(PM.MINIMUM[1])} inclusief btw. Dat rekenen we uit met het <a href="/kosten/schilder-uurtarief/">uurtarief</a> (4 uur) en voorrijkosten van {eur(PM.VOORRIJ[0])} – {eur(PM.VOORRIJ[1])}.</li>
+  </ul>
   <ul>
     <li><strong>Prijspeil 2026.</strong> We hebben de prijzen in november 2026 vergeleken met openbare prijspagina's (zie de tabel). Per 1 januari 2026 stegen de cao-lonen van schilders met 4% en per 1 januari 2027 stijgen ze met 3,7% ({_bron("cnv", "fnv")}). Reken in 2027 dus op iets hogere prijzen.</li>
     <li><strong>Inclusief 9% btw en materiaal.</strong> Voor het schilderen van een woning die ouder is dan 2 jaar geldt 9% btw, ook over de gebruikte materialen en het voorbereidende werk. De 2 jaar tellen vanaf het moment dat de woning voor het eerst bewoond werd ({_bron("bd", "bd2")}).</li>
@@ -756,7 +778,7 @@ def build_huiscalculator(write, out):
         title("Kostencalculator: wat kost je huis schilderen?"),
         "Bereken in vier stappen wat het schilderen van je hele huis kost: kozijnen, deuren, dakkapel, muren en trap, met de prijzen in jouw regio. Gratis.",
         PAD, body, [cr_ld, faq_ld, app_ld], body_attrs='class="hc-pagina"')
-        .replace("</body>", '<script src="/assets/js/huiscalculator.js" defer></script></body>'),
+        .replace("</body>", PM.script() + '<script src="/assets/js/huiscalculator.js" defer></script></body>'),
         prio=0.8)
 
 
@@ -880,6 +902,7 @@ HC_CSS = r'''/* Huiscalculator — alleen op /kosten/calculator/ */
 .hc-chip:hover span{border-color:var(--navy-500)}
 .hc-chip input:checked+span{border-color:var(--accent);background:var(--accent-soft)}
 .hc-chip-sm span{padding:6px 12px;font-size:.85rem}
+.hc-staattip{font-size:.9rem;color:var(--muted);margin:-4px 0 14px}
 .hc-periodetip{background:var(--bg-soft);border-left:3px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:0 0 14px}
 .hc-fout{color:#c0392b;font-size:.92rem;min-height:1.2em;margin:0}
 
@@ -1023,13 +1046,13 @@ HC_JS = r'''/* Huiscalculator — vanilla JS, geen afhankelijkheden. */
   var D = JSON.parse(bron.textContent);
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var ONDERDELEN = {};
+  var ONDERDELEN = Object.create(null);  /* zonder prototype: een link met ?woning=constructor mag niets breken */
   D.onderdelen.forEach(function (o) { ONDERDELEN[o.key] = o; });
-  var TYPES = {}; D.types.forEach(function (t) { TYPES[t.key] = t; });
-  var PERIODES = {}; D.periodes.forEach(function (p) { PERIODES[p.key] = p; });
-  var PLAATSEN = {}; D.plaatsen.forEach(function (p) { PLAATSEN[p.slug] = p; });
+  var TYPES = Object.create(null); D.types.forEach(function (t) { TYPES[t.key] = t; });
+  var PERIODES = Object.create(null); D.periodes.forEach(function (p) { PERIODES[p.key] = p; });
+  var PLAATSEN = Object.create(null); D.plaatsen.forEach(function (p) { PLAATSEN[p.slug] = p; });
 
-  var state = { type: "", periode: "", plaats: "", items: {} };  // items[key] = {n, v}
+  var state = { type: "", periode: "", plaats: "", staat: "", items: {} };  // items[key] = {n, v}
   var stap = 0, bezocht = 0;
 
   var stappen = [].slice.call(root.querySelectorAll(".hc-stap"));
@@ -1040,35 +1063,33 @@ HC_JS = r'''/* Huiscalculator — vanilla JS, geen afhankelijkheden. */
   /* ---------------------------------------------------------- rekenen */
   function euro(n) { return "€" + Math.round(n).toLocaleString("nl-NL"); }
   function rond(n, op) { return Math.round(n / op) * op; }
-  function factor() {
-    var f = 1;
+  // Rekenen gaat via window.TSPrijs (prijsmodel.py): dezelfde regel als op de kostenpagina's en in de andere tools.
+  function opties() {
     var p = PLAATSEN[state.plaats];
-    if (p) f *= p.index;
-    if (state.periode === "nieuwbouw") f *= D.btwNieuwbouw;
-    return f;
+    return { staat: state.staat, index: p ? p.index : 1, nieuwbouw: state.periode === "nieuwbouw" };
   }
-  function prijsVan(o, it) {
+  function klusVan(o, it) {
     if (o.varianten) {
       var v = o.varianten.filter(function (x) { return x.key === it.v; })[0] || o.varianten[0];
-      return v.prijs;
+      return [v.klus || o.klus, v.tv];
     }
-    return o.prijs;
+    return [o.klus, null];
   }
   function regels() {
-    var f = factor(), uit = [];
+    var op = opties(), uit = [];
     D.onderdelen.forEach(function (o) {
       var it = state.items[o.key];
       if (!it) return;
       if (!o.prijs) { uit.push({ o: o, info: true }); return; }
-      var p = prijsVan(o, it);
-      uit.push({ o: o, n: it.n, it: it, van: rond(p[0] * it.n * f, 5), tot: rond(p[1] * it.n * f, 5) });
+      var kv = klusVan(o, it);
+      var p = TSPrijs.regel(kv[0], it.n, { staat: op.staat, variant: kv[1], index: op.index, nieuwbouw: op.nieuwbouw });
+      uit.push({ o: o, n: it.n, it: it, van: p[0], tot: p[1] });
     });
     return uit;
   }
   function totaal(rs) {
-    var van = 0, tot = 0;
-    rs.forEach(function (r) { if (!r.info) { van += r.van; tot += r.tot; } });
-    return { van: rond(van, 10), tot: rond(tot, 10) };
+    var t = TSPrijs.totaal(rs.filter(function (r) { return !r.info; }).map(function (r) { return [r.van, r.tot]; }), opties());
+    return { van: t[0], tot: t[1], klein: t[2] };
   }
   function omschrijf(r) {
     var o = r.o;
@@ -1241,6 +1262,9 @@ HC_JS = r'''/* Huiscalculator — vanilla JS, geen afhankelijkheden. */
     } else {
       noten.push("<strong>Regio:</strong> je hebt geen plaats gekozen, dus we rekenen met landelijke prijzen.");
     }
+    if (state.staat && D.staat[state.staat]) noten.push("<strong>Staat van het werk:</strong> " + esc(D.staat[state.staat].naam.toLowerCase()) + ". We rekenen met het deel van de bandbreedte dat daarbij hoort. Weet je het niet zeker, kies dan 'weet ik niet' voor de hele bandbreedte.");
+    else noten.push("<strong>Staat van het werk:</strong> niet gekozen, dus je ziet de hele bandbreedte: van goed onderhouden (onderkant) tot veel voorwerk (bovenkant).");
+    if (t.klein) noten.push("<strong>Kleine klus:</strong> een schilder rekent minstens ongeveer een halve werkdag plus voorrijkosten, samen " + euro(D.minimum[0]) + " – " + euro(D.minimum[1]) + " (landelijk). Daarom is het totaal hoger dan de som van de regels. Combineer klussen, dan valt dat weg.");
     if (state.periode === "nieuwbouw") noten.push("<strong>Btw:</strong> je woning is jonger dan twee jaar, dus we rekenen met 21% btw in plaats van 9%.");
     else noten.push("<strong>Btw:</strong> de bedragen zijn inclusief materiaal en 9% btw, het tarief voor woningen ouder dan twee jaar.");
     if (state.items.houtrot) noten.push("<strong>Houtrot:</strong> wordt er een nieuw stuk hout ingezet of een onderdorpel vervangen, dan valt dat deel onder 21% btw. <a href=\"#zo-rekenen-we\">Zo rekenen we</a>.");
@@ -1317,6 +1341,9 @@ HC_JS = r'''/* Huiscalculator — vanilla JS, geen afhankelijkheden. */
       if (!oud) navKnoppen.forEach(function (b, i) { if (i <= bezocht) b.disabled = false; });
       render();
     });
+  });
+  root.querySelectorAll('input[name="hc-staat"]').forEach(function (r) {
+    r.addEventListener("change", function () { state.staat = r.value; render(); bewaarInUrl(); });
   });
   root.querySelectorAll('input[name="hc-periode"]').forEach(function (r) {
     r.addEventListener("change", function () {
@@ -1405,6 +1432,7 @@ HC_JS = r'''/* Huiscalculator — vanilla JS, geen afhankelijkheden. */
     if (state.type) q.set("woning", state.type);
     if (state.periode) q.set("bouw", state.periode);
     if (state.plaats) q.set("plaats", state.plaats);
+    if (state.staat) q.set("staat", state.staat);
     var o = Object.keys(state.items).map(function (k) {
       var it = state.items[k];
       return k + (ONDERDELEN[k].prijs ? "." + it.n : "") + (it.v ? "." + it.v : "");
@@ -1425,6 +1453,11 @@ HC_JS = r'''/* Huiscalculator — vanilla JS, geen afhankelijkheden. */
       state.periode = b;
       var rb = root.querySelector('input[name="hc-periode"][value="' + b + '"]'); if (rb) rb.checked = true;
       var tip = root.querySelector(".hc-periodetip"); tip.textContent = PERIODES[b].tip; tip.hidden = false;
+    }
+    var st = q.get("staat");
+    if (st && D.staat[st]) {
+      state.staat = st;
+      var rs2 = root.querySelector('input[name="hc-staat"][value="' + st + '"]'); if (rs2) rs2.checked = true;
     }
     var p = q.get("plaats");
     if (p && PLAATSEN[p]) { state.plaats = p; plaatsSel.value = p; plaatsSel.dispatchEvent(new Event("change")); }
@@ -1459,8 +1492,8 @@ HC_JS = r'''/* Huiscalculator — vanilla JS, geen afhankelijkheden. */
     } else klaar("Kopieer de link uit de adresbalk om je berekening te bewaren.");
   }
   function opnieuw() {
-    state = { type: "", periode: "", plaats: "", items: {} };
-    root.querySelectorAll('input[name="hc-type"],input[name="hc-periode"]').forEach(function (r) { r.checked = false; });
+    state = { type: "", periode: "", plaats: "", staat: "", items: {} };
+    root.querySelectorAll('input[name="hc-type"],input[name="hc-periode"],input[name="hc-staat"]').forEach(function (r) { r.checked = r.name === "hc-staat" && r.value === ""; });
     root.querySelector(".hc-periodetip").hidden = true;
     plaatsSel.value = ""; root.querySelector(".hc-regio").textContent = "";
     Object.keys(ONDERDELEN).forEach(syncOpt);
@@ -1521,7 +1554,8 @@ HC_JS = r'''/* Huiscalculator — vanilla JS, geen afhankelijkheden. */
       return naam + " (" + r.n + ")";
     }
     var tekst = "Via de huiscalculator: " + (type ? type.naam.toLowerCase() : "woning") +
-      (state.periode === "nieuwbouw" ? ", jonger dan 2 jaar" : state.periode ? ", gebouwd " + PERIODES[state.periode].naam.toLowerCase() : "") + ".";
+      (state.periode === "nieuwbouw" ? ", jonger dan 2 jaar" : state.periode ? ", gebouwd " + PERIODES[state.periode].naam.toLowerCase() : "") +
+      (state.staat && D.staat[state.staat] ? ", staat van het schilderwerk: " + D.staat[state.staat].naam.toLowerCase() : "") + ".";
     if (buiten.length) tekst += "\nBuiten: " + buiten.map(regel).join(", ") + ".";
     if (binnen.length) tekst += "\nBinnen: " + binnen.map(regel).join(", ") + ".";
     if (rs.length) tekst += "\nIndicatie calculator: " + euro(t.van) + " – " + euro(t.tot) + ".";

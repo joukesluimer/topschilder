@@ -822,7 +822,7 @@ JS = r"""/* Je huis in een nieuwe kleur. Staat in de URL-hash, zodat elk ontwerp
   function code(v) { return [v.t].concat(DELEN.map(function (d) { return v[d]; })).join(","); }
   function leesCode(s) {
     var p = (s || "").split(",");
-    if (p.length !== 7 || !D.types[p[0]]) return null;
+    if (p.length !== 7 || !Object.prototype.hasOwnProperty.call(D.types, p[0])) return null;
     var v = { t: p[0] };
     for (var i = 0; i < DELEN.length; i++) { if (!geldig(DELEN[i], p[i + 1])) return null; v[DELEN[i]] = p[i + 1]; }
     return v;
@@ -834,10 +834,11 @@ JS = r"""/* Je huis in een nieuwe kleur. Staat in de URL-hash, zodat elk ontwerp
   function schrijfHash() { if (history.replaceState) history.replaceState(null, "", "#" + hashTekst()); }
   function leesHash() {
     var h = location.hash.replace(/^#/, ""); if (h.indexOf("a=") < 0) return;
-    var q = {}; h.split("&").forEach(function (x) { var kv = x.split("="); q[kv[0]] = decodeURIComponent(kv[1] || ""); });
+    var q = {}; h.split("&").forEach(function (x) { var kv = x.split("="); try { q[kv[0]] = decodeURIComponent(kv[1] || ""); } catch (e) { q[kv[0]] = ""; } });
     var a = leesCode(q.a), b = leesCode(q.b);
     if (a) st.v.a = a;
     if (b) { st.v.b = b; st.cmp = true; maakB(); }
+    else if (!q.b) { st.cmp = false; st.actief = "a"; st.v.b = null; }  /* voorbeeldlink zonder B: toon precies dat ene ontwerp */
     if (/^(onbekend|noord|oost|zuid|west)$/.test(q.zon)) st.zon = q.zon;
     if (/^(hout|kunststof|aluminium)$/.test(q.mat)) st.mat = q.mat;
     $("#gk-zon", document).value = st.zon; $("#gk-mat", document).value = st.mat;

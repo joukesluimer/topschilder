@@ -41,6 +41,7 @@ from schilderweer import build_schilderweer, schilderweer_blok, schilderweer_gid
 from actie_paginas import build_actie_paginas  # social-ads-sessie: /actie/-landingspagina's (noindex)
 from schilder_kaart import build_schilder_kaart, vaste_knop
 from actie_interactief import build_klik_je_huis, build_met_de_buren
+from social_route import build_social_route  # social-route december: varianten voor advertenties (noindex)
 from components import feiten_blok, stappen_blok, foto_kader, prijs_balken, dienst_icoon  # ronde 3
 from components import (
     page, crumbs, offerte_form, hoe_werkt_het, waarom_blok, dienst_cards,
@@ -247,7 +248,7 @@ def build_diensten_index():
   <h1>Schilderwerk: alle diensten en wat ze kosten</h1>
   <p class="lead">Van een enkele deur laten spuiten tot het complete buitenschilderwerk van een vrijstaande woning. Kies hieronder je klus en zie meteen de richtprijzen, waar de prijs door bepaald wordt en waar je in een offerte op moet letten.</p>
 </div></section>
-<section class="section-sm"><div class="wrap">{dienst_cards()}</div></section>
+<section class="section-sm"><div class="wrap"><h2 class="sr-only">Alle diensten</h2>{dienst_cards()}</div></section>
 <section class="section soft"><div class="wrap narrow prose">
   <h2>Welke dienst past bij jouw klus?</h2>
   <p>Niet elke klus heeft een duidelijke naam. Herken je je situatie hieronder, dan weet je waar je moet zijn.</p>
@@ -785,7 +786,7 @@ def build_plaats_dienst_pages():
                 derde = buurten_html
             elif variant in (0, 1):
                 derde = f"""<h3>Voorrijkosten en bereikbaarheid</h3>
-  <p>{p['naam']} ligt in {p['gemeente']}. Voor een meerdaagse klus rekenen schilders hier zelden voorrijkosten — die zitten in de aanneemsom. Gaat het om een kleine klus van een halve dag, dan zie je regelmatig €35 tot €75 aan voorrijkosten op de offerte verschijnen. Vraag dat vooraf, want het verschil tussen twee offertes zit soms alleen daarin. Woon je aan de rand van {p['gemeente']}, meld dat dan meteen: schilders uit de buurgemeente rekenen soms scherper dan die uit je eigen plaats.</p>"""
+  <p>{p['naam']} ligt in {p['gemeente']}. Voor een meerdaagse klus rekenen schilders hier zelden voorrijkosten — die zitten in de aanneemsom. Gaat het om een kleine klus van een halve dag, dan zie je regelmatig tot €50 aan voorrijkosten op de offerte verschijnen. Vraag dat vooraf, want het verschil tussen twee offertes zit soms alleen daarin. Woon je aan de rand van {p['gemeente']}, meld dat dan meteen: schilders uit de buurgemeente rekenen soms scherper dan die uit je eigen plaats.</p>"""
             elif variant in (2, 3):
                 derde = f"""<h3>Wat de ligging van {p['naam']} betekent</h3>
   <p>{p['naam']} kenmerkt zich door {p['ligging']}. Dat is geen detail: gevels die de meeste wind en regen vangen, verliezen hun verflaag merkbaar eerder dan gevels aan de beschutte kant. Loop bij de opname samen met de schilder rond de woning en let erop dat hij per gevel kijkt in plaats van één prijs voor het geheel te noemen. Een offerte die onderscheid maakt tussen de zwaar belaste en de beschutte zijde, is bijna altijd van iemand die weet wat hij doet.</p>"""
@@ -915,15 +916,16 @@ def build_offerte_aanvragen():
         "/offerte-aanvragen/", body, [cr_ld]), prio=0.9, freq="weekly")
 
 
+def _vb(x):
+    """Rekenvoorbeeld op een kostenpagina: afgerond op €5, net als de regels in de prijstools (prijsmodel.py)."""
+    from prijsmodel import _rond
+    return _rond(x, 5)
+
+
 def prijsbanden_offertecheck():
-    """Prijsbanden voor de offertecheck: PRIJSBANDEN plus plafonds en dakkapellen uit de kostenpagina's."""
-    banden = dict(PRIJSBANDEN)
-    for sleutel, slug, naam, eenheid in (("plafond", "plafond-schilderen", "Plafonds", "per m²"),
-                                         ("dakkapel", "dakkapel-schilderen", "Dakkapel", "per dakkapel")):
-        k = KOSTEN_BY_SLUG.get(slug)
-        if k:
-            banden[sleutel] = {"naam": naam, "van": k["van"], "tot": k["tot"], "eenheid": eenheid}
-    return banden
+    """Prijsbanden voor de offertecheck. Staan in prijsmodel.py, zodat ze gelijk zijn aan de andere tools."""
+    from prijsmodel import offertecheck_banden
+    return offertecheck_banden()
 
 
 def build_offerte_vergelijken():
@@ -950,7 +952,7 @@ def build_offerte_vergelijken():
       <h1>Offerte ontvangen? Laat 'm gratis beoordelen</h1>
       <p class="lead" data-check-uit>Je hebt een prijs van een schilder maar geen idee of het klopt. Stuur de offerte naar ons en je krijgt binnen twee werkdagen een eerlijk oordeel.</p>
       <p class="lead" data-check-aan hidden>Je hebt een prijs van een schilder maar geen idee of het klopt. Zet de posten erin, of laat ze uit je pdf halen, en zie direct hoe ze zich verhouden tot de richtprijzen in jouw regio. Je offerte blijft op je eigen computer.</p>
-      <h3>Waar we naar kijken</h3>
+      <h2 class="kop-klein">Waar we naar kijken</h2>
       <ul class="checklist">
         <li>Is de prijs marktconform voor dit type werk in jouw regio?</li>
         <li>Staat het aantal lagen en het verfmerk erin?</li>
@@ -1081,6 +1083,9 @@ def build_offerte_vergelijken():
     </tbody>
   </table></div>
   {foto(FOTOS_PAGINA["checken"], "(max-width:760px) calc(100vw - 40px), 720px")}
+  <h2>Zo vergelijkt de check je prijs</h2>
+  <p>Per post zoekt de check de soort werk en het aantal. Dat aantal keer onze richtprijs, gecorrigeerd voor je regio, geeft een bandbreedte. De onderkant geldt voor werk in goede staat, de bovenkant voor veel voorwerk. Staat de post daarbinnen, met 10% marge, dan is hij gangbaar. Bedragen exclusief btw rekent de check om met het btw-tarief op de offerte. Het uurloon vergelijken we exclusief btw. Het zijn dezelfde richtprijzen als op onze <a href="/kosten/">kostenpagina's</a> en in de <a href="/kosten/calculator/">huiscalculator</a>.</p>
+  <div class="tablewrap"><table><thead><tr><th>Soort werk</th><th>Richtprijs</th></tr></thead><tbody>{"".join(f'<tr><td>{b["naam"]}</td><td class="num">{eur(b["van"])} – {eur(b["tot"])} {b["eenheid"]}{" excl. btw" if b.get("excl_btw") else ""}</td></tr>' for b in prijsbanden_offertecheck().values())}</tbody></table></div>
   <h2>Twee offertes naast elkaar leggen</h2>
   <p>Vergelijk niet alleen het eindbedrag. Zet per offerte op een rij hoeveel lagen er worden gezet, wat er voorbereid wordt en wat er buiten de prijs valt. Is de ene offerte veel goedkoper, zoek dan eerst uit wat er ontbreekt. Pas als de inhoud gelijk is, zegt de prijs iets.</p>
 </div></section>
@@ -1397,7 +1402,7 @@ def deelblok(k):
     rijen = "".join(
         f'<tr><td style="padding:6px 10px;border-top:1px solid #e5ddd0">{lab}</td>'
         f'<td style="padding:6px 10px;border-top:1px solid #e5ddd0">'
-        f'{(eur(n * k["van"]) + " – " + eur(n * k["tot"])) if n is not None else uitleg.split(". ")[0]}</td></tr>'
+        f'{(eur(_vb(n * k["van"])) + " – " + eur(_vb(n * k["tot"]))) if n is not None else uitleg.split(". ")[0]}</td></tr>'
         for lab, n, uitleg in k["voorbeelden"])
     btw = "exclusief btw" if k.get("excl_btw") else "inclusief materiaal en btw"
     snippet = (
@@ -1430,14 +1435,14 @@ def build_kosten():
         if k["voorbeelden"][0][1] is not None:
             vb_rows = "".join(
                 f'<tr><td><strong>{lab}</strong><br><small>{uitleg}</small></td>'
-                f'<td class="num">{eur(n * k["van"])} – {eur(n * k["tot"])}</td></tr>'
+                f'<td class="num">{eur(_vb(n * k["van"]))} – {eur(_vb(n * k["tot"]))}</td></tr>'
                 for lab, n, uitleg in k["voorbeelden"])
         else:
             vb_rows = "".join(
                 f'<tr><td><strong>{lab}</strong></td><td>{uitleg}</td></tr>'
                 for lab, n, uitleg in k["voorbeelden"])
         extra_rows = "".join(f'<tr><td>{a}</td><td class="num">{b}</td></tr>' for a, b in k["extra"])
-        balken = (prijs_balken([(lab, n * k["van"], n * k["tot"]) for lab, n, _ in k["voorbeelden"] if n is not None],
+        balken = (prijs_balken([(lab, _vb(n * k["van"]), _vb(n * k["tot"])) for lab, n, _ in k["voorbeelden"] if n is not None],
                                "Prijs per situatie", "Dezelfde richtprijzen als in de tabel hieronder.")
                   if k["voorbeelden"][0][1] is not None else "")
 
@@ -1853,7 +1858,7 @@ def build_prijzen():
         ("Kan ik onderhandelen over de prijs?",
          "Zeker, en het werkt het beste als je flexibel bent in de planning. &quot;Wat als jullie het in november doen?&quot; levert vaak meer op dan simpelweg vragen om korting."),
         ("Zijn voorrijkosten normaal?",
-         "Bij grotere klussen zit dat in de prijs. Bij kleine klussen — één deur, een paar kozijnen — rekenen sommige bedrijven €35 tot €75 voorrijkosten. Vraag het vooraf."),
+         "Bij grotere klussen zit dat in de prijs. Bij kleine klussen — één deur, een paar kozijnen — rekenen sommige bedrijven tot €50 voorrijkosten; binnen hun eigen gebied rekenen veel schilders niets. Vraag het vooraf."),
     ]
     faq_html, faq_ld = faq_blok(faqs, "Veelgestelde vragen over schildersprijzen")
 
@@ -1983,6 +1988,7 @@ def build_static_pages():
     <div class="prose">
       <h1>Contact</h1>
       <p class="lead">Een vraag over je aanvraag, een klacht over een schilder of interesse om je bedrijf aan te melden — laat het weten.</p>
+      <h2 class="sr-only">Contactmogelijkheden</h2>
       <h3>E-mail</h3>
       <p><a href="mailto:{SITE['email']}">{SITE['email']}</a><br><small>We reageren doorgaans binnen één werkdag.</small></p>
       <h3>Ik zoek een schilder</h3>
@@ -2266,7 +2272,9 @@ def build_assets():
     from assets import STYLE_CSS, APP_JS, CONFIG_JS, FAVICON_SVG, TOESTEMMING_JS, css_klein
 
     bestanden = {
-        "css/style.css":  css_klein(STYLE_CSS),
+        # kwaliteit-dec: conversie- en visie-CSS stonden als losse blokkerende bestanden in de kop; nu in style.css
+        "css/style.css":  css_klein(STYLE_CSS + __import__("conversie").CSS + __import__("visie").CSS
+                                   + __import__("kwaliteit").CSS),
         "js/app.js":      APP_JS,
         "js/offerte-parser.js": open(os.path.join(ROOT, "offerte_parser.js"), encoding="utf-8").read(),
         "js/config.js":   CONFIG_JS,
@@ -2399,6 +2407,7 @@ def main():
     build_schilder_kaart(write, aanmeld_formulier())
     build_klik_je_huis(write)
     build_met_de_buren(write)
+    build_social_route(write, aanmeld_formulier())
     build_static_pages()
     build_assets()
     conversie.schrijf_js(OUT)  # conversie-sessie

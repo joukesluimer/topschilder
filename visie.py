@@ -81,8 +81,7 @@ def verdienmodel_over_ons():
 
 def verrijk(path, html):
     """Laadt visie.css alleen op pagina's met een visieblok."""
-    if 'class="vs-kanten' in html:
-        html = html.replace("</head>", '<link rel="stylesheet" href="/assets/css/visie.css"></head>', 1)
+    # kwaliteit-dec: de CSS (1 kB) zit nu in style.css; een los blokkerend bestand kostte de homepage een verzoek.
     return html
 
 

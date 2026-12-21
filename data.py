@@ -251,7 +251,7 @@ DIENSTEN = [
         "prijs_van": 9,
         "prijs_tot": 24,
         "prijs_eenheid": "per m² inclusief behang",
-        "prijs_extra": "Alleen het aanbrengen (jij levert het behang) ligt rond €7 tot €14 per m². Oud behang verwijderen kost €4 tot €9 per m² extra.",
+        "prijs_extra": "Alleen het aanbrengen (jij levert het behang) ligt rond €7 tot €14 per m². Oud behang verwijderen kost €4 tot €10 per m² extra.",
         "meta_title": "Behanger kosten per m² | {plaats}",
         "intro": (
             "Behang is terug van weggeweest, en niet alleen als bloemetjesmuur bij oma. Glasvezel "

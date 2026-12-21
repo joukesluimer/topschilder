@@ -290,7 +290,8 @@ def verrijk(path, html):
     html = html.replace('<script src="/assets/js/app.js" defer></script>',
                         '<script src="/assets/js/app.js" defer></script>'
                         '<script src="/assets/js/conversie.js" defer></script>', 1)
-    html = html.replace("</head>", '<link rel="stylesheet" href="/assets/css/conversie.css"></head>', 1)
+    # kwaliteit-dec: CSS zit nu in style.css (build_assets), dat scheelt een blokkerend verzoek per pagina.
+    # conversie.css wordt nog wel geschreven, voor pagina's die nog in een cache zitten.
     return html
 
 

@@ -107,6 +107,7 @@ def head(title, description, canonical, jsonld=None, depth_ok=True, noindex=Fals
 def header():
     diensten_nav = ""
     return f"""<header class="header">
+{__import__("kwaliteit").SKIPLINK}
 <div class="wrap header-in">
   <a class="logo" href="/" aria-label="Topschilder.nl, naar de homepage">
     <img src="/assets/merk/logo.svg" alt="Topschilder.nl" width="816" height="144">
@@ -195,7 +196,7 @@ def sticky_cta(label="Gratis offertes aanvragen"):
 
 
 def scripts():
-    return ('<script src="/assets/js/config.js"></script><script src="/assets/js/toestemming.js" defer></script>'
+    return ('<script src="/assets/js/config.js" defer></script><script src="/assets/js/toestemming.js" defer></script>'
             '<script src="/assets/js/app.js" defer></script>')
 
 
@@ -213,7 +214,8 @@ def page(title, description, canonical, body, jsonld=None, body_attrs="", noinde
     return (
         head(title, description, canonical, jsonld, noindex=noindex)
         + f"<body{(' ' + body_attrs) if body_attrs else ''}>"
-        + header() + body + footer() + sticky_cta() + scripts()
+        + header() + '<main id="inhoud" tabindex="-1">' + body + "</main>"  # kwaliteit-dec: landmark en skiplink
+        + footer() + sticky_cta() + scripts()
         + "</body></html>"
     )
 
@@ -677,7 +679,7 @@ def calculator():
         "binnenschilderwerk":   (10, 200, 45,  "m² muur/plafond",  "Een gemiddelde woonkamer is 45 tot 70 m² wand en plafond."),
         "buitenschilderwerk":   (2,  30,  10,  "kozijnen",         "Een tussenwoning heeft doorgaans 8 tot 14 kozijnen."),
         "houtrot-reparatie":    (1,  12,  3,   "reparatieplekken", "Tel de plekken waar het hout meegeeft als je erin prikt."),
-        "spuitwerk":            (1,  20,  6,   "deuren",           "Een keuken telt vaak 10 tot 18 fronten."),
+        "spuitwerk":            (1,  20,  6,   "deuren",           "Prijs per gespoten deur, beide kanten. Keukenfronten zijn kleiner en goedkoper: zie keuken spuiten."),
         "behangen":             (10, 120, 30,  "m² wand",          "Eén wand van 4 bij 2,6 meter is ruim 10 m²."),
         "zakelijk-schilderwerk":(4,  80,  16,  "uren",             "Voor grotere projecten werkt een schilder met een vaste aanneemsom."),
     }
@@ -688,7 +690,8 @@ def calculator():
                    f'data-min="{mn}" data-max="{mx}" data-start="{start}" data-eenheid="{eenheid}" '
                    f'data-uitleg="{uitleg}">{d["naam"]}</option>')
     eerste = OMVANG[DIENSTEN[0]["slug"]]
-    return f"""<div class="calc" data-calc>
+    from prijsmodel import MINIMUM
+    return f"""<div class="calc" data-calc data-minimum="{MINIMUM[0]}-{MINIMUM[1]}">
   <h3>Wat kost mijn klus ongeveer?</h3>
   <div class="rij">
     <label for="calc-dienst">Klus</label>
@@ -704,7 +707,8 @@ def calculator():
     <div class="sub" data-sub></div>
   </div>
   <p style="margin:18px 0 0;font-size:.88rem;color:var(--muted)">
-    Indicatie inclusief materiaal en btw. De echte prijs hangt af van de staat
+    Indicatie inclusief materiaal en btw: omvang keer de richtprijs. Voor een kleine klus rekenen we
+    minstens €{MINIMUM[0]} – €{MINIMUM[1]} (een halve werkdag plus voorrijkosten). De echte prijs hangt af van de staat
     van de ondergrond en de bereikbaarheid. <a href="/offerte-aanvragen/">Vraag gratis tot drie offertes aan</a>
     voor een prijs die op jouw situatie klopt, of <a data-cta href="/schilderwerk/binnenschilderwerk/">lees waar de prijs door bepaald wordt</a>.
   </p>

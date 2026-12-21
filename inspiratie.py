@@ -353,6 +353,15 @@ def inspiratie_home_sectie():
 # De pagina
 # ---------------------------------------------------------------------------
 
+def _plaat(st, n):
+    """kwaliteit-dec: de tekening als los .svg-bestand met lazy loading in plaats van inline.
+    Inline waren het 12 x 10 kB HTML en duizenden DOM-knopen op /inspiratie/."""
+    from inspiratie_galerij import _bewaar
+    url, label = _bewaar(f"stijl-{st['id']}", svg_stijl(st, n))
+    return (f'<img class="ip-svg" src="{url}" alt="{label}" width="640" height="440" '
+            f'loading="lazy" decoding="async">')
+
+
 def _kaart(st, n):
     chips = "".join(
         f'<li><i style="background:{KLEUR[st[d]][1]}"></i><span><small>{lab}</small>{KLEUR[st[d]][0]}'
@@ -365,7 +374,7 @@ def _kaart(st, n):
     omschrijving = (f"stijl ‘{st['naam']}’ ({WONINGTYPE_NAAM[st['type']].lower()}): kozijnen {kleur_label(st['kozijn'])}, "
                     f"ramen {kleur_label(st['raam'])}, voordeur {kleur_label(st['deur'])}, boeidelen {kleur_label(st['boei'])}")
     return f"""<article class="ip-kaart" id="{st['id']}" data-type="{st['type']}">
-  <div class="ip-plaat">{svg_stijl(st, n)}</div>
+  <div class="ip-plaat">{_plaat(st, n)}</div>
   <div class="ip-tekst">
     <a class="ip-label" href="{PAD}{st['type']}/">{WONINGTYPE_NAAM[st['type']]}</a>
     <h3>{st['naam']}</h3>

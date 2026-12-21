@@ -483,13 +483,13 @@ JS = r"""(function () {
     var h = location.hash.slice(1);
     if (h.indexOf("w=") !== 0) return;
     var q = {};
-    h.split("&").forEach(function (kv) { var d = kv.split("="); q[d[0]] = decodeURIComponent(d[1] || ""); });
-    function zet(naam, v) { var i = form.querySelector('[name="' + naam + '"][value="' + v + '"]'); if (i) i.checked = true; }
+    h.split("&").forEach(function (kv) { var d = kv.split("="); try { q[d[0]] = decodeURIComponent(d[1] || ""); } catch (e) { q[d[0]] = ""; } });
+    function zet(naam, v) { [].forEach.call(form.querySelectorAll('[name="' + naam + '"]'), function (i) { if (i.value === v) i.checked = true; }); }
     zet("woning", q.w); zet("kleur", q.k); zet("ligging", q.g);
     if (q.b) form.querySelector("#okal-bouwjaar").value = q.b;
     var sel = form.querySelector("#okal-laatst");
     if (q.l === "x") sel.value = "";
-    else if (q.l && sel.querySelector('option[value="' + q.l + '"]')) sel.value = q.l;
+    else if (q.l && [].some.call(sel.options, function (o) { return o.value === q.l; })) sel.value = q.l;
     maak(false);
   })();
 })();

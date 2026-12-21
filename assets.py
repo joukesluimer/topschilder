@@ -1356,7 +1356,9 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
       var van = parseFloat(o.dataset.van), tot = parseFloat(o.dataset.tot);
       var n = parseInt(schuif.value, 10);
       aantalUit.textContent = n + " " + (o.dataset.eenheid || "");
-      bedragUit.textContent = euro(van * n) + " – " + euro(tot * n);
+      // minimumbedrag per klus (prijsmodel.py), niet voor het uurloon excl. btw
+      var mn = (calc.dataset.minimum || "0-0").split("-").map(Number), excl = /excl/.test(o.dataset.eenheid || "") || o.value === "zakelijk-schilderwerk";
+      bedragUit.textContent = euro(excl ? van * n : Math.max(van * n, mn[0])) + " – " + euro(excl ? tot * n : Math.max(tot * n, mn[1]));
       subUit.textContent = o.dataset.uitleg || "";
       if (link) link.href = "/schilderwerk/" + o.value + "/";
     }
@@ -1673,6 +1675,8 @@ APP_JS += r"""
   $("[data-oc-plus]").addEventListener("click", function () { voegRijToe({ type: "wanden", eenheid: "m2" }); });
   rijen.addEventListener("input", werkControleBij);
   rijen.addEventListener("change", werkControleBij);
+  var totaalUitPosten = false; // er stond geen totaal in de tekst; het veld is gevuld met de som van de posten
+  [vTex, vTin].forEach(function (e) { e.addEventListener("input", function () { totaalUitPosten = false; }); });
   [vTex, vTin, vTarief].forEach(function (e) { e.addEventListener("input", werkControleBij); });
   box.querySelectorAll("[name=btwsoort]").forEach(function (e) { e.addEventListener("change", werkControleBij); });
   voegRijToe({ type: "wanden", eenheid: "m2" });
@@ -1692,7 +1696,9 @@ APP_JS += r"""
     if (!c.n) { ctrl.textContent = ""; return; }
     if (c.klopt === true) {
       ctrl.classList.add("oc-ok");
-      ctrl.textContent = "De posten tellen op tot " + euro(c.som) + " " + b + ". Dat is gelijk aan het totaal op de offerte.";
+      ctrl.textContent = "De posten tellen op tot " + euro(c.som) + " " + b + "." + (totaalUitPosten
+        ? " Er stond geen totaal in de tekst, dus we rekenen met deze som. Staat er wel een totaal op je offerte? Vul het dan hierboven in."
+        : " Dat is gelijk aan het totaal op de offerte.");
     } else if (c.klopt === false) {
       ctrl.classList.add("oc-let");
       ctrl.textContent = "Let op: de posten tellen op tot " + euro(c.som) + " " + b + ", maar het totaal is " + euro(c.tegen) +
@@ -1710,6 +1716,7 @@ APP_JS += r"""
     if (!res.posten.length) voegRijToe({ type: "wanden", eenheid: "m2" });
     box.querySelector("[name=btwsoort][value=" + (res.basis === "incl" ? "incl" : "excl") + "]").checked = true;
     vTex.value = nl(res.totaal.excl); vTin.value = nl(res.totaal.incl);
+    totaalUitPosten = res.totaal.bron.excl === "posten" || res.totaal.bron.incl === "posten";
     var t = res.btwTarieven || [];
     vTarief.value = t.length > 1 ? "gemengd" : t.length ? String(t[0]) : "";
     if (res.totaal.twijfel != null && res.totaal.incl == null && res.totaal.excl == null) vTin.value = nl(res.totaal.twijfel);

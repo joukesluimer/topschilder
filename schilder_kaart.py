@@ -141,7 +141,7 @@ def kaart_kiezer():
     <p class="sk-bron">Grenzen: CBS via <a href="https://www.pdok.nl/" rel="nofollow noopener">PDOK</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.nl" rel="nofollow noopener license">CC BY 4.0</a>, vereenvoudigd. Niet elke provincie is getekend. Woningen: Kadaster (BAG), november 2026.</p>
   </div>
   <div class="sk-paneel">
-    <h3>Kies je werkgebied</h3>
+    <h2 class="kop-klein">Kies je werkgebied</h2>
     <label for="sk-plaats">Waar zit je bedrijf?</label>
     <select id="sk-plaats"><option value="">Kies een plaats</option>{opties}</select>
     <label for="sk-km" style="margin-top:16px">Hoe ver wil je rijden? <span data-km>15 km</span></label>
@@ -222,12 +222,32 @@ def build_schilder_kaart(write, formulier):
         "/voor-schilders/plaatsen/", body, [cr_ld, faq_ld])), prio=0.6)
 
     # ---- landingspagina voor advertenties en kaartjes
+    write("/actie/schilder-worden/", actie_schilder(formulier), index=False)
+
+
+# Standaardtekst van /actie/schilder-worden/. De social-route (social_route.py) maakt varianten met een
+# eigen kop, zodat de pagina past bij de advertentie waar iemand op klikte.
+ACTIE_SCHILDER = dict(
+    pad="/actie/schilder-worden/", badge="Voor schildersbedrijven",
+    h1="Schilder<span data-regio></span>? Je eerste 3 aanvragen zijn gratis",
+    lead="Mensen vragen bij ons offertes aan. Jij krijgt hun gegevens en maakt je eigen offerte. We zijn net begonnen, dus het aantal aanvragen is nog klein.",
+    title="Schilder? Je eerste 3 aanvragen gratis | Topschilder",
+    description="Krijg als schilder aanvragen uit je eigen plaatsen. De eerste 3 zijn gratis, daarna betaal je per aanvraag. Geen abonnement.",
+    usps=["Jij kiest de plaatsen, het soort werk en je maximum per maand",
+          "Daarna per aanvraag: € 22 tot € 55 excl. btw, pas als je ja zegt",
+          "Geen abonnement. Komt er niets binnen, dan betaal je niets"],
+    hero_bg=None)
+
+
+def actie_schilder(formulier, **anders):
+    """Volledige HTML van de wervingspagina. Zonder argumenten precies /actie/schilder-worden/."""
     from actie_paginas import CSS as ACTIE_CSS, _regio_js
+    a = dict(ACTIE_SCHILDER, **anders)
     f = FOTOS["buitenschilderwerk"]["hero"]["naam"]
-    usps = "".join(f'<li><span class="check">{icon("check", 12)}</span><span>{t}</span></li>' for t in [
-        "Jij kiest de plaatsen, het soort werk en je maximum per maand",
-        "Daarna per aanvraag: € 22 tot € 55 excl. btw, pas als je ja zegt",
-        "Geen abonnement. Komt er niets binnen, dan betaal je niets"])
+    bg = a["hero_bg"] or (f'<img class="hero-bg" src="/assets/fotos/{f}-800.webp" srcset="/assets/fotos/{f}-800.webp 800w, '
+                          f'/assets/fotos/{f}-1600.webp 1600w" sizes="100vw" width="1600" height="1067" alt="" loading="eager" '
+                          'fetchpriority="high" decoding="async">')
+    usps = "".join(f'<li><span class="check">{icon("check", 12)}</span><span>{t}</span></li>' for t in a["usps"])
     faqs = [
         ("Hoeveel aanvragen krijg ik?", "Dat kunnen we niet beloven. We zijn net begonnen en het verschilt per plaats. Je betaalt alleen voor wat je krijgt."),
         ("Ga ik na de drie gratis aanvragen vanzelf betalen?", "Nee. Je krijgt eerst bericht van ons. Zeg je niets, dan stopt het."),
@@ -236,12 +256,12 @@ def build_schilder_kaart(write, formulier):
     ]
     body = f"""{ACTIE_CSS}
 <section class="hero hero-foto actie">
-<img class="hero-bg" src="/assets/fotos/{f}-800.webp" srcset="/assets/fotos/{f}-800.webp 800w, /assets/fotos/{f}-1600.webp 1600w" sizes="100vw" width="1600" height="1067" alt="" loading="eager" fetchpriority="high" decoding="async">
+{bg}
 <div class="wrap hero-in">
   <div>
-    <span class="badge badge-dark">Voor schildersbedrijven</span>
-    <h1>Schilder<span data-regio></span>? Je eerste 3 aanvragen zijn gratis</h1>
-    <p class="lead">Mensen vragen bij ons offertes aan. Jij krijgt hun gegevens en maakt je eigen offerte. We zijn net begonnen, dus het aantal aanvragen is nog klein.</p>
+    <span class="badge badge-dark">{a["badge"]}</span>
+    <h1>{a["h1"]}</h1>
+    <p class="lead">{a["lead"]}</p>
     <ul class="hero-usps">{usps}</ul>
     <p><a href="#kaart" style="color:#fff">Kies je plaatsen op de kaart</a></p>
   </div>
@@ -264,7 +284,4 @@ def build_schilder_kaart(write, formulier):
 </div></section>
 {faq_blok(faqs, "Vragen van schilders")[0]}
 {_regio_js()}"""
-    write("/actie/schilder-worden/", vaste_knop(page(
-        "Schilder? Je eerste 3 aanvragen gratis | Topschilder",
-        "Krijg als schilder aanvragen uit je eigen plaatsen. De eerste 3 zijn gratis, daarna betaal je per aanvraag. Geen abonnement.",
-        "/actie/schilder-worden/", body, noindex=True)), index=False)
+    return vaste_knop(page(a["title"], a["description"], a["pad"], body, noindex=True))

@@ -12,8 +12,11 @@ rekenhulp voor één kamer. Deze tool rekent een hele klus door en vergelijkt de
 Getallen:
 - Rendement per laag: dezelfde vuistregels als de gids (muurverf 9 m²/l, plafond 8, voorstrijk 10,
   grondverf 11, lak 13 m²/l).
-- Verfprijzen per liter: afgeleid van de rekenvoorbeelden in de kennisbank (kennis_ronde4a.py).
-- Schilderprijzen: PRIJSBANDEN in kosten_data.py.
+- Rendement getoetst in december 2026 aan Praxis (klustip en productpagina's Histor) en technische
+  bladen van Sikkens: muurverf 8-11, grondverf 10-16, lak 10-14 m²/l. Zie CALCULATIES-DEC.md.
+- Verfprijzen per liter (incl. btw): winkelprijzen Praxis en Gamma, december 2026: muurverf €6-15,
+  grondverf €23-28 (A-merk tot €35), lak €30-80 per liter (klein blik duurder).
+- Schilderprijzen: prijsmodel.py (zelfde rekenregel als de huiscalculator).
 """
 
 import json
@@ -21,6 +24,7 @@ import os
 
 from components import page, crumbs, offerte_form, faq_blok, title, eur
 from kosten_data import PRIJSBANDEN
+import prijsmodel as PM
 
 PAD = "/verfcalculator/"
 
@@ -31,13 +35,18 @@ KOZIJN_LAK_M2 = 1.0  # binnenkozijn, zichtbare kanten (eigen aanname)
 
 PRODUCTEN = {
     # id: naam, m² per liter per laag, blikmaten (liter), prijs per liter (van, tot)
-    "muur": {"naam": "Muurverf (latex)", "rend": 9, "blik": [10, 5, 2.5, 1], "prijs": [8, 15]},
-    "plafond": {"naam": "Plafondverf", "rend": 8, "blik": [10, 5, 2.5, 1], "prijs": [8, 15]},
+    "muur": {"naam": "Muurverf (latex)", "rend": 9, "blik": [10, 5, 2.5, 1], "prijs": [6, 15]},
+    "plafond": {"naam": "Plafondverf", "rend": 8, "blik": [10, 5, 2.5, 1], "prijs": [6, 15]},
     "voorstrijk": {"naam": "Voorstrijk", "rend": 10, "blik": [10, 5, 2.5, 1], "prijs": [8, 12]},
-    "grond": {"naam": "Grondverf voor hout", "rend": 11, "blik": [2.5, 0.75], "prijs": [24, 40]},
-    "lak": {"naam": "Lak voor deuren en kozijnen", "rend": 13, "blik": [2.5, 0.75], "prijs": [24, 40]},
+    "grond": {"naam": "Grondverf voor hout", "rend": 11, "blik": [2.5, 0.75], "prijs": [23, 35]},
+    "lak": {"naam": "Lak voor deuren en kozijnen", "rend": 13, "blik": [2.5, 0.75], "prijs": [30, 65]},
 }
 GEREEDSCHAP = [30, 50]
+
+
+def _staat_opties():
+    return '<option value="">Weet ik niet: hele bandbreedte</option>' + "".join(
+        f'<option value="{k}">{v["naam"]}: {v["uitleg"][0].lower() + v["uitleg"][1:]}</option>' for k, v in PM.STAAT.items())
 
 
 def build_verfcalculator(write, out):
@@ -45,9 +54,7 @@ def build_verfcalculator(write, out):
     data = {
         "raam": RAAM_M2, "deurgat": DEUR_M2, "deurLak": DEUR_LAK_M2, "kozijnLak": KOZIJN_LAK_M2,
         "producten": PRODUCTEN, "gereedschap": GEREEDSCHAP,
-        "schilder": {"m2": [pb["muren_plafonds_m2"]["van"], pb["muren_plafonds_m2"]["tot"]],
-                     "deur": [pb["deur"]["van"], pb["deur"]["tot"]],
-                     "kozijn": [pb["binnenkozijn"]["van"], pb["binnenkozijn"]["tot"]]},
+        "hoogM": PM.HOOG_BINNEN_M,
     }
     cr, cr_ld = crumbs([("Home", "/"), ("Tools", "/tools/"), ("Verfcalculator", None)])
 
@@ -77,6 +84,8 @@ def build_verfcalculator(write, out):
         <select id="vc-lagen"><option value="1">1 laag (opfrissen, zelfde kleur)</option><option value="2" selected>2 lagen (aanbevolen)</option><option value="3">3 lagen (donker naar licht)</option></select></div>
       <div class="field"><label for="vc-grond">Ondergrond</label>
         <select id="vc-grond"><option value="geverfd">Al geverfd, in goede staat</option><option value="kleur">Al geverfd, maar een heel andere kleur</option><option value="kaal">Kaal stucwerk of nieuwe gipsplaat</option></select></div>
+      <div class="field"><label for="vc-staat">Staat van muren en houtwerk <small>(voor de prijs van een schilder)</small></label>
+        <select id="vc-staat">{_staat_opties()}</select></div>
     </form>
 
     <div class="vc-uit" id="vc-uit" aria-live="polite"></div>
@@ -93,9 +102,17 @@ def build_verfcalculator(write, out):
       {"".join(f'<tr><td>{p["naam"]}</td><td class="num">{p["rend"]} m²</td><td class="num">{eur(p["prijs"][0])} – {eur(p["prijs"][1])}</td></tr>' for p in PRODUCTEN.values())}
     </tbody>
   </table></div>
-  <p><small>Het rendement is een gemiddelde van wat fabrikanten op het blik zetten (zie de <a href="/gids/verf-berekenen/">gids over verf berekenen</a>). Op ruw of zuigend werk heb je meer nodig. De literprijzen komen uit de rekenvoorbeelden in onze kennisbank, bijvoorbeeld bij <a href="/kennisbank/nieuw-stucwerk-schilderen/">nieuw stucwerk schilderen</a>; voor gereedschap rekenen we {eur(GEREEDSCHAP[0])} tot {eur(GEREEDSCHAP[1])}. Een binnendeur telt voor {str(DEUR_LAK_M2).replace(".", ",")} m² (twee kanten), een binnenkozijn voor ongeveer {str(KOZIJN_LAK_M2).replace(".", ",")} m².</small></p>
+  <p><small>Het rendement is een gemiddelde van wat fabrikanten op het blik zetten (zie de <a href="/gids/verf-berekenen/">gids over verf berekenen</a>). Op ruw of zuigend werk heb je meer nodig. De literprijzen zijn winkelprijzen van gangbare merken bij bouwmarkten in december 2026, van budget tot A-merk in mengkleur. Lak koop je vaak in kleine blikken; dat maakt hem per liter duurder; voor gereedschap rekenen we {eur(GEREEDSCHAP[0])} tot {eur(GEREEDSCHAP[1])}. Een binnendeur telt voor {str(DEUR_LAK_M2).replace(".", ",")} m² (twee kanten), een binnenkozijn voor ongeveer {str(KOZIJN_LAK_M2).replace(".", ",")} m².</small></p>
   <h3>Wat een schilder rekent</h3>
-  <p>Voor muren en plafonds rekent een schilder {eur(pb['muren_plafonds_m2']['van'])} tot {eur(pb['muren_plafonds_m2']['tot'])} per m², een binnendeur kost {eur(pb['deur']['van'])} tot {eur(pb['deur']['tot'])} en een binnenkozijn {eur(pb['binnenkozijn']['van'])} tot {eur(pb['binnenkozijn']['tot'])}. Dat is inclusief materiaal en 9% btw, prijspeil 2026. Meer uitleg vind je bij <a href="/kosten/schilderen-per-m2/">schilderen per m²</a>, <a href="/kosten/plafond-schilderen/">plafond schilderen</a> en <a href="/kosten/deuren-spuiten/">deuren spuiten</a>. Rekent de schilder per uur, kijk dan bij het <a href="/kosten/schilder-uurtarief/">uurtarief van een schilder</a>.</p>
+  <p>Voor muren en plafonds rekent een schilder {eur(PM.KLUSSEN['muren_m2']['band'][0])} tot {eur(PM.KLUSSEN['muren_m2']['band'][1])} per m², een binnendeur met de kwast kost {eur(PM.KLUSSEN['binnendeur']['band'][0])} tot {eur(PM.KLUSSEN['binnendeur']['band'][1])} en een binnenkozijn {eur(PM.KLUSSEN['binnenkozijn']['band'][0])} tot {eur(PM.KLUSSEN['binnenkozijn']['band'][1])}. Dat is inclusief materiaal en 9% btw, prijspeil 2026. De calculator rekent daarmee zo:</p>
+  <ul>
+    <li><strong>Staat.</strong> Kies je de staat van muren en houtwerk, dan rekenen we met dat deel van de bandbreedte: goed is de onderste helft, normaal het midden, slecht de bovenste helft. Zonder keuze zie je de hele bandbreedte.</li>
+    <li><strong>Lagen.</strong> De prijs per m² geldt voor twee lagen. Eén laag is ongeveer {round((1 - PM.LAGEN[1]) * 100)}% goedkoper, want afdekken en afplakken blijven nodig. Een derde laag kost ongeveer {round((PM.LAGEN[3] - 1) * 100)}% extra.</li>
+    <li><strong>Kaal stucwerk.</strong> Daar komt eerst voorstrijk op: {eur(PM.KLUSSEN['voorstrijk_m2']['band'][0])} tot {eur(PM.KLUSSEN['voorstrijk_m2']['band'][1])} per m² extra.</li>
+    <li><strong>Hoge ruimtes.</strong> Is een ruimte hoger dan {str(PM.HOOG_BINNEN_M).replace(".", ",")} meter, dan rekenen we voor die ruimte {round((PM.HOOG_BINNEN_FACTOR - 1) * 100)}% extra voor de rolsteiger en het werk op hoogte.</li>
+    <li><strong>Minimum.</strong> Een kleine klus kost minstens ongeveer een halve werkdag plus voorrijkosten: {eur(PM.MINIMUM[0])} tot {eur(PM.MINIMUM[1])}.</li>
+  </ul>
+  <p>Dezelfde rekenregel gebruiken de <a href="/kosten/calculator/">huiscalculator</a> en de <a href="/offerte-vergelijken/">offertecheck</a>. Meer uitleg vind je bij <a href="/kosten/schilderen-per-m2/">schilderen per m²</a>, <a href="/kosten/plafond-schilderen/">plafond schilderen</a> en <a href="/kosten/deuren-spuiten/">deuren spuiten</a>. Rekent de schilder per uur, kijk dan bij het <a href="/kosten/schilder-uurtarief/">uurtarief van een schilder</a>.</p>
   <h3>Zelf doen: tips om niet te veel te kopen</h3>
   <ul>
     <li>Koop alles van één kleur in één keer. Dan heb je zeker dezelfde mengkleur.</li>
@@ -160,7 +177,7 @@ def build_verfcalculator(write, out):
                 + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>")
     body = (tool + uitleg + offerte + faq_html
             + '<link rel="stylesheet" href="/assets/css/verfcalculator.css">'
-            + data_tag + '<script src="/assets/js/deelbeeld.js" defer></script>'
+            + data_tag + PM.script() + '<script src="/assets/js/deelbeeld.js" defer></script>'
             + '<script src="/assets/js/verfcalculator.js" defer></script>')
 
     write(PAD, page(
@@ -284,7 +301,9 @@ JS = r"""(function () {
         if (!best || score < best.score - 1e-9) best = { combi: gekozen.slice(), totaal: vol, aantal: aantal, score: score };
         return;
       }
-      for (var k = 0; k <= max[i]; k++) { gekozen.push(k); zoek(i + 1, gekozen, vol + k * maten[i], aantal + k); gekozen.pop(); }
+      /* grootste blik: alleen de laatste paar aantallen proberen, anders loopt de browser vast bij grote maten */
+      var van = i === 0 ? Math.max(0, max[0] - maten.length) : 0;
+      for (var k = van; k <= max[i]; k++) { gekozen.push(k); zoek(i + 1, gekozen, vol + k * maten[i], aantal + k); gekozen.pop(); }
     })(0, [], 0, 0);
     var combi = [];
     maten.forEach(function (m, i) { if (best.combi[i]) combi.push({ n: best.combi[i], m: m }); });
@@ -319,10 +338,20 @@ JS = r"""(function () {
     }
     var mat = regels.reduce(function (s, r) { return [s[0] + r.kost[0], s[1] + r.kost[1]]; }, [0, 0]);
     if (regels.length) { mat[0] += D.gereedschap[0]; mat[1] += D.gereedschap[1]; }
-    var S = D.schilder, m2 = muur + plafond;
-    var laat = [m2 * S.m2[0] + deuren * S.deur[0] + kozijnen * S.kozijn[0], m2 * S.m2[1] + deuren * S.deur[1] + kozijnen * S.kozijn[1]];
+    // Laten doen: zelfde rekenregel als de huiscalculator en de kostenpagina's (window.TSPrijs, prijsmodel.py).
+    var staat = document.getElementById("vc-staat").value, lr = [], hoog = false;
+    rs.forEach(function (r) {
+      if (!r.l || !r.b || !r.h) return;
+      var m = r.muur + r.plafond, h = r.h > D.hoogM;
+      if (h) hoog = true;
+      if (m > 0) lr.push(TSPrijs.regel("muren_m2", m, { staat: staat, lagen: lagen, hoog: h }));
+    });
+    if (grond === "kaal" && muur + plafond > 0) lr.push(TSPrijs.regel("voorstrijk_m2", muur + plafond, {}));
+    if (deuren) lr.push(TSPrijs.regel("binnendeur", deuren, { staat: staat }));
+    if (kozijnen) lr.push(TSPrijs.regel("binnenkozijn", kozijnen, { staat: staat }));
+    var t = TSPrijs.totaal(lr), laat = [t[0], t[1]];
     return { rs: rs, lagen: lagen, grond: grond, deuren: deuren, kozijnen: kozijnen, muur: muur, plafond: plafond,
-             regels: regels, mat: mat, laat: laat, onvolledig: onvolledig };
+             regels: regels, mat: mat, laat: laat, klein: t[2], hoog: hoog, staat: staat, onvolledig: onvolledig };
   }
 
   function toon(e) {
@@ -348,7 +377,10 @@ JS = r"""(function () {
       '<div class="vc-vs">' +
       '<div class="zelf"><span>Zelf doen (materiaal)</span><strong>' + eur(res.mat[0]) + " – " + eur(res.mat[1]) + '</strong><span>incl. gereedschap</span><div class="vc-balk"><i style="width:' + Math.round(res.mat[1] / max * 100) + '%"></i></div></div>' +
       '<div class="laat"><span>Laten doen (schilder)</span><strong>' + eur(res.laat[0]) + " – " + eur(res.laat[1]) + '</strong><span>incl. materiaal en btw</span><div class="vc-balk"><i style="width:' + Math.round(res.laat[1] / max * 100) + '%"></i></div></div></div>' +
-      '<p class="vc-noot">Richtprijzen, prijspeil 2026. Bij zelf doen betaal je met je eigen tijd; een schilder is meestal sneller klaar.</p>' +
+      '<p class="vc-noot">Richtprijzen, prijspeil 2026' + (res.staat ? ", staat: " + esc(document.getElementById("vc-staat").selectedOptions[0].textContent.split(":")[0].toLowerCase()) : ", hele bandbreedte") +
+        (res.hoog ? ". Hoger dan " + nl(D.hoogM) + " m: een schilder werkt dan vanaf een rolsteiger, dat telt mee" : "") +
+        (res.klein ? ". Kleine klus: een schilder rekent minstens een halve dag plus voorrijkosten" : "") +
+        '. Bij zelf doen betaal je met je eigen tijd; een schilder is meestal sneller klaar. <a href="#zo-rekent-hij">Zo rekenen we</a>.</p>' +
       '<div class="vc-knoppen">' +
       '<button type="button" class="btn btn-ghost" data-act="beeld">Bewaar lijst als plaatje</button>' +
       '<button type="button" class="btn btn-ghost" data-act="link">Kopieer link</button>' +
@@ -361,7 +393,7 @@ JS = r"""(function () {
   function bewaarHash() {
     try {
       var r = res.rs.map(function (x) { return [x.n.replace(/[~|]/g, " "), x.l, x.b, x.h, x.r, x.d, x.p ? 1 : 0].join("~"); }).join("|");
-      var h = "r=" + encodeURIComponent(r) + "&lg=" + res.lagen + "&o=" + res.grond + "&dr=" + res.deuren + "&kz=" + res.kozijnen;
+      var h = "r=" + encodeURIComponent(r) + "&lg=" + res.lagen + "&o=" + res.grond + "&dr=" + res.deuren + "&kz=" + res.kozijnen + (res.staat ? "&st=" + res.staat : "");
       history.replaceState(null, "", "#" + h);
     } catch (e) {}
   }
@@ -369,13 +401,14 @@ JS = r"""(function () {
     var h = location.hash.slice(1);
     if (h.indexOf("r=") !== 0) return false;
     var q = {};
-    h.split("&").forEach(function (kv) { var d = kv.split("="); q[d[0]] = decodeURIComponent(d[1] || ""); });
+    h.split("&").forEach(function (kv) { var d = kv.split("="); try { q[d[0]] = decodeURIComponent(d[1] || ""); } catch (e) { q[d[0]] = ""; } });
     q.r.split("|").slice(0, MAX).forEach(function (s) {
       var a = s.split("~");
       voegToe({ n: a[0] || "Ruimte", l: num(a[1]) || "", b: num(a[2]) || "", h: num(a[3]) || "", r: Math.round(num(a[4])), d: Math.round(num(a[5])), p: a[6] === "1" });
     });
     if (/^[123]$/.test(q.lg)) document.getElementById("vc-lagen").value = q.lg;
     if (/^(geverfd|kleur|kaal)$/.test(q.o)) document.getElementById("vc-grond").value = q.o;
+    if (/^(goed|normaal|slecht)$/.test(q.st)) document.getElementById("vc-staat").value = q.st;
     document.getElementById("vc-deuren").value = Math.round(num(q.dr));
     document.getElementById("vc-kozijnen").value = Math.round(num(q.kz));
     return lijst.children.length > 0;

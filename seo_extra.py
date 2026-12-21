@@ -337,7 +337,8 @@ def verrijk(pad, html):
     if _heeft_blok(pad) and '<footer class="footer">' in html and 'class="section-sm ook"' not in html:
         items = gerelateerd(pad, html)
         if len(items) >= 3:
-            html = html.replace('<footer class="footer">', _blok(items) + '<footer class="footer">', 1)
+            anker = '</main><footer class="footer">' if '</main><footer' in html else '<footer class="footer">'  # binnen <main>
+            html = html.replace(anker, _blok(items) + anker, 1)
     return _nazorg(pad, html)
 
 
