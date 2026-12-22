@@ -27,6 +27,11 @@ JAREN = 15
 # [bijwerken na, nieuwe laag na] in jaren (NBvT/SGT-schema, zie onderhoudscheck)
 TERMIJN = {"licht": [3, 6], "donker": [2, 4], "transparant": [1, 2]}
 
+# Een beitsbeurt om de 2 jaar is lichter werk dan een volle dekkende beurt: reinigen,
+# licht opschuren en één laag, minder voorbehandeling en minder materiaal. Eigen
+# inschatting: ongeveer de helft van de woningprijs (zie CALCULATIES-DEC.md).
+FACTOR_LAAG = {"licht": 1.0, "donker": 1.0, "transparant": 0.5}
+
 
 def _bl(k, kort):
     return f'<a href="{BRONNEN_TERMIJN[k][1]}" rel="nofollow noopener" target="_blank">{kort}</a>'
@@ -51,6 +56,7 @@ def build_onderhoudskalender(write, out):
     data = {
         "jaren": JAREN,
         "termijn": TERMIJN,
+        "factor": FACTOR_LAAG,
         "woning": p["woning"],
         "uur": [PRIJSBANDEN["uurloon"]["van"], PRIJSBANDEN["uurloon"]["tot"]],
         "woningNaam": {"tussen": "tussenwoning", "hoek": "hoekwoning of 2-onder-1-kap", "vrijstaand": "vrijstaande woning"},
@@ -120,7 +126,7 @@ def build_onderhoudskalender(write, out):
     <li><strong>Achterstallig:</strong> had er al een beurt moeten zijn, dan zetten we die in dit jaar.</li>
   </ul>
   <h3>Waar komen de prijzen vandaan?</h3>
-  <p>Een nieuwe laag kost voor een tussenwoning {eur(p['woning']['tussen'][0])} tot {eur(p['woning']['tussen'][1])}, voor een hoekwoning {eur(p['woning']['hoek'][0])} tot {eur(p['woning']['hoek'][1])} en voor een vrijstaande woning {eur(p['woning']['vrijstaand'][0])} tot {eur(p['woning']['vrijstaand'][1])}. Dat zijn de richtprijzen van onze pagina <a href="/kosten/huis-schilderen/">wat kost het om je huis te laten schilderen</a>, inclusief 9% btw en materiaal, prijspeil 2026. Bijwerken is kleiner werk; dat rekent een schilder vaak per uur ({eur(PRIJSBANDEN['uurloon']['van'])} tot {eur(PRIJSBANDEN['uurloon']['tot'])} excl. btw). Prijzen stijgen meestal elk jaar een beetje; de kalender rekent met de prijzen van nu.</p>
+  <p>Een nieuwe laag kost voor een tussenwoning {eur(p['woning']['tussen'][0])} tot {eur(p['woning']['tussen'][1])}, voor een hoekwoning {eur(p['woning']['hoek'][0])} tot {eur(p['woning']['hoek'][1])} en voor een vrijstaande woning {eur(p['woning']['vrijstaand'][0])} tot {eur(p['woning']['vrijstaand'][1])}. Dat zijn de richtprijzen van onze pagina <a href="/kosten/huis-schilderen/">wat kost het om je huis te laten schilderen</a>, inclusief 9% btw en materiaal, prijspeil 2026. Bijwerken is kleiner werk; dat rekent een schilder vaak per uur ({eur(PRIJSBANDEN['uurloon']['van'])} tot {eur(PRIJSBANDEN['uurloon']['tot'])} excl. btw). Bij transparante beits of lak is de beurt om de 2 jaar lichter werk (reinigen, licht opschuren en één laag); daar rekenen we met ongeveer de helft van die prijs. Dat is een eigen inschatting. Prijzen stijgen meestal elk jaar een beetje; de kalender rekent met de prijzen van nu.</p>
   <p>Wil je weten hoe je schilderwerk er nu voor staat? Doe de <a href="/onderhoudscheck/">onderhoudscheck</a>. Wil je de hele klus uitrekenen? Gebruik de <a href="/kosten/calculator/">huiscalculator</a>. En voor het beste moment in het jaar kijk je bij het <a href="/schilderweer/">schilderweer</a>.</p>
 </div></section>"""
 
@@ -289,7 +295,8 @@ JS = r"""(function () {
     var bezet = {};
     items.forEach(function (i) { bezet[i.j] = true; });
     items.sort(function (a, b) { return a.j - b.j || (a.t === "opname" ? -1 : 1); });
-    var w = DATA.woning[inv.woning];
+    var f = DATA.factor[inv.kleur] || 1;
+    var w = DATA.woning[inv.woning].map(function (x) { return Math.round(x * f / 50) * 50; });
     var lagen = items.filter(function (i) { return i.t === "laag"; }).length;
     var bij = items.filter(function (i) { return i.t === "bij"; }).length;
     if (NU - inv.bouwjaar >= 30) notities.push("Je huis is " + (NU - inv.bouwjaar) + " jaar oud. Vraag de schilder bij de opname ook naar houtrot en de staat van de kit.");
@@ -299,6 +306,7 @@ JS = r"""(function () {
 
   function label(i) {
     if (i.t === "opname") return { kop: "Opname door een schilder", sub: "Laat de staat van het houtwerk bekijken. Daarna weet je wat er nodig is." };
+    if (i.t === "laag" && plan && plan.inv.kleur === "transparant") return { kop: i.naOpname ? "Waarschijnlijk: onderhoudslaag beits" : "Onderhoudslaag beits of lak", sub: "Reinigen, licht opschuren en een nieuwe laag over al het houtwerk. Plan in het voorjaar of de zomer." };
     if (i.t === "laag") return { kop: i.naOpname ? "Waarschijnlijk: nieuwe laag" : "Nieuwe laag over al het houtwerk", sub: "Schuren, bijwerken en alles opnieuw schilderen. Plan in het voorjaar of de zomer." };
     return { kop: "Bijwerken", sub: "Onderdorpels, hoeken, kale randen en kit nalopen en bijwerken." };
   }
@@ -329,7 +337,7 @@ JS = r"""(function () {
       '<ol class="okal-lijn" aria-label="Tijdlijn per jaar">' + jaren + "</ol>" +
       '<ul class="okal-legenda" aria-hidden="true"><li><i class="l-laag"></i>Nieuwe laag</li><li><i class="l-bij"></i>Bijwerken</li><li><i></i>Zelf nalopen</li></ul>' +
       '<ul class="okal-items">' + lijst + "</ul>" +
-      '<p class="okal-totaal">In ' + DATA.jaren + " jaar: <strong>" + p.lagen + (p.lagen === 1 ? " nieuwe laag" : " nieuwe lagen") + "</strong>" +
+      '<p class="okal-totaal">In ' + DATA.jaren + " jaar: <strong>" + p.lagen + (p.inv.kleur === "transparant" ? (p.lagen === 1 ? " onderhoudslaag" : " onderhoudslagen") : (p.lagen === 1 ? " nieuwe laag" : " nieuwe lagen")) + "</strong>" +
       (p.lagen ? ", samen ongeveer <strong>" + eur(p.totaal[0]) + " \u2013 " + eur(p.totaal[1]) + "</strong>" : "") +
       (p.bij ? ", plus " + p.bij + "\u00d7 bijwerken (per uur, " + eur(DATA.uur[0]) + " \u2013 " + eur(DATA.uur[1]) + " excl. btw)" : "") + ". Prijspeil 2026.</p>" +
       (p.notities.length ? '<p class="okal-tip">' + p.notities.map(esc).join(" ") + "</p>" : "") +
@@ -429,7 +437,7 @@ JS = r"""(function () {
       if (p.lagen) {
         ctx.fillStyle = "#fff4e6"; window.TSDeel.rondRect(ctx, k.x, k.y + k.h - 56, k.b, 50, 10); ctx.fill();
         ctx.fillStyle = "#241906"; ctx.font = "700 22px " + F;
-        ctx.fillText("In " + DATA.jaren + " jaar: " + p.lagen + (p.lagen === 1 ? " nieuwe laag" : " nieuwe lagen") + ", samen ongeveer " + eur(p.totaal[0]) + " \u2013 " + eur(p.totaal[1]), k.x + 18, k.y + k.h - 24);
+        ctx.fillText("In " + DATA.jaren + " jaar: " + p.lagen + (p.inv.kleur === "transparant" ? (p.lagen === 1 ? " onderhoudslaag" : " onderhoudslagen") : (p.lagen === 1 ? " nieuwe laag" : " nieuwe lagen")) + ", samen ongeveer " + eur(p.totaal[0]) + " \u2013 " + eur(p.totaal[1]), k.x + 18, k.y + k.h - 24);
       }
     }, "Onderhoudskalender");
   }

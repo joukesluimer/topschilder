@@ -104,7 +104,7 @@
 /offerte-aanvragen/	b877d9a86620	2026-12-21
 /offerte-vergelijken/	a5279f8d5df2	2026-12-21
 /onderhoudscheck/	b580b5aff817	2026-12-21
-/onderhoudskalender/	65f6638a5ce1	2026-12-21
+/onderhoudskalender/	8ee5658e6f13	2026-12-22
 /over-ons/	d70c6c187471	2026-12-14
 /prijzen/	8697339f7755	2026-12-21
 /privacy/	b2e9b520cccc	2026-12-14

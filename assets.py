@@ -993,12 +993,18 @@ APP_JS = r'''/* Topschilder.nl — formulierlogica, tracking en Supabase-verzend
         var el = form.querySelector('[name="' + n + '"]:checked') || form.querySelector('input[type=text][name="' + n + '"], textarea[name="' + n + '"]');
         if (el && el.value) c[n] = el.value;
       });
+      c._pad = location.pathname;
       try { sessionStorage.setItem(CONCEPT, JSON.stringify(c)); } catch (e) { /* geen opslag */ }
     }
     function wisConcept() { try { sessionStorage.removeItem(CONCEPT); } catch (e) { /* geen opslag */ } }
     if (metConcept) {
       var concept = {};
       try { concept = JSON.parse(sessionStorage.getItem(CONCEPT) || "{}") || {}; } catch (e) { /* onleesbaar */ }
+      /* Een omschrijving die een tool op een andere pagina invulde ("Via de huiscalculator: ...")
+         hoort bij die tool. Die nemen we niet mee naar een andere pagina; daar vult de tool
+         van die pagina zelf een eigen omschrijving in. Wat iemand zelf typte, blijft wel staan. */
+      var TOOLTEKST = /^(Via de |Verfcalculator:|Onderhoudskalender:|Onderhoudscheck:|Kleurwens:|Prijsindicator:|Uitslag onderhoudscheck:)/;
+      if (concept.omschrijving && concept._pad !== location.pathname && TOOLTEKST.test(String(concept.omschrijving))) delete concept.omschrijving;
       bewaren.forEach(function (n) {
         if (!concept[n]) return;
         [].forEach.call(form.querySelectorAll('[name="' + n + '"]'), function (el) {
